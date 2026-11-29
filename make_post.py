@@ -398,8 +398,36 @@ def fn_five():
     return ("The All-Stat Five<br>so far this season", "Best PER at each spot · min 25 MPG · 2 guards, 2 forwards, 1 center", rows_html(rows), take, f"Stats: ESPN · through {upd}", "five")
 
 
+TEAM_NAMES = ["1st", "2nd", "3rd"]
+
+
+def fn_team(k):
+    pool = [p for p in players if p["GP"] >= max(5, 0.6 * maxgp) and p["MIN"] >= 25 and isinstance(p.get("PER"), (int, float))]
+    pick = []
+    for pos, n in (("G", 2), ("F", 2), ("C", 1)):
+        pick += sorted([p for p in pool if p.get("POS") == pos], key=lambda p: -p["PER"])[k * n:(k + 1) * n]
+    order = {"G": 0, "F": 1, "C": 2}
+    pick.sort(key=lambda p: order[p["POS"]])
+    posn = {"G": "GUARD", "F": "FORWARD", "C": "CENTER"}
+    cards = "".join(
+        f'<div style="display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:14px;height:132px;margin-bottom:12px;border-radius:24px;background:rgba(255,255,255,.07);padding:0 28px">'
+        f'<div style="font-size:22px;font-weight:900;color:#ff7a2f;letter-spacing:.04em">{posn[p["POS"]]}</div>'
+        f'<div><div style="font-size:42px;font-weight:900;color:#fff;white-space:nowrap">{html.escape(p["PLAYER"])}</div>'
+        f'<div style="font-size:25px;color:#8995ad;font-weight:600;margin-top:4px">{p["TEAM"]} · {p["PTS"]:.1f} pts · {p["REB"]:.1f} reb · {p["AST"]:.1f} ast · {p["TS_PCT"]:.0f}% TS</div></div>'
+        f'<div style="text-align:right"><div style="font-size:52px;font-weight:900;color:#34d399;line-height:1">{p["PER"]:.1f}</div><div style="font-size:18px;color:#8995ad;font-weight:700">PER</div></div></div>' for p in pick)
+    tp = sum(p["PTS"] for p in pick); tr = sum(p["REB"] for p in pick); ta = sum(p["AST"] for p in pick); avg = sum(p["PER"] for p in pick) / 5
+    teams = len({p["TEAM"] for p in pick})
+    take = f'This five averages {tp:.0f} points, {tr:.0f} rebounds and {ta:.0f} assists a night, with an average PER of {avg:.1f} (league average is 15). They come from {teams} different teams.'
+    nm = TEAM_NAMES[k]
+    FUN_CAP[f"team{k}"] = (
+        f"The {nm} All-Stat Team \U0001F3C0\n\nBest PER at each spot, picks #{k*2+1}-{k*2+2} at guard and forward, #{k+1} at center:\n\n" + "\n".join(f"{p['PLAYER']} ({p['TEAM']}) PER {p['PER']:.1f}" for p in pick) +
+        f"\n\n{take}\n\nWho's on this team that shouldn't be? Who got snubbed? \U0001F447 Stats through {upd}, ESPN. More at newstat.app (link in bio).",
+        f"{nm} All-Stat Team \U0001F3C0\n\n" + "\n".join(p["PLAYER"] for p in pick) + "\n\nRanked by PER. newstat.app", "")
+    return (f"The {nm} All-Stat<br>Team so far", "Best PER at each spot · min 25 MPG · 2 guards, 2 forwards, 1 center", f'<div style="width:960px;padding-top:4px">{cards}</div>', take, f"Stats: ESPN · through {upd}", f"team{k}")
+
+
 FUN = [fn_risers, fn_twins, fn_mystery, fn_five]
-FUN_KEYS = ("risers", "twins", "mystery", "five")
+FUN_KEYS = ("risers", "twins", "mystery", "five", "team0", "team1", "team2")
 
 PALETTES = [
     ("#ff7a2f", "255,122,47", "#0b1220", "#142241"),
@@ -451,6 +479,8 @@ def main():
     res = None
     if forced is not None and forced.startswith("c"):
         res = CHARTS[int(forced[1:])]()
+    elif forced is not None and forced.startswith("t"):
+        res = fn_team(int(forced[1:]))
     elif forced is not None and forced.startswith("f"):
         res = FUN[int(forced[1:])]()
     elif forced is not None:
@@ -484,7 +514,7 @@ def main():
         rows, foot, lineup = third, fourth, fifth
         take = list_takeaway(rows, key)
         doc = page(title, sub, rows[:8], foot, lineup, take)
-    doc = recolor(doc, ordn)
+    doc = recolor(doc, {"team0": 4, "team1": 1, "team2": 0}.get(key, ordn))
     os.makedirs("posts", exist_ok=True)
     open("posts/_p.html", "w").write(doc)
     from playwright.sync_api import sync_playwright
@@ -502,6 +532,10 @@ def main():
     os.remove("posts/_p.html")
     ds = day.isoformat()
     import shutil
+    if key.startswith("team"):
+        shutil.copy("posts/latest.png", f"/tmp/allstat_{key}.png")
+        print("saved", key)
+        return
     shutil.copy("posts/latest.png", f"posts/{ds}.png")
     if is_fun:
         long, short, answer = FUN_CAP[key]
