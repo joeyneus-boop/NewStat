@@ -39,12 +39,16 @@ jobs:
         run: python fetch_games.py current
         continue-on-error: true
 
+      - name: Build search pages and sitemap
+        run: python gen_pages.py
+        continue-on-error: true
+
       - name: Save the new stats file
         run: |
           git config user.name "stats-bot"
           git config user.email "stats-bot@users.noreply.github.com"
           git add stats.json
-          git add data 2>/dev/null || true
+          git add data players teams sitemap.xml robots.txt 2>/dev/null || true
           git diff --staged --quiet || git commit -m "Update stats"
           git pull --rebase --autostash origin main
           git push
