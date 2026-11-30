@@ -591,7 +591,6 @@
       <button class="tab" data-view="trade">Trades</button>
       </div>
 <button type="button" class="dgrp" aria-expanded="false" data-g="Fun and learn"><span>Fun and learn</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Fun and learn" hidden>
-      <button class="tab" data-view="games">Guess the Player</button>
       <button class="tab" data-view="guide">Stat Guide</button>
       </div>
 </div>
@@ -641,7 +640,6 @@
 
       <h2 class="hm-h">Fun and learn</h2>
       <div class="hm-grid">
-        <button class="hm-tile" data-go="games" type="button"><b>Guess the Player</b><span>Guess the player from clues. A new one every day.</span></button>
         <button class="hm-tile" data-go="guide" type="button"><b>Stat Guide</b><span>Every stat in plain English, and what counts as good.</span></button>
         </div>
     </div>
@@ -2405,7 +2403,7 @@ document.querySelectorAll("#fmSeg [data-fm]").forEach(b => b.onclick = () => { F
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" || v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "games", "lineups", "scores", "form"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" || v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
