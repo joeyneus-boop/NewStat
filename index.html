@@ -102,6 +102,10 @@
   .sc-tbl th, .sc-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .sc-tbl th:first-child, .sc-tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg); }
   .sc-tw { overflow-x: auto; }
+  .fm-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 6px 24px; } .fm-cols h3 { margin: 6px 0; }
+  .fm-r { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; margin-bottom: 6px; text-decoration: none; color: inherit; }
+  .fm-r:hover { border-color: var(--accent-line); } .fm-n { flex: 1; min-width: 0; } .fm-n b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fm-n small { color: var(--muted); }
+  .fm-d { font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; } .fm-d.up { color: #34d399; } .fm-d.dn { color: #f87171; } .fm-r svg { width: 70px; height: 24px; }
   .sc-st2 { max-width: 560px; } .sc-st2 td:first-child { background: transparent !important; } .sc-st2 td, .sc-st2 th { padding: 4px 8px; font-size: 13.5px; } .sc-st2 td:first-child { display: flex; align-items: center; gap: 6px; }
   .sc-st2 img { width: 20px; height: 20px; object-fit: contain; } .sc-sd { width: 18px; color: var(--muted); font-size: 12px; text-align: right; }
   .sc-st2 tr.po td:first-child { box-shadow: inset 3px 0 #34d399; } .sc-st2 tr.pi td:first-child { box-shadow: inset 3px 0 #fbbf24; }
@@ -567,6 +571,7 @@
       <button class="tab" data-view="scores">Scores <em style="font-style:normal;font-size:11px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 7px;margin-left:6px">NEW</em></button>
 <button type="button" class="dgrp" aria-expanded="false" data-g="Players and teams"><span>Players and teams</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Players and teams" hidden>
       <button class="tab" data-view="leaders">Leaders</button>
+      <button class="tab" data-view="form">Hot &amp; Cold</button>
       <button class="tab" data-view="teams">Teams</button>
       <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
@@ -968,6 +973,13 @@
   </section>
 
 
+  <section class="view" id="view-form">
+    <h1>Hot &amp; Cold</h1>
+    <p class="lead">Who is playing better or worse than usual? Each player's last 10 games compared with their season average. Updated every night.</p>
+    <div class="sc-seg" id="fmSeg"><button class="btn sm primary" data-fm="PTS" type="button">Points</button><button class="btn sm" data-fm="REB" type="button">Rebounds</button><button class="btn sm" data-fm="AST" type="button">Assists</button><button class="btn sm" data-fm="TS" type="button">Shooting (TS%)</button></div>
+    <div class="fm-cols"><div><h3>Hottest</h3><div id="fmHot"></div></div><div><h3>Coldest</h3><div id="fmCold"></div></div></div>
+    <p class="rk-note" id="fmNote"></p>
+  </section>
   <section class="view" id="view-scores">
     <h1>Scores</h1>
     <p class="lead">Tonight's games, live scores, standings and injuries. Tap a game for the box score.</p>
@@ -2293,6 +2305,27 @@ $("scPrev").onclick = () => { SC.off--; scLoadGames(); }; $("scNext").onclick = 
 $("scList").addEventListener("click", e => { const g = e.target.closest("[data-ev]"); if (g) scBox(g.dataset.ev); });
 
 
+
+/* ---- Hot & Cold ---- */
+const FM = { data: null, k: "PTS" };
+async function fmView(v) {
+  if (v !== "form") return;
+  if (!FM.data) {
+    try { const r = await fetch("data/form/current.json?_=" + Date.now()); if (!r.ok) throw new Error(); FM.data = await r.json(); }
+    catch (e) { $("fmHot").innerHTML = '<p class="rk-note">Trends aren\'t ready yet. They appear after the next nightly update.</p>'; $("fmCold").innerHTML = ""; return; }
+  }
+  const k = FM.k, pct = k === "TS", rows = Object.entries(FM.data.players).map(([id, p]) => {
+    const a = p.last10[k], b = p.season[k]; if (a == null || b == null) return null;
+    return { id, p, a, b, d: pct ? a - b : (b ? 100 * (a - b) / b : 0), abs: a - b };
+  }).filter(x => x && (pct || x.b >= (k === "PTS" ? 8 : 2.5)));
+  rows.sort((x, y) => y.d - x.d);
+  const spark = p => { const v = p.pts || []; if (v.length < 3) return ""; const mx = Math.max(...v), mn = Math.min(...v), W = 70, H = 24; const pts = v.map((y, i) => (i * W / (v.length - 1)).toFixed(1) + "," + (H - 2 - (mx === mn ? 0.5 : (y - mn) / (mx - mn)) * (H - 4)).toFixed(1)).join(" "); return `<svg viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>`; };
+  const f1 = x => x.toFixed(1), row = x => `<a class="fm-r" href="#player=${encodeURIComponent(x.p.name)}"><div class="fm-n"><b>${esc(x.p.name)}</b><small>${esc(x.p.team)} · last 10: ${f1(x.a)}${pct ? "%" : ""} · season: ${f1(x.b)}${pct ? "%" : ""}</small></div>${spark(x.p)}<span class="fm-d ${x.abs >= 0 ? "up" : "dn"}">${x.abs >= 0 ? "+" : ""}${f1(x.abs)}</span></a>`;
+  $("fmHot").innerHTML = rows.slice(0, 12).map(row).join(""); $("fmCold").innerHTML = rows.slice(-12).reverse().map(row).join("");
+  $("fmNote").textContent = "Points, rebounds and assists per game, last 10 games vs the whole season. The little line shows points in each of the last 10 games. Needs 8+ games played. Updated " + new Date(FM.data.updated).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ".";
+}
+document.querySelectorAll("#fmSeg [data-fm]").forEach(b => b.onclick = () => { FM.k = b.dataset.fm; document.querySelectorAll("#fmSeg [data-fm]").forEach(x => x.classList.toggle("primary", x === b)); fmView("form"); });
+
 /* ---- My team (home) ---- */
 (function () {
   const box = $("hmMine"); if (!box) return;
@@ -2341,7 +2374,7 @@ $("scList").addEventListener("click", e => { const g = e.target.closest("[data-e
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" || v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "games", "lineups", "scores"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" || v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "games", "lineups", "scores", "form"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -2360,6 +2393,7 @@ function setView(v) {
   try { gmView(view); } catch (e) { console.error(e); }
   try { lnView(view); } catch (e) { console.error(e); }
   try { scView(view); } catch (e) { console.error(e); }
+  try { fmView(view); } catch (e) { console.error(e); }
   try { linkNames(); } catch (e) {}
 }
 
