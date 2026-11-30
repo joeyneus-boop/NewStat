@@ -71,9 +71,31 @@
   .iconbtn:hover { border-color: var(--accent-line); }
 
   main { padding: 22px 0 60px; }
+  .hm-search { position: relative; max-width: 520px; margin-top: 18px; } .hm-search .control { width: 100%; font-size: 17px; padding: 13px 16px; border-radius: 14px; }
+  .hm-res { position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; z-index: 20; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .hm-res a { display: flex; justify-content: space-between; gap: 10px; padding: 11px 16px; color: var(--text); text-decoration: none; font-weight: 600; } .hm-res a:hover, .hm-res a.on { background: var(--accent-soft); } .hm-res small { color: var(--muted); font-weight: 600; }
   .hm-hero { padding: 34px 0 10px; } .hm-hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.05; margin: 0 0 12px; letter-spacing: -.02em; }
   .hm-hero p { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0; }
   .hm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin: 24px 0 36px; }
+
+  .sc-seg { display: flex; gap: 8px; margin: 10px 0 14px; flex-wrap: wrap; }
+  .sc-date { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .sc-date b { min-width: 150px; text-align: center; }
+  .sc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .sc-g { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 12px 14px; cursor: pointer; text-align: left; font: inherit; color: var(--text); }
+  .sc-g:hover { border-color: var(--accent-line); }
+  .sc-g.live { border-color: #34d399; }
+  .sc-st { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .sc-g.live .sc-st { color: #34d399; }
+  .sc-t { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+  .sc-t img { width: 28px; height: 28px; object-fit: contain; }
+  .sc-t span { flex: 1; font-weight: 700; } .sc-t small { color: var(--muted); font-weight: 600; margin-left: 4px; }
+  .sc-t b { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .sc-t.lose { opacity: .55; }
+  .sc-tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 14px; }
+  .sc-tbl th, .sc-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .sc-tbl th:first-child, .sc-tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg); }
+  .sc-tw { overflow-x: auto; }
   .hm-tile { text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 16px; padding: 18px 18px 16px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px; transition: transform .12s, border-color .12s; }
   .hm-tile:hover { transform: translateY(-2px); border-color: var(--accent-line); }
   .hm-tile b { font-size: 18px; } .hm-tile span { color: var(--muted); font-size: 14.5px; line-height: 1.4; }
@@ -524,26 +546,29 @@
 <nav class="drawer" id="drawer" aria-label="Sections" aria-hidden="true">
   <div class="dhead"><span>Menu</span><button class="menubtn" id="menuClose" aria-label="Close menu" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
       <button class="tab active" data-view="home">Home</button>
-      <button type="button" class="dgrp" aria-expanded="false" data-g="Explore"><span>Explore</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Explore" hidden>
+      <button class="tab" data-view="scores">Scores <em style="font-style:normal;font-size:11px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 7px;margin-left:6px">NEW</em></button>
+<button type="button" class="dgrp" aria-expanded="false" data-g="Players and teams"><span>Players and teams</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Players and teams" hidden>
       <button class="tab" data-view="leaders">Leaders</button>
-      <button class="tab" data-view="teams" id="tabTeams" hidden>Teams</button>
-      <button class="tab" data-view="graph">Graph</button>
+      <button class="tab" data-view="teams">Teams</button>
+      <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
       <button class="tab" data-view="archive">Archive</button>
       </div>
-<button type="button" class="dgrp" aria-expanded="false" data-g="Make"><span>Make</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Make" hidden>
+<button type="button" class="dgrp" aria-expanded="false" data-g="Make a picture"><span>Make a picture</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Make a picture" hidden>
       <button class="tab" data-view="create">Create</button>
       <button class="tab" data-view="creator">Stat Creator</button>
       <button class="tab" data-view="finder">Stat Finder</button>
+      <button class="tab" data-view="graph">Graph</button>
       </div>
-<button class="tab" data-view="lineups">Lineups</button>
-<button class="tab" data-view="games">Games</button>
+      <a class="tab" href="posts.html" style="display:block;text-decoration:none">Daily post</a>
 <button type="button" class="dgrp" aria-expanded="false" data-g="Money"><span>Money</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Money" hidden>
       <button class="tab" data-view="salaries">Salaries</button>
       <button class="tab" data-view="trade">Trades</button>
       </div>
-<button type="button" class="dgrp" aria-expanded="false" data-g="Learn"><span>Learn</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Learn" hidden>
+<button type="button" class="dgrp" aria-expanded="false" data-g="Fun and learn"><span>Fun and learn</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Fun and learn" hidden>
+      <button class="tab" data-view="games">Guess the Player</button>
       <button class="tab" data-view="guide">Stat Guide</button>
+      </div>
 </div>
 </nav>
 
@@ -553,37 +578,44 @@
 
   <!-- ================= LEADERS ================= -->
   <section class="view active" id="view-home">
-    <div class="hm-hero"><h1>NBA stats you can turn into a post.</h1><p>Pick any stats and any season, then make a clean picture in seconds. Free.</p></div>
+    <div class="hm-hero"><h1>Every NBA stat, in one place.</h1><p>Look up a player, check tonight's scores, or turn any stat into a picture you can post. Free.</p>
+      <div class="hm-search"><input class="control" id="hmSearch" type="search" placeholder="Search any player…" autocomplete="off" aria-label="Search any player"><div id="hmRes" class="hm-res" hidden></div></div></div>
     <div id="hmGrid">
+      <h2 class="hm-h">Today</h2>
       <div class="hm-top">
-        <button class="hm-tile big" data-go="create" type="button"><b>Create a picture</b><span>Scatter plots, tables, player comparisons and matchups. Drag things around, then download and post.</span></button>
+        <button class="hm-tile big" data-go="scores" type="button"><b>Scores <i class="hm-new">New</i></b><span>Live games, final scores, standings and injuries.</span></button>
         <button class="hm-tile feat" data-go="matchup" type="button"><b>Matchup of the day</b><span>Tonight's best game with a projected score and the betting line.</span></button>
-        <button class="hm-tile feat" data-go="trade" type="button"><b>Trade machine</b><span>Check a trade against the cap rules, or let us find ideas.</span></button>
+        <a class="hm-tile feat" href="posts.html" style="text-decoration:none"><b>Daily post</b><span>A new picture and caption every morning, ready to post.</span></a>
       </div>
 
-      <h2 class="hm-h">Explore the stats</h2>
+      <h2 class="hm-h">Look up players and teams</h2>
       <div class="hm-grid">
-        <a class="hm-tile feat" href="posts.html" style="text-decoration:none"><b>Daily post</b><span>A new picture and caption every morning, ready to download and post.</span></a>
         <button class="hm-tile" data-go="leaders" type="button"><b>Leaders</b><span>Every player, sorted by any stat, any season.</span></button>
-        <button class="hm-tile" data-go="graph" type="button"><b>Graph</b><span>Plot every player as a dot, stat against stat.</span></button>
-        <button class="hm-tile" data-go="lineups" type="button"><b>Lineups <i class="hm-new">New</i></b><span>Pick a team and players. See how they do together.</span></button>
         <button class="hm-tile" data-go="teams" type="button"><b>Teams</b><span>Pace, offense and defense for every team.</span></button>
-        <button class="hm-tile" data-go="finder" type="button"><b>Stat Finder</b><span>Type in numbers and see who has hit them.</span></button>
-      </div>
-
-      <h2 class="hm-h">Build and compare</h2>
-      <div class="hm-grid">
-        <button class="hm-tile" data-go="creator" type="button"><b>Stat Creator</b><span>Build your own stat with a formula, like in Excel.</span></button>
+        <button class="hm-tile" data-go="lineups" type="button"><b>Lineups</b><span>Pick a team and see how groups of players do together.</span></button>
         <button class="hm-tile" data-go="rankings" type="button"><b>Rankings</b><span>Compare a top 50 list to your own on the numbers.</span></button>
-        <button class="hm-tile" data-go="salaries" type="button"><b>Salaries</b><span>Every team's payroll against the cap and aprons.</span></button>
-      </div>
-
-      <h2 class="hm-h">More</h2>
-      <div class="hm-grid">
-        <button class="hm-tile" data-go="games" type="button"><b>Games <i class="hm-new">New</i></b><span>Guess the player from clues. A new one every day.</span></button>
         <button class="hm-tile" data-go="archive" type="button"><b>Archive</b><span>Search every past New-Stat post.</span></button>
+        </div>
+
+      <h2 class="hm-h">Make a picture</h2>
+      <div class="hm-grid">
+        <button class="hm-tile" data-go="create" type="button"><b>Create a picture</b><span>Scatter plots, tables, player comparisons and matchups. Download and post.</span></button>
+        <button class="hm-tile" data-go="finder" type="button"><b>Stat Finder</b><span>Type what you want, like 25 points and 8 rebounds, and see who has done it.</span></button>
+        <button class="hm-tile" data-go="graph" type="button"><b>Graph</b><span>Plot every player as a dot, stat against stat.</span></button>
+        <button class="hm-tile" data-go="creator" type="button"><b>Stat Creator</b><span>Build your own stat with a formula, like in Excel.</span></button>
+        </div>
+
+      <h2 class="hm-h">Money</h2>
+      <div class="hm-grid">
+        <button class="hm-tile" data-go="salaries" type="button"><b>Salaries</b><span>Every team's payroll against the cap and aprons.</span></button>
+        <button class="hm-tile" data-go="trade" type="button"><b>Trade machine</b><span>Check a trade against the cap rules, or let us find ideas.</span></button>
+        </div>
+
+      <h2 class="hm-h">Fun and learn</h2>
+      <div class="hm-grid">
+        <button class="hm-tile" data-go="games" type="button"><b>Guess the Player</b><span>Guess the player from clues. A new one every day.</span></button>
         <button class="hm-tile" data-go="guide" type="button"><b>Stat Guide</b><span>Every stat in plain English, and what counts as good.</span></button>
-      </div>
+        </div>
     </div>
   </section>
 
@@ -914,6 +946,16 @@
     <div class="panel pad" id="gmStats" style="margin-top:12px"></div>
   </section>
 
+
+  <section class="view" id="view-scores">
+    <h1>Scores</h1>
+    <p class="lead">Tonight's games, live scores, standings and injuries. Tap a game for the box score.</p>
+    <div class="sc-seg"><button class="btn sm primary" data-sc="games" type="button">Games</button><button class="btn sm" data-sc="standings" type="button">Standings</button><button class="btn sm" data-sc="injuries" type="button">Injuries</button></div>
+    <div id="scGames"><div class="sc-date"><button class="btn sm" id="scPrev" type="button" aria-label="Previous day">←</button><b id="scDay">Today</b><button class="btn sm" id="scNext" type="button" aria-label="Next day">→</button><button class="btn sm" id="scToday" type="button">Today</button></div>
+      <p class="rk-note" id="scMsg"></p><div id="scList" class="sc-list"></div><div id="scBox" class="panel pad" hidden></div></div>
+    <div id="scStand" hidden></div><div id="scInj" hidden></div>
+    <p class="rk-note" style="margin-top:14px">Scores, standings and injuries come from ESPN and update automatically. Live games refresh every 30 seconds.</p>
+  </section>
   <section class="view" id="view-salaries">
     <h1>Salaries</h1>
     <p class="lead">What every team pays its players, and where that sits against the salary cap. Teams over the tax line pay extra, and the "aprons" are higher lines that lock teams out of tools like exceptions and aggregating contracts.</p>
@@ -2132,13 +2174,103 @@ document.querySelectorAll("#drawer .dgrp").forEach(g => g.addEventListener("clic
   const sub = document.querySelector('#drawer .dsub[data-g="' + g.dataset.g + '"]'), o = sub.hidden;
   sub.hidden = !o; g.setAttribute("aria-expanded", String(o));
 }));
+
+/* ================= Scores / Standings / Injuries (ESPN, read in the browser) ================= */
+const SC = { off: 0, tab: "games", timer: null, openId: null };
+const ESPN = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
+function scDs(off) {
+  const d = new Date(Date.now() + off * 864e5), y = new Date(d.toLocaleString("en-US", { timeZone: "America/New_York" }));
+  return { ds: y.getFullYear() + String(y.getMonth() + 1).padStart(2, "0") + String(y.getDate()).padStart(2, "0"), label: off === 0 ? "Today" : off === -1 ? "Yesterday" : off === 1 ? "Tomorrow" : y.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) };
+}
+function scTeam(c) {
+  const t = c.team || {}, lose = c.winner === false && c._done;
+  return `<div class="sc-t${lose ? " lose" : ""}"><img src="${esc(t.logo || "")}" alt="" loading="lazy"><span>${esc(t.displayName || t.abbreviation || "")}<small>${esc(((c.records || [])[0] || {}).summary || "")}</small></span><b>${c.score != null && c._started ? esc(c.score) : ""}</b></div>`;
+}
+async function scLoadGames() {
+  const { ds, label } = scDs(SC.off); $("scDay").textContent = label; $("scMsg").textContent = "Loading…";
+  try {
+    const r = await fetch(ESPN + "/scoreboard?dates=" + ds); if (!r.ok) throw new Error();
+    const j = await r.json(), evs = j.events || []; let live = false;
+    $("scMsg").textContent = evs.length ? "" : "No games this day.";
+    $("scList").innerHTML = evs.map(ev => {
+      const comp = (ev.competitions || [])[0] || {}, st = (ev.status || {}).type || {}, cs = (comp.competitors || []).slice().sort((a, b) => a.homeAway === "away" ? -1 : 1);
+      const started = st.state !== "pre", done = !!st.completed; if (st.state === "in") live = true;
+      cs.forEach(c => { c._started = started; c._done = done; });
+      const note = ((comp.notes || [])[0] || {}).headline;
+      return `<button class="sc-g${st.state === "in" ? " live" : ""}" data-ev="${esc(ev.id)}" type="button"><div class="sc-st"><span>${esc(st.state === "pre" ? new Date(ev.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : (ev.status.type.shortDetail || st.description || ""))}</span><span>${esc(note || "")}</span></div>${cs.map(scTeam).join("")}</button>`;
+    }).join("");
+    clearTimeout(SC.timer); if (live && view === "scores" && SC.tab === "games") SC.timer = setTimeout(() => { scLoadGames(); if (SC.openId) scBox(SC.openId, true); }, 30000);
+  } catch (e) { $("scMsg").textContent = "Couldn't load scores right now. Try again in a minute."; }
+}
+async function scBox(id, quiet) {
+  SC.openId = id; const box = $("scBox"); box.hidden = false; if (!quiet) { box.innerHTML = "Loading box score…"; box.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  try {
+    const r = await fetch(ESPN + "/summary?event=" + id); if (!r.ok) throw new Error(); const j = await r.json();
+    const teams = (j.boxscore || {}).players || [];
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Box score</h2><button class="btn sm" id="scClose" type="button">Close</button></div>' + teams.map(tp => {
+      const blk = (tp.statistics || [])[0] || {}, L = (blk.labels || []).filter(x => !["+/-"].includes(x));
+      const rows = (blk.athletes || []).filter(a => a.stats && a.stats.length).map(a => `<tr><td>${esc(a.athlete.displayName)}</td>${a.stats.slice(0, L.length).map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("");
+      return `<h3 style="margin:14px 0 6px">${esc(tp.team.displayName)}</h3><div class="sc-tw"><table class="sc-tbl"><thead><tr><th>Player</th>${L.map(l => `<th>${esc(l)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    }).join("") || "<p class=\"rk-note\">The box score isn't up yet. It appears when the game starts.</p>";
+    $("scClose").onclick = () => { SC.openId = null; box.hidden = true; };
+  } catch (e) { box.innerHTML = "<p class=\"rk-note\">Couldn't load the box score.</p>"; }
+}
+async function scStandings() {
+  const el = $("scStand"); if (el.dataset.done) return; el.innerHTML = '<p class="rk-note">Loading…</p>';
+  try {
+    const r = await fetch("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"); if (!r.ok) throw new Error(); const j = await r.json();
+    el.innerHTML = (j.children || []).map(g => {
+      const rows = ((g.standings || {}).entries || []).map(e => { const st = {}; (e.stats || []).forEach(x => st[x.name] = x.displayValue); return { t: e.team, st }; })
+        .sort((a, b) => parseFloat(b.st.winPercent) - parseFloat(a.st.winPercent));
+      return `<h3 style="margin:14px 0 6px">${esc(g.name)}</h3><div class="sc-tw"><table class="sc-tbl"><thead><tr><th>Team</th><th>W</th><th>L</th><th>PCT</th><th>GB</th><th>Streak</th><th>L10</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td>${i + 1}. ${esc(x.t.displayName)}</td><td>${esc(x.st.wins || "")}</td><td>${esc(x.st.losses || "")}</td><td>${esc(x.st.winPercent || "")}</td><td>${esc(x.st.gamesBehind || "-")}</td><td>${esc(x.st.streak || "")}</td><td>${esc(x.st.lasttengames || x.st["Last Ten Games"] || "")}</td></tr>`).join("")}</tbody></table></div>`;
+    }).join("") || '<p class="rk-note">Standings aren\'t available right now.</p>'; el.dataset.done = 1;
+  } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load standings right now.</p>'; }
+}
+async function scInjuries() {
+  const el = $("scInj"); if (el.dataset.done) return; el.innerHTML = '<p class="rk-note">Loading…</p>';
+  try {
+    const r = await fetch(ESPN + "/injuries"); if (!r.ok) throw new Error(); const j = await r.json();
+    el.innerHTML = '<input class="control" id="scInjQ" placeholder="Search a player or team…" style="max-width:340px;margin-bottom:10px">' + (j.injuries || []).map(t => `<div class="sc-inj"><h3 style="margin:14px 0 6px">${esc(t.displayName)}</h3><div class="sc-tw"><table class="sc-tbl"><thead><tr><th>Player</th><th>Status</th><th style="text-align:left">Details</th></tr></thead><tbody>${(t.injuries || []).map(i => `<tr><td>${esc((i.athlete || {}).displayName || "")}</td><td>${esc(i.status || "")}</td><td style="text-align:left;white-space:normal">${esc(i.shortComment || "")}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
+    $("scInjQ").oninput = e => { const q = e.target.value.toLowerCase(); el.querySelectorAll(".sc-inj").forEach(b => b.style.display = !q || b.textContent.toLowerCase().includes(q) ? "" : "none"); };
+    el.dataset.done = 1;
+  } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load injuries right now.</p>'; }
+}
+function scTab(t) {
+  SC.tab = t; clearTimeout(SC.timer);
+  document.querySelectorAll(".sc-seg [data-sc]").forEach(b => b.classList.toggle("primary", b.dataset.sc === t));
+  $("scGames").hidden = t !== "games"; $("scStand").hidden = t !== "standings"; $("scInj").hidden = t !== "injuries";
+  if (t === "games") scLoadGames(); if (t === "standings") scStandings(); if (t === "injuries") scInjuries();
+}
+function scView(v) { if (v !== "scores") { clearTimeout(SC.timer); return; } scTab(SC.tab); }
+document.querySelectorAll(".sc-seg [data-sc]").forEach(b => b.onclick = () => scTab(b.dataset.sc));
+$("scPrev").onclick = () => { SC.off--; scLoadGames(); }; $("scNext").onclick = () => { SC.off++; scLoadGames(); }; $("scToday").onclick = () => { SC.off = 0; scLoadGames(); };
+$("scList").addEventListener("click", e => { const g = e.target.closest("[data-ev]"); if (g) scBox(g.dataset.ev); });
+
+/* ---- home search ---- */
+(function () {
+  const inp = $("hmSearch"), res = $("hmRes"); if (!inp) return;
+  let sel = -1;
+  inp.addEventListener("input", () => {
+    const q = normName(inp.value); sel = -1;
+    if (q.length < 2 || !curPlayers) { res.hidden = true; return; }
+    const hits = curPlayers.filter(p => normName(p.PLAYER).includes(q)).sort((a, b) => (normName(b.PLAYER).startsWith(q) - normName(a.PLAYER).startsWith(q)) || (b.PTS || 0) - (a.PTS || 0)).slice(0, 7);
+    res.innerHTML = hits.map(p => `<a href="#player=${encodeURIComponent(p.PLAYER)}">${esc(p.PLAYER)}<small>${esc(p.TEAM || "")}${isNum(p.PTS) ? " · " + p.PTS.toFixed(1) + " pts" : ""}</small></a>`).join("");
+    res.hidden = !hits.length;
+  });
+  inp.addEventListener("keydown", e => {
+    const a = [...res.querySelectorAll("a")]; if (!a.length) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle("on", i === sel)); }
+    if (e.key === "Enter") { e.preventDefault(); const t = a[sel < 0 ? 0 : sel]; if (t) { res.hidden = true; inp.value = ""; location.hash = t.getAttribute("href"); } }
+  });
+  document.addEventListener("click", e => { if (!e.target.closest(".hm-search")) res.hidden = true; else if (e.target.closest("#hmRes a")) { res.hidden = true; inp.value = ""; } });
+})();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" || v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "games", "lineups"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" || v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "games", "lineups", "scores"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
-  { const at = document.querySelector(".tab.active"); const ct = document.getElementById("curTab"); if (ct) ct.textContent = at ? at.textContent : ""; }
+  { const at = document.querySelector(".tab.active"); const ct = document.getElementById("curTab"); if (ct) ct.textContent = at ? (at.childNodes[0] ? at.childNodes[0].textContent : at.textContent).trim() : ""; }
   if (location.hash.replace("#", "").split("=")[0] !== view) history.replaceState(null, "", "#" + view);
   gcView(view);
   if (view === "player") renderPlayer();
@@ -2152,6 +2284,7 @@ function setView(v) {
   try { arView(view); } catch (e) { console.error(e); }
   try { gmView(view); } catch (e) { console.error(e); }
   try { lnView(view); } catch (e) { console.error(e); }
+  try { scView(view); } catch (e) { console.error(e); }
   try { linkNames(); } catch (e) {}
 }
 
@@ -4032,7 +4165,7 @@ function afterCurrent() {
   if (view === "player") renderPlayer();
 }
 
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => setView(t.dataset.view)));
+document.querySelectorAll(".tab[data-view]").forEach(t => t.addEventListener("click", () => setView(t.dataset.view)));
 document.querySelector(".brand").addEventListener("click", () => setView("home"));
 {
   const dr = $("drawer"), sc = $("scrim"), mb = $("menuBtn");
