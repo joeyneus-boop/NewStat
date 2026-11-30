@@ -258,12 +258,11 @@ def ch_playmakers():
 
 def ch_bench():
     pool = [p for p in players if p["GP"] >= max(5, 0.6 * maxgp) and 12 <= p["MIN"] <= 40 and isinstance(p.get("PER"), (int, float))]
-    gems = sorted([p for p in pool if p["MIN"] < 26 and p["PER"] >= 18], key=lambda p: -p["PER"])[:6]
-    stars = sorted(pool, key=lambda p: -p["PER"])[:6]
-    pts = [dict(x=p["MIN"], y=p["PER"], label=last(p) if (p in gems or p in stars) else None, c="#34d399" if p in gems else "#ff7a2f", w=p["PER"]) for p in pool]
-    take = (f'Producing in limited minutes: {join_names([f"{last(p)} ({p["PER"]:.0f} PER in {p["MIN"]:.0f} MPG)" for p in gems[:4]])}. The league average PER is 15.' if gems else 'No low-minute players are producing at a star level right now.')
+    gems = sorted([p for p in pool if p["MIN"] < 26 and p["PER"] >= 18], key=lambda p: -p["PER"])[:11]
+    pts = [dict(x=p["MIN"], y=p["PER"], label=last(p) if p in gems else None, c="#34d399" if p in gems else "#ff7a2f", w=p["PER"]) for p in pool]
+    take = (f'Producing in limited minutes: {join_names([f"{last(p)} ({p["PER"]:.0f} PER in {p["MIN"]:.0f} MPG)" for p in gems[:5]])}. The league average PER is 15.' if gems else 'No low-minute players are producing at a star level right now.')
     svg = scatter_svg(pts, "Minutes per game", "PER (player efficiency rating, 15 = average)", yref=15, quad=[(115, 30, "start", "UNDERUSED?")])
-    return ("Who deserves<br>more minutes?", "Green = producing in under 26 minutes", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "minutes vs per")
+    return ("Who deserves<br>more minutes?", "Green = playing under 26 MPG but producing well above average", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "minutes vs per")
 
 
 def ch_age():
