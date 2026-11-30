@@ -102,6 +102,18 @@
   .sc-tbl th, .sc-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .sc-tbl th:first-child, .sc-tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg); }
   .sc-tw { overflow-x: auto; }
+  .sc-st2 { max-width: 560px; } .sc-st2 td:first-child { background: transparent !important; } .sc-st2 td, .sc-st2 th { padding: 4px 8px; font-size: 13.5px; } .sc-st2 td:first-child { display: flex; align-items: center; gap: 6px; }
+  .sc-st2 img { width: 20px; height: 20px; object-fit: contain; } .sc-sd { width: 18px; color: var(--muted); font-size: 12px; text-align: right; }
+  .sc-st2 tr.po td:first-child { box-shadow: inset 3px 0 #34d399; } .sc-st2 tr.pi td:first-child { box-shadow: inset 3px 0 #fbbf24; }
+  .sc-st2 tr.ln td { text-align: center; font-size: 11.5px; color: var(--muted); padding: 3px; border-bottom: 2px dashed var(--line); background: transparent; position: static; display: table-cell; }
+  .sc-divs { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 4px 18px; } .sc-divs h3 { margin: 10px 0 4px; } .sc-divs small { color: var(--muted); font-weight: 600; }
+  .sc-inj { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; margin-bottom: 8px; }
+  .sc-inj summary { cursor: pointer; padding: 11px 14px; display: flex; justify-content: space-between; gap: 10px; list-style: none; } .sc-inj summary::-webkit-details-marker { display: none; }
+  .sc-inj summary span { color: var(--muted); font-size: 13.5px; } .sc-inj[open] summary { border-bottom: 1px solid var(--line); }
+  .sc-il { padding: 4px 14px 10px; } .sc-ir { padding: 9px 0; border-bottom: 1px solid var(--line); } .sc-ir:last-child { border: 0; }
+  .sc-ir > div { display: flex; align-items: center; gap: 10px; } .sc-ir p { margin: 4px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .sc-p { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(148,163,184,.2); }
+  .sc-p.o { background: rgba(248,113,113,.2); color: #f87171; } .sc-p.q { background: rgba(251,191,36,.2); color: #fbbf24; }
   .hm-tile { text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 16px; padding: 18px 18px 16px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px; transition: transform .12s, border-color .12s; }
   .hm-tile:hover { transform: translateY(-2px); border-color: var(--accent-line); }
   .hm-tile b { font-size: 18px; } .hm-tile span { color: var(--muted); font-size: 14.5px; line-height: 1.4; }
@@ -2224,23 +2236,48 @@ async function scBox(id, quiet) {
     $("scClose").onclick = () => { SC.openId = null; box.hidden = true; };
   } catch (e) { box.innerHTML = "<p class=\"rk-note\">Couldn't load the box score.</p>"; }
 }
+const SC_DIV = { Atlantic: ["BOS","BKN","NY","NYK","PHI"], Central: ["CHI","CLE","DET","IND","MIL"], Southeast: ["ATL","CHA","MIA","ORL","WSH","WAS"], Northwest: ["DEN","MIN","OKC","POR","UTAH","UTA"], Pacific: ["GS","GSW","LAC","LAL","PHX","SAC"], Southwest: ["DAL","HOU","MEM","NO","NOP","SA","SAS"] };
+const SC_DIVC = { Atlantic: "East", Central: "East", Southeast: "East", Northwest: "West", Pacific: "West", Southwest: "West" };
 async function scStandings() {
-  const el = $("scStand"); if (el.dataset.done) return; el.innerHTML = '<p class="rk-note">Loading…</p>';
-  try {
-    const r = await fetch("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"); if (!r.ok) throw new Error(); const j = await r.json();
-    el.innerHTML = (j.children || []).map(g => {
-      const rows = ((g.standings || {}).entries || []).map(e => { const st = {}; (e.stats || []).forEach(x => st[x.name] = x.displayValue); return { t: e.team, st }; })
-        .sort((a, b) => parseFloat(b.st.winPercent) - parseFloat(a.st.winPercent));
-      return `<h3 style="margin:14px 0 6px">${esc(g.name)}</h3><div class="sc-tw"><table class="sc-tbl"><thead><tr><th>Team</th><th>W</th><th>L</th><th>PCT</th><th>GB</th><th>Streak</th><th>L10</th></tr></thead><tbody>${rows.map((x, i) => `<tr><td>${i + 1}. ${esc(x.t.displayName)}</td><td>${esc(x.st.wins || "")}</td><td>${esc(x.st.losses || "")}</td><td>${esc(x.st.winPercent || "")}</td><td>${esc(x.st.gamesBehind || "-")}</td><td>${esc(x.st.streak || "")}</td><td>${esc(x.st.lasttengames || x.st["Last Ten Games"] || "")}</td></tr>`).join("")}</tbody></table></div>`;
-    }).join("") || '<p class="rk-note">Standings aren\'t available right now.</p>'; el.dataset.done = 1;
-  } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load standings right now.</p>'; }
+  const el = $("scStand");
+  if (!SC.stand) {
+    el.innerHTML = '<p class="rk-note">Loading…</p>';
+    try {
+      const r = await fetch("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"); if (!r.ok) throw new Error(); const j = await r.json();
+      SC.stand = (j.children || []).map(g => ({ name: /east/i.test(g.name) ? "East" : /west/i.test(g.name) ? "West" : g.name, rows: ((g.standings || {}).entries || []).map(e => { const st = {}; (e.stats || []).forEach(x => st[x.name] = x.displayValue); return { t: e.team, st, w: +st.wins || 0, l: +st.losses || 0, pct: parseFloat(st.winPercent) || 0 }; }).sort((a, b) => b.pct - a.pct || b.w - a.w) }));
+    } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load standings right now.</p>'; return; }
+  }
+  const v = SC.sv || "East";
+  const seg = ["East", "West", "Divisions"].map(x => `<button class="btn sm${x === v ? " primary" : ""}" data-sv="${x}" type="button">${x}</button>`).join("");
+  const head = '<thead><tr><th>Team</th><th>W</th><th>L</th><th>PCT</th><th>GB</th><th>L10</th><th>Strk</th></tr></thead>';
+  const logo = t => { const u = ((t.logos || [])[0] || {}).href || t.logo || ""; return u ? `<img src="${esc(u)}" alt="" loading="lazy">` : ""; };
+  const row = (x, i, seed, gb) => `<tr class="${seed && seed <= 6 ? "po" : seed && seed <= 10 ? "pi" : ""}"><td><span class="sc-sd">${i}</span>${logo(x.t)}<b>${esc(x.t.abbreviation || x.t.shortDisplayName)}</b></td><td>${x.w}</td><td>${x.l}</td><td>${esc(x.st.winPercent || "")}</td><td>${esc(gb)}</td><td>${esc(x.st.lasttengames || x.st["Last Ten Games"] || "")}</td><td>${esc(x.st.streak || "")}</td></tr>`;
+  let h = '<div class="sc-seg" style="margin:0 0 10px">' + seg + "</div>";
+  if (v === "East" || v === "West") {
+    const g = SC.stand.find(c => c.name === v); const rows = g ? g.rows : [];
+    const lead = rows[0];
+    const body = rows.map((x, i) => (i === 6 ? '<tr class="ln"><td colspan="7">Top 6 make the playoffs · 7–10 go to the play-in</td></tr>' : i === 10 ? '<tr class="ln"><td colspan="7">Bottom 5 are out</td></tr>' : "") + row(x, i + 1, i + 1, lead ? (((lead.w - x.w) + (x.l - lead.l)) / 2 || "-") : "-")).join("");
+    h += `<div class="sc-tw"><table class="sc-tbl sc-st2">${head}<tbody>${body}</tbody></table></div>`;
+  } else {
+    h += '<div class="sc-divs">' + Object.keys(SC_DIV).map(d => {
+      const rows = SC.stand.flatMap(c => c.rows).filter(x => SC_DIV[d].includes(x.t.abbreviation)).sort((a, b) => b.pct - a.pct || b.w - a.w); const lead = rows[0];
+      return `<div><h3>${d} <small>${SC_DIVC[d]}</small></h3><div class="sc-tw"><table class="sc-tbl sc-st2">${head}<tbody>${rows.map((x, i) => row(x, i + 1, 0, lead ? (((lead.w - x.w) + (x.l - lead.l)) / 2 || "-") : "-")).join("")}</tbody></table></div></div>`;
+    }).join("") + "</div>";
+  }
+  el.innerHTML = h; el.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => { SC.sv = b.dataset.sv; scStandings(); });
 }
 async function scInjuries() {
   const el = $("scInj"); if (el.dataset.done) return; el.innerHTML = '<p class="rk-note">Loading…</p>';
   try {
     const r = await fetch(ESPN + "/injuries"); if (!r.ok) throw new Error(); const j = await r.json();
-    el.innerHTML = '<input class="control" id="scInjQ" placeholder="Search a player or team…" style="max-width:340px;margin-bottom:10px">' + (j.injuries || []).map(t => `<div class="sc-inj"><h3 style="margin:14px 0 6px">${esc(t.displayName)}</h3><div class="sc-tw"><table class="sc-tbl"><thead><tr><th>Player</th><th>Status</th><th style="text-align:left">Details</th></tr></thead><tbody>${(t.injuries || []).map(i => `<tr><td>${esc((i.athlete || {}).displayName || "")}</td><td>${esc(i.status || "")}</td><td style="text-align:left;white-space:normal">${esc(i.shortComment || "")}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
-    $("scInjQ").oninput = e => { const q = e.target.value.toLowerCase(); el.querySelectorAll(".sc-inj").forEach(b => b.style.display = !q || b.textContent.toLowerCase().includes(q) ? "" : "none"); };
+    const cls = s => /out/i.test(s) ? "o" : /day|question|doubt|prob/i.test(s) ? "q" : "x";
+    const teams = (j.injuries || []).slice().sort((a, b) => a.displayName.localeCompare(b.displayName));
+    el.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input class="control" id="scInjQ" placeholder="Search a player or team…" style="max-width:300px"><button class="btn sm" id="scInjAll" type="button">Expand all</button></div>' + teams.map(t => {
+      const L = t.injuries || [], out = L.filter(i => /out/i.test(i.status || "")).length;
+      return `<details class="sc-inj"><summary><b>${esc(t.displayName)}</b><span>${L.length ? L.length + " listed" + (out ? " · " + out + " out" : "") : "None listed"}</span></summary>${L.length ? `<div class="sc-il">${L.map(i => `<div class="sc-ir"><div><b>${esc((i.athlete || {}).displayName || "")}</b><em class="sc-p ${cls(i.status || "")}">${esc(i.status || "")}</em></div><p>${esc(i.shortComment || "")}</p></div>`).join("")}</div>` : '<p class="rk-note" style="padding:0 14px 12px">No injuries listed.</p>'}</details>`;
+    }).join("");
+    $("scInjQ").oninput = e => { const q = e.target.value.toLowerCase(); el.querySelectorAll(".sc-inj").forEach(b => { const hit = !q || b.textContent.toLowerCase().includes(q); b.style.display = hit ? "" : "none"; if (q && hit) b.open = true; }); };
+    let open = false; $("scInjAll").onclick = () => { open = !open; el.querySelectorAll(".sc-inj").forEach(b => b.open = open); $("scInjAll").textContent = open ? "Collapse all" : "Expand all"; };
     el.dataset.done = 1;
   } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load injuries right now.</p>'; }
 }
