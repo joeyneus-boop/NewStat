@@ -2248,7 +2248,7 @@ async function scBox(id, quiet) {
     $("scClose").onclick = () => { SC.openId = null; box.hidden = true; };
   } catch (e) { box.innerHTML = "<p class=\"rk-note\">Couldn't load the box score.</p>"; }
 }
-const SC_DIV = { Atlantic: ["BOS","BKN","NY","NYK","PHI"], Central: ["CHI","CLE","DET","IND","MIL"], Southeast: ["ATL","CHA","MIA","ORL","WSH","WAS"], Northwest: ["DEN","MIN","OKC","POR","UTAH","UTA"], Pacific: ["GS","GSW","LAC","LAL","PHX","SAC"], Southwest: ["DAL","HOU","MEM","NO","NOP","SA","SAS"] };
+const SC_DIV = { Atlantic: ["BOS","BKN","NY","NYK","PHI","TOR"], Central: ["CHI","CLE","DET","IND","MIL"], Southeast: ["ATL","CHA","MIA","ORL","WSH","WAS"], Northwest: ["DEN","MIN","OKC","POR","UTAH","UTA"], Pacific: ["GS","GSW","LAC","LAL","PHX","SAC"], Southwest: ["DAL","HOU","MEM","NO","NOP","SA","SAS"] };
 const SC_DIVC = { Atlantic: "East", Central: "East", Southeast: "East", Northwest: "West", Pacific: "West", Southwest: "West" };
 async function scStandings() {
   const el = $("scStand");
