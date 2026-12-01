@@ -11,15 +11,15 @@ STAGE = r'''<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}html,body{width:1080px;height:1920px;overflow:hidden;background:__BG__;font-family:Inter,"Helvetica Neue",Arial,sans-serif;color:#e9eef7}
 #glow{position:absolute;left:0;top:0;width:1080px;height:1920px}
 .g{position:absolute;border-radius:50%;filter:blur(120px);opacity:.35}
-#card{position:absolute;left:0;top:285px;width:1080px;height:1350px;overflow:hidden;box-shadow:0 30px 100px rgba(0,0,0,.5)}
+#card{position:absolute;left:108px;top:466px;transform:scale(.8);transform-origin:0 0;width:1080px;height:1350px;overflow:hidden;box-shadow:0 30px 100px rgba(0,0,0,.5)}
 #post{position:absolute;left:0;top:0;transform-origin:0 0}
 __CSS__
 #post{width:1080px;height:1350px;position:absolute!important;overflow:hidden}
-#cap{position:absolute;left:46px;right:46px;top:24px;height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#cap{position:absolute;left:46px;right:46px;top:238px;height:222px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 #cap .a{font-size:30px;font-weight:800;letter-spacing:.14em;color:#ff7a2f}
-#cap .b{font-size:62px;font-weight:900;line-height:1.05;margin-top:4px}
-#cap .c{font-size:38px;font-weight:800;color:#34d399;margin-top:4px}#cap .d{font-size:31px;font-weight:600;color:#d5def0;margin-top:8px;line-height:1.25}
-#bot{position:absolute;left:0;right:0;top:1660px;text-align:center}
+#cap .b{font-size:56px;font-weight:900;line-height:1.05;margin-top:4px}
+#cap .c{font-size:38px;font-weight:800;color:#34d399;margin-top:4px}#cap .d{font-size:28px;font-weight:600;color:#d5def0;margin-top:8px;line-height:1.25}
+#bot{position:absolute;left:0;right:0;top:1560px;text-align:center}
 #bot b{font-size:44px;font-weight:900;color:#ff7a2f}#bot span{display:block;font-size:26px;color:#8995ad;font-weight:600;margin-top:6px}
 #prog{position:absolute;left:60px;right:60px;top:1850px;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}#prog i{display:block;height:100%;width:0;border-radius:3px;background:#ff7a2f}
 #end{position:absolute;inset:0;background:__BG__;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
@@ -39,7 +39,7 @@ const eo=x=>1-Math.pow(1-clamp(x),3),eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Ma
 const post=document.getElementById('post'),card=document.getElementById('card');
 const TAKE=post.querySelector('.take'),CH=post.querySelector('.chart'),LIST=post.querySelector('.list');
 const takeTxt=TAKE?TAKE.innerText.replace(/^\s*TAKEAWAY\s*/i,'').trim():'';
-const rectIn=el=>{const a=el.getBoundingClientRect(),b=card.getBoundingClientRect();return {x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2,w:a.width,h:a.height}};
+const rectIn=el=>{const a=el.getBoundingClientRect(),b=card.getBoundingClientRect(),k=1/.8;return {x:(a.left-b.left+a.width/2)*k,y:(a.top-b.top+a.height/2)*k,w:a.width*k,h:a.height*k}};
 const T={intro:1.3,reveal:2.8};
 let targets=[],circles=[],labels=[],rows=[];
 // ---- find callout targets
