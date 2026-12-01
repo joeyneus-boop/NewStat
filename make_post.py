@@ -326,7 +326,37 @@ def ch_luck():
     return ("Which teams are<br>lucky or unlucky?", "Green = beating their net rating · red = underperforming", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "luck")
 
 
-CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age]
+def ch_deflux():
+    CALLS.clear()
+    T = [dict(t) for t in json.load(open("data/teams/2027.json"))["teams"]]
+    lg3 = 100 * sum(t["OPP_FG3M"] for t in T) / sum(t["OPP_FG3A"] for t in T)
+    lgd = sum(t["DRTG"] for t in T) / len(T)
+    for t in T:
+        t["luck"] = (lg3 - t["OPP_FG3_PCT"]) / 100 * t["OPP_FG3A"] * 3          # points per game saved (or lost) by opponent 3-point luck
+        t["adj"] = t["DRTG"] + t["luck"] * 100 / t["PACE"]                      # defense with that luck removed (lower = better)
+    rk = {t["TEAM"]: i + 1 for i, t in enumerate(sorted(T, key=lambda t: t["DRTG"]))}
+    ra = {t["TEAM"]: i + 1 for i, t in enumerate(sorted(T, key=lambda t: t["adj"]))}
+    lucky = max(T, key=lambda t: t["luck"] if rk[t["TEAM"]] <= 12 else -99)
+    unl = min(T, key=lambda t: t["luck"] if rk[t["TEAM"]] >= 8 else 99)
+    real = min(T, key=lambda t: t["adj"])
+    show = {lucky["TEAM"], unl["TEAM"], real["TEAM"]} | {t["TEAM"] for t in sorted(T, key=lambda t: t["DRTG"])[:3]} | {t["TEAM"] for t in sorted(T, key=lambda t: -t["DRTG"])[:2]}
+    pts = [dict(x=t["OPP_FG3_PCT"], y=t["DRTG"], label=t["TEAM"] if t["TEAM"] in show else None, w=abs(t["luck"]) + 1,
+                c="#fb923c" if t["luck"] > 1.2 else "#60a5fa" if t["luck"] < -1.2 else "#8a96b5") for t in T]
+    call(lucky["TEAM"], lucky["NAME"], f'#{rk[lucky["TEAM"]]} defense · opponents shoot {lucky["OPP_FG3_PCT"]:.1f}% from three',
+         f'League average is {lg3:.1f}%. That gap is worth {lucky["luck"]:.1f} points per game. Opponent 3P% is mostly out of a defense\'s control, so if it normalizes this defense is #{ra[lucky["TEAM"]]}.')
+    call(unl["TEAM"], unl["NAME"], f'#{rk[unl["TEAM"]]} defense · opponents shoot {unl["OPP_FG3_PCT"]:.1f}% from three',
+         f'Opponents are hitting more threes than normal ({lg3:.1f}% is average), costing {abs(unl["luck"]):.1f} points per game. If that cools off, this defense is #{ra[unl["TEAM"]]}.')
+    if real["TEAM"] not in (lucky["TEAM"], unl["TEAM"]):
+        call(real["TEAM"], real["NAME"], f'#{rk[real["TEAM"]]} defense · {real["adj"]:.1f} luck-adjusted',
+             f'The most real defense in the league: it ranks #{ra[real["TEAM"]]} even after removing three-point luck.')
+    take = (f'{lucky["TEAM"]} has the #{rk[lucky["TEAM"]]} defense, but opponents shoot just {lucky["OPP_FG3_PCT"]:.1f}% from three (league {lg3:.1f}%). '
+            f'Remove that luck and they are #{ra[lucky["TEAM"]]}. {unl["TEAM"]} is the opposite: #{rk[unl["TEAM"]]} now, #{ra[unl["TEAM"]]} when normalized.')
+    svg = scatter_svg(pts, "Opponent 3-point % (lower = tougher defense or luck)", "Defensive rating (points allowed per 100 · better ↑)", inv_y=True, xref=lg3, yref=lgd,
+                      quad=[(95, 30, "start", "LUCKY"), (930, 780 - 90, "end", "UNLUCKY")], xfmt="{:g}%", yfmt="{:g}")
+    return ("Which defenses<br>are getting lucky?", "Orange = opponents missing more threes than normal · blue = opponents hot", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "def luck")
+
+
+CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_deflux]
 
 
 # ---------------- fun / in-depth posts ----------------
@@ -536,7 +566,7 @@ def main():
     if not res:
         sys.exit("no theme worked")
     title, sub, third, fourth, fifth, key = res
-    is_chart = key in ("team ratings", "usage vs TS", "ast vs tov", "luck", "minutes vs per", "age vs pts")
+    is_chart = key in ("team ratings", "usage vs TS", "ast vs tov", "luck", "minutes vs per", "age vs pts", "def luck")
     is_fun = key in FUN_KEYS
     answer = ""
     if is_chart or is_fun:
