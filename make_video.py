@@ -44,9 +44,9 @@ const T={intro:1.3,reveal:2.8};
 let targets=[],circles=[],labels=[],rows=[];
 // ---- find callout targets
 if(CH){const svg=CH.querySelector('svg');
-  circles=[...svg.querySelectorAll('circle')];
+  circles=[...svg.querySelectorAll('circle,image')].filter(c=>!c.classList.contains('bk'));
   labels=[...svg.querySelectorAll('text[paint-order]')];
-  const big=circles.filter(c=>+c.getAttribute('r')>=8);
+  const big=circles.filter(c=>c.tagName==='image'||+c.getAttribute('r')>=8);
   labels.forEach(t=>{const tb=rectIn(t);let best=null,bd=1e9;(big.length?big:circles).forEach(c=>{const cb=rectIn(c);const d=Math.hypot(cb.x-tb.x,cb.y-tb.y);if(d<bd){bd=d;best=c}});
     const name=t.textContent.trim();const m=new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\(([^)]*)\\)').exec(takeTxt);
     if(best)targets.push({t,c:best,name,stat:m?m[1]:'',p:rectIn(best)})});
@@ -76,7 +76,7 @@ window.EVENTS=[...targets.map(g=>({t:g.t0,k:'zoom'})),{t:tTake,k:'take'},{t:T.in
 // dots pop order (deterministic)
 const order=circles.map((_,i)=>i);let sd=7;order.sort(()=>((sd=(sd*9301+49297)%233280)/233280)-.5);const rank={};order.forEach((v,i)=>rank[v]=i);
 circles.forEach(c=>{c.style.transformBox='fill-box';c.style.transformOrigin='center'});
-const rings=targets.map(g=>{if(!CH)return null;const r=document.createElementNS('http://www.w3.org/2000/svg','circle');r.setAttribute('class','ring');r.setAttribute('cx',g.c.getAttribute('cx'));r.setAttribute('cy',g.c.getAttribute('cy'));r.setAttribute('r',14);r.style.opacity=0;g.c.parentNode.appendChild(r);return r});
+const rings=targets.map(g=>{if(!CH)return null;const r=document.createElementNS('http://www.w3.org/2000/svg','circle');r.setAttribute('class','ring');const im=g.c.tagName==='image';r.setAttribute('cx',im?(+g.c.getAttribute('x')+(+g.c.getAttribute('width'))/2):g.c.getAttribute('cx'));r.setAttribute('cy',im?(+g.c.getAttribute('y')+(+g.c.getAttribute('height'))/2):g.c.getAttribute('cy'));r.setAttribute('r',14);r.style.opacity=0;g.c.parentNode.appendChild(r);return r});
 const cap=document.getElementById('cap');
 function camAt(t){let a=camKeys[0];for(let i=1;i<camKeys.length;i++){const b=camKeys[i];if(t<=b.t){const k=eio((t-a.t)/Math.max(.001,b.t-a.t));return {s:a.s+(b.s-a.s)*k,x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}}a=b}return a}
 const fixed=['.bar','.brand','h1','.sub','.ft'].map(s=>post.querySelector(s)).filter(Boolean);
@@ -87,7 +87,7 @@ function render(t){
   // intro stagger
   fixed.forEach((e,i)=>{const k=eb((t-i*.12)/.5);e.style.opacity=clamp((t-i*.12)/.25);e.style.transform=`translateY(${(1-k)*40}px)`});
   if(CH){const k=eb((t-T.intro)/.6);CH.style.opacity=clamp((t-T.intro)/.3);
-    circles.forEach((c,i)=>{const d=T.intro+.15+1.1*rank[i]/Math.max(1,circles.length);const s=eb((t-d)/.35);c.style.transform=`scale(${clamp(s,0,1.4)})`;c.style.opacity=t>d?1:0});
+    circles.forEach((c,i)=>{const d=T.intro+.15+1.1*rank[i]/Math.max(1,circles.length);const s=eb((t-d)/.35);c.style.transform=`scale(${clamp(s,0,1.4)})`;c.style.opacity=t>d?1:0;const bk=c.previousElementSibling;if(bk&&bk.classList.contains('bk')){bk.style.transformBox='fill-box';bk.style.transformOrigin='center';bk.style.transform=c.style.transform;bk.style.opacity=c.style.opacity}});
     CH.querySelectorAll('svg > *:not(circle)').forEach(e=>{if(!e.hasAttribute('paint-order')&&e.tagName!=='circle')e.style.opacity=clamp((t-T.intro)/.5)});
   }
   if(LIST){rows.forEach((r,i)=>{const d=T.intro+i*.14,k=eb((t-d)/.45);r.style.opacity=clamp((t-d)/.2);r.style.transform=`translateX(${(1-k)*120}px)`})}
@@ -98,7 +98,7 @@ function render(t){
   post.style.transform=`translate(${cm.x}px,${cm.y}px) scale(${cm.s})`;
   // highlights + caption
   let active=null;targets.forEach((g,i)=>{const a=g.t0,b=g.t0+SEG-.1;if(t>=a&&t<b)active=g;
-    if(rings[i]){const k=clamp((t-a)/(SEG));rings[i].style.opacity=(t>=a&&t<b)?1:0;const p=((t-a)*1.4)%1;rings[i].setAttribute('r',12+22*p);rings[i].style.opacity=(t>=a&&t<b)?(1-p):0;g.c.style.transform=`scale(${(t>=a&&t<b)?1.5:1})`}
+    if(rings[i]){const k=clamp((t-a)/(SEG));rings[i].style.opacity=(t>=a&&t<b)?1:0;const p=((t-a)*1.4)%1;rings[i].setAttribute('r',(CH.querySelector('image')?30:12)+22*p);rings[i].style.opacity=(t>=a&&t<b)?(1-p):0;g.c.style.transform=`scale(${(t>=a&&t<b)?1.5:1})`}
     if(g.row){g.row.style.boxShadow=(t>=a&&t<b)?'0 0 0 4px #ff7a2f,0 0 50px rgba(255,122,47,.7)':'none'}});
   if(active){const k=eb((t-active.t0)/.4);cap.innerHTML=`<div class="a">${CH?'LOOK AT':'#'+(targets.indexOf(active)+1)}</div><div class="b" style="transform:scale(${.6+.4*k});opacity:${clamp((t-active.t0)/.15)}">${active.name}</div>${active.stat?`<div class="c" style="opacity:${clamp((t-active.t0-.3)/.25)}">${active.stat.replace(/</g,'&lt;')}</div>`:''}${active.why?`<div class="d" style="opacity:${clamp((t-active.t0-.9)/.4)}">${active.why.replace(/</g,'&lt;')}</div>`:''}`}
   else if(t<T.intro+T.reveal){cap.innerHTML=`<div class="a">DAILY NEW-STAT</div><div class="b" style="font-size:60px;opacity:${clamp((t-.3)/.3)}">${CH?'Zoom in 👇':'Today\'s numbers'}</div>`}

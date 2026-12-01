@@ -127,6 +127,21 @@ def nice_ticks(lo, hi, n=5):
     return out
 
 
+import base64
+_LOGO = {"SA": "sas", "NY": "nyk", "NO": "no", "GS": "gsw", "UTAH": "uta", "WSH": "was", "BKN": "bk"}
+_LC = {}
+
+
+def logo_uri(ab):
+    f = "assets/logos/" + _LOGO.get(ab, ab.lower()) + ".svg"
+    if ab not in _LC:
+        try:
+            _LC[ab] = "data:image/svg+xml;base64," + base64.b64encode(open(f, "rb").read()).decode()
+        except OSError:
+            _LC[ab] = ""
+    return _LC[ab]
+
+
 def scatter_svg(pts, xt, yt, W=960, H=790, inv_y=False, hl=None, xref=None, yref=None, quad=None, pad=0.06, xfmt="{:g}", yfmt="{:g}"):
     """pts: list of dict(x,y,label,hi). Draws dots, labels for pts with label, reference lines."""
     L, R, T, B = 98, 18, 14, 66
@@ -153,9 +168,15 @@ def scatter_svg(pts, xt, yt, W=960, H=790, inv_y=False, hl=None, xref=None, yref
     if quad:
         for (qx, qy, anchor, txt) in quad:
             o.append(f'<text x="{qx}" y="{qy}" fill="#ff7a2f" fill-opacity=".85" font-size="21" font-weight="800" text-anchor="{anchor}">{html.escape(txt)}</text>')
+    # logos (team charts)
+    LS = 54
+    for p in pts:
+        if p.get("logo"):
+            o.append(f'<circle class="bk" cx="{sx(p["x"]):.1f}" cy="{sy(p["y"]):.1f}" r="{LS/2:.0f}" fill="#ffffff" fill-opacity=".13"/>')
+            o.append(f'<image href="{p["logo"]}" x="{sx(p["x"])-LS/2+4:.1f}" y="{sy(p["y"])-LS/2+4:.1f}" width="{LS-8}" height="{LS-8}" preserveAspectRatio="xMidYMid meet"/>')
     # dots first
     for p in pts:
-        if not p.get("label"):
+        if not p.get("label") and not p.get("logo"):
             o.append(f'<circle cx="{sx(p["x"]):.1f}" cy="{sy(p["y"]):.1f}" r="6" fill="#8a96b5" fill-opacity=".75"/>')
     boxes = [(sx(q["x"]) - 9, sy(q["y"]) - 9, sx(q["x"]) + 9, sy(q["y"]) + 9) for q in pts]
     def area(b):
@@ -172,7 +193,8 @@ def scatter_svg(pts, xt, yt, W=960, H=790, inv_y=False, hl=None, xref=None, yref
     placed = []
     for p in sorted([q for q in pts if q.get("label")], key=lambda q: -q.get("w", 0)):
         cx, cy = sx(p["x"]), sy(p["y"])
-        o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="9" fill="{p.get("c", "#ff7a2f")}" stroke="#0b1220" stroke-width="2.5"/>')
+        if not p.get("logo"):
+            o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="9" fill="{p.get("c", "#ff7a2f")}" stroke="#0b1220" stroke-width="2.5"/>')
         fs = 22
         w = len(p["label"]) * fs * 0.6
         best = None
@@ -332,31 +354,53 @@ def ch_deflux():
     lg3 = 100 * sum(t["OPP_FG3M"] for t in T) / sum(t["OPP_FG3A"] for t in T)
     lgd = sum(t["DRTG"] for t in T) / len(T)
     for t in T:
-        t["luck"] = (lg3 - t["OPP_FG3_PCT"]) / 100 * t["OPP_FG3A"] * 3          # points per game saved (or lost) by opponent 3-point luck
-        t["adj"] = t["DRTG"] + t["luck"] * 100 / t["PACE"]                      # defense with that luck removed (lower = better)
+        t["gap"] = (lg3 - t["OPP_FG3_PCT"]) / 100 * t["OPP_FG3A"] * 3          # points per game gained (+) or lost (-) vs. league-average opponent 3-point shooting
+        t["adj"] = t["DRTG"] + t["gap"] * 100 / t["PACE"]                       # defensive rating if opponents shot the league average from three
     rk = {t["TEAM"]: i + 1 for i, t in enumerate(sorted(T, key=lambda t: t["DRTG"]))}
     ra = {t["TEAM"]: i + 1 for i, t in enumerate(sorted(T, key=lambda t: t["adj"]))}
-    lucky = max(T, key=lambda t: t["luck"] if rk[t["TEAM"]] <= 12 else -99)
-    unl = min(T, key=lambda t: t["luck"] if rk[t["TEAM"]] >= 8 else 99)
+    hot = max(T, key=lambda t: t["gap"] if rk[t["TEAM"]] <= 12 else -99)
+    cold = min(T, key=lambda t: t["gap"] if rk[t["TEAM"]] >= 8 else 99)
     real = min(T, key=lambda t: t["adj"])
-    show = {lucky["TEAM"], unl["TEAM"], real["TEAM"]} | {t["TEAM"] for t in sorted(T, key=lambda t: t["DRTG"])[:3]} | {t["TEAM"] for t in sorted(T, key=lambda t: -t["DRTG"])[:2]}
-    pts = [dict(x=t["OPP_FG3_PCT"], y=t["DRTG"], label=t["TEAM"] if t["TEAM"] in show else None, w=abs(t["luck"]) + 1,
-                c="#fb923c" if t["luck"] > 1.2 else "#60a5fa" if t["luck"] < -1.2 else "#8a96b5") for t in T]
-    call(lucky["TEAM"], lucky["NAME"], f'#{rk[lucky["TEAM"]]} defense · opponents shoot {lucky["OPP_FG3_PCT"]:.1f}% from three',
-         f'League average is {lg3:.1f}%. That gap is worth {lucky["luck"]:.1f} points per game. Opponent 3P% is mostly out of a defense\'s control, so if it normalizes this defense is #{ra[lucky["TEAM"]]}.')
-    call(unl["TEAM"], unl["NAME"], f'#{rk[unl["TEAM"]]} defense · opponents shoot {unl["OPP_FG3_PCT"]:.1f}% from three',
-         f'Opponents are hitting more threes than normal ({lg3:.1f}% is average), costing {abs(unl["luck"]):.1f} points per game. If that cools off, this defense is #{ra[unl["TEAM"]]}.')
-    if real["TEAM"] not in (lucky["TEAM"], unl["TEAM"]):
-        call(real["TEAM"], real["NAME"], f'#{rk[real["TEAM"]]} defense · {real["adj"]:.1f} luck-adjusted',
-             f'The most real defense in the league: it ranks #{ra[real["TEAM"]]} even after removing three-point luck.')
-    take = (f'{lucky["TEAM"]} has the #{rk[lucky["TEAM"]]} defense, but opponents shoot just {lucky["OPP_FG3_PCT"]:.1f}% from three (league {lg3:.1f}%). '
-            f'Remove that luck and they are #{ra[lucky["TEAM"]]}. {unl["TEAM"]} is the opposite: #{rk[unl["TEAM"]]} now, #{ra[unl["TEAM"]]} when normalized.')
-    svg = scatter_svg(pts, "Opponent 3-point % (lower = tougher defense or luck)", "Defensive rating (points allowed per 100 · better ↑)", inv_y=True, xref=lg3, yref=lgd,
-                      quad=[(95, 30, "start", "LUCKY"), (930, 780 - 90, "end", "UNLUCKY")], xfmt="{:g}%", yfmt="{:g}")
-    return ("Which defenses<br>are getting lucky?", "Orange = opponents missing more threes than normal · blue = opponents hot", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "def luck")
+    show = {hot["TEAM"], cold["TEAM"], real["TEAM"]}
+    pts = [dict(x=t["OPP_FG3_PCT"], y=t["DRTG"], label=t["TEAM"] if t["TEAM"] in show else None, logo=logo_uri(t["TEAM"]), w=abs(t["gap"]) + 1) for t in T]
+    call(hot["TEAM"], hot["NAME"], f'#{rk[hot["TEAM"]]} defense · opponents shoot {hot["OPP_FG3_PCT"]:.1f}% from three',
+         f'League average is {lg3:.1f}%. That gap is worth {hot["gap"]:.1f} points a game. Part is real defense, part is luck. At an average 3P%, about #{ra[hot["TEAM"]]}.')
+    call(cold["TEAM"], cold["NAME"], f'#{rk[cold["TEAM"]]} defense · opponents shoot {cold["OPP_FG3_PCT"]:.1f}% from three',
+         f'Opponents are hitting more than average ({lg3:.1f}%), costing {abs(cold["gap"]):.1f} points a game. At an average 3P%, about #{ra[cold["TEAM"]]}.')
+    if real["TEAM"] not in (hot["TEAM"], cold["TEAM"]):
+        call(real["TEAM"], real["NAME"], f'#{rk[real["TEAM"]]} defense · #{ra[real["TEAM"]]} adjusted',
+             f'The sturdiest defense in the league: it still ranks #{ra[real["TEAM"]]} when opponents shoot the league-average from three.')
+    take = (f'{hot["TEAM"]} ranks #{rk[hot["TEAM"]]} on defense while opponents shoot just {hot["OPP_FG3_PCT"]:.1f}% from three (league {lg3:.1f}%). '
+            f'If opponents shot average they would be about #{ra[hot["TEAM"]]}. {cold["TEAM"]} is the reverse: #{rk[cold["TEAM"]]} now, about #{ra[cold["TEAM"]]}. Some of this gap is real defense, some is luck.')
+    svg = scatter_svg(pts, "Opponent 3-point % (lower = tougher defense, or luck)", "Defensive rating (points allowed per 100 · better ↑)", inv_y=True, xref=lg3, yref=lgd,
+                      quad=[(95, 30, "start", "OPPONENTS COLD"), (930, 780 - 90, "end", "OPPONENTS HOT")], xfmt="{:g}%", yfmt="{:g}")
+    return ("Which defenses are<br>riding opponent shooting?", "Opponent 3P% vs defensive rating · dashed lines = league average", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "def luck")
 
 
-CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_deflux]
+def ch_defstyle():
+    CALLS.clear()
+    T = [dict(t) for t in json.load(open("data/teams/2027.json"))["teams"]]
+    avg_e = sum(t["OPP_EFG_PCT"] for t in T) / len(T); avg_t = sum(t["OPP_TOV_PCT"] for t in T) / len(T)
+    re_ = {t["TEAM"]: i + 1 for i, t in enumerate(sorted(T, key=lambda t: t["OPP_EFG_PCT"]))}
+    rt = {t["TEAM"]: i + 1 for i, t in enumerate(sorted(T, key=lambda t: -t["OPP_TOV_PCT"]))}
+    rd = {t["TEAM"]: i + 1 for i, t in enumerate(sorted(T, key=lambda t: t["DRTG"]))}
+    A = min(T, key=lambda t: t["OPP_EFG_PCT"]); B = max(T, key=lambda t: t["OPP_TOV_PCT"])
+    C = min([t for t in T if t["TEAM"] not in (A["TEAM"], B["TEAM"])], key=lambda t: re_[t["TEAM"]] + rt[t["TEAM"]])
+    pts = [dict(x=t["OPP_EFG_PCT"], y=t["OPP_TOV_PCT"], label=t["TEAM"] if t["TEAM"] in (A["TEAM"], B["TEAM"], C["TEAM"]) else None, logo=logo_uri(t["TEAM"]), w=10) for t in T]
+    call(A["TEAM"], A["NAME"], f'#{rd[A["TEAM"]]} defense · opponents shoot {A["OPP_EFG_PCT"]:.1f}% eFG',
+         f'The toughest shots in the league. Opponents shoot {avg_e-A["OPP_EFG_PCT"]:.1f} points below the {avg_e:.1f}% average. This defense wins by making every shot hard.')
+    call(B["TEAM"], B["NAME"], f'#{rd[B["TEAM"]]} defense · forces a turnover on {B["OPP_TOV_PCT"]:.1f}% of plays',
+         f'Most turnovers forced in the league, against a {avg_t:.1f}% average. This defense wins by taking the ball away before a shot goes up.')
+    call(C["TEAM"], C["NAME"], f'#{rd[C["TEAM"]]} defense · #{re_[C["TEAM"]]} in shots, #{rt[C["TEAM"]]} in turnovers',
+         'The most balanced elite defense: strong at both contesting shots and forcing mistakes, so opponents have no easy way out.')
+    take = (f'{A["TEAM"]} makes shots the hardest (opponents shoot {A["OPP_EFG_PCT"]:.1f}% eFG, #1). {B["TEAM"]} takes the ball away the most ({B["OPP_TOV_PCT"]:.1f}% of plays, #1). '
+            f'{C["TEAM"]} does both: #{re_[C["TEAM"]]} in shot defense and #{rt[C["TEAM"]]} in turnovers forced.')
+    svg = scatter_svg(pts, "Opponent effective FG% (lower = harder shots)", "Opponent turnover % (higher = more steals and mistakes)", xref=avg_e, yref=avg_t,
+                      quad=[(95, 30, "start", "ELITE BOTH WAYS"), (930, 780 - 90, "end", "STRUGGLING BOTH WAYS")], xfmt="{:g}%", yfmt="{:g}%")
+    return ("Two ways to build<br>an elite defense", "Making shots hard vs forcing turnovers · dashed lines = league average", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "def style")
+
+
+CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle]
 
 
 # ---------------- fun / in-depth posts ----------------
@@ -566,7 +610,7 @@ def main():
     if not res:
         sys.exit("no theme worked")
     title, sub, third, fourth, fifth, key = res
-    is_chart = key in ("team ratings", "usage vs TS", "ast vs tov", "luck", "minutes vs per", "age vs pts", "def luck")
+    is_chart = key in ("team ratings", "usage vs TS", "ast vs tov", "luck", "minutes vs per", "age vs pts", "def luck", "def style")
     is_fun = key in FUN_KEYS
     answer = ""
     if is_chart or is_fun:
