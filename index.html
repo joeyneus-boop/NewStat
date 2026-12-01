@@ -786,7 +786,7 @@
         <div class="cgrp">What to make</div>
         <div class="cr-row">
           <div class="field"><label for="cTpl">Picture</label><select class="control" id="cTpl">
-            <option value="scatter">Graph (scatter plot)</option><option value="bars">Ranked bar chart</option>
+            <option value="scatter">Graph (scatter plot)</option><option value="line">Line chart: a stat over the years</option><option value="bars">Ranked bar chart</option>
             <option value="card">Player / team card</option><option value="matchup">Matchup of the day (team vs. team)</option><option value="lines">Tonight's lines and projections (all games)</option><option value="mvp">MVPs of the night (best games)</option><option value="compare">Compare side by side</option>
             <option value="big">Big-number callouts</option><option value="table">Stat table</option>
             <option value="list">Ranked list (Rankings tab)</option><option value="text">Text only</option></select></div>
@@ -799,7 +799,8 @@
           <div class="field" data-t="list"><label for="cList">List</label><select class="control" id="cList"><option value="claude">Claude's top 50</option><option value="mine">My list</option><option value="shared">Shared list</option></select></div>
         </div>
 
-        <div class="field" data-t="card compare big table scatter bars matchup"><label id="cEntLabel">Players</label>
+        <div class="cr-row" data-t="line"><div class="field"><label for="cLStat">Stat (up)</label><select class="control" id="cLStat"></select></div></div>
+        <div class="field" data-t="card compare big table scatter bars matchup line"><label id="cEntLabel">Players</label>
           <div class="chips" id="cEnts"></div>
           <input class="control" id="cEntIn" list="cDl2" placeholder="Type a name, press Enter or pick…" autocomplete="off"><datalist id="cDl2"></datalist><div class="rk-note" id="cEntMsg" style="margin:6px 0 0;color:var(--bad)"></div></div>
 
@@ -1243,7 +1244,7 @@ let gamesIndex = null;    // list of saved game-log files (data/games/index.json
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const label = k => (LABELS[k] ? LABELS[k][0] : k);
+const label = k => (k === "__YEAR" ? "Season" : LABELS[k] ? LABELS[k][0] : k);
 const longLabel = k => (LABELS[k] ? LABELS[k][1] : "Your custom stat");
 const isCustom = k => formulas.some(f => f.name === k);
 const isPct = k => /_PCT$/.test(k);
@@ -2688,7 +2689,7 @@ const C_THEMES = {
 };
 const C_ACCENTS = { orange: "#ff7a2f", blue: "#3b82f6", green: "#2ea36c", purple: "#8b5cf6", red: "#e5484d", gold: "#f2b01e", pink: "#ec4899" };
 let CC = Object.assign({ acc: "#ff7a2f", ink: "#1a0d03", good: "#30a46c", bad: "#e5484d" }, C_THEMES.dark);
-const C_IDS = ["cTpl","cFmt","cData","cSeason","cSinceYr","cChgYr","cChgAll","cProj","cHome","cLine","cList","cX","cY","cFlipX","cFlipY","cLines","cLabels","cQuad","cStat","cDir","cN","cBoxSz","cTblMode","cAvg","cQual","cMinGP","cMinMPG","cDraft","cTeam","cPos","cF1S","cF1O","cF1V","cF2S","cF2O","cF2V","cMDay","cMBy","cMN","cTitle","cSub","cWatch","cNote","cTheme","cAccent","cHandle","cBrand"];
+const C_IDS = ["cTpl","cFmt","cData","cSeason","cSinceYr","cChgYr","cChgAll","cProj","cHome","cLine","cList","cX","cY","cFlipX","cFlipY","cLines","cLabels","cQuad","cStat","cDir","cN","cBoxSz","cTblMode","cAvg","cQual","cMinGP","cMinMPG","cDraft","cTeam","cPos","cF1S","cF1O","cF1V","cF2S","cF2O","cF2V","cLStat","cMDay","cMBy","cMN","cTitle","cSub","cWatch","cNote","cTheme","cAccent","cHandle","cBrand"];
 const cVal = id => { const e = $(id); return e.type === "checkbox" ? e.checked : e.value; };
 const C_DEF_STATS = {
   players: { compare: ["PTS","REB","AST","STL","BLK","TOV","TS_PCT","USG_PCT","ORTG","DRTG","OFF_PCTL","DEF_PCTL"], big: ["PTS"], table: ["PTS","REB","AST","TS_PCT","ORTG","DRTG"], list: ["PTS","REB","AST"], matchup: [] },
@@ -2702,7 +2703,7 @@ const ord = n => { const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(
 const lowK = k => lowerBetter(k);
 const C_NEUTRAL = ["PACE", "GP", "AGE", "MIN"];
 
-function cMode() { const t = cVal("cTpl"); if (t === "matchup" || t === "lines") return "teams"; if (t === "list" || t === "mvp") return "players"; return (cVal("cData") === "teams") ? "teams" : "players"; }
+function cMode() { const t = cVal("cTpl"); if (t === "matchup" || t === "lines") return "teams"; if (t === "list" || t === "mvp" || t === "line") return "players"; return (cVal("cData") === "teams") ? "teams" : "players"; }
 function cSeasonOpts() {
   const mode = cMode(); let h = "";
   if (mode === "players") {
@@ -2725,7 +2726,7 @@ async function getCD() {
   return D;
 }
 async function getCD0() {
-  const mode = cMode(), season = cVal("cTpl") === "lines" ? "cur" : (cVal("cSeason") || "cur");
+  const mode = cMode(), season = cVal("cTpl") === "lines" ? "cur" : (cVal("cTpl") === "line" || (cVal("cTpl") === "scatter" && cVal("cX") === "__YEAR" && mode === "players")) ? "all" : (cVal("cSeason") || "cur");
   if (mode === "players") {
     if (season === "cur" || cVal("cTpl") === "list" || !seasonIndex) {
       const cols = (curData.columns || []).filter(k => LABELS[k] && !["POS", "DRAFT"].includes(k));
@@ -2889,8 +2890,36 @@ function cRankText(rk, k) {
 }
 
 /* ---- templates ---- */
+const cYr = r => { const m = /^(\d{4})/.exec(r.SEASON || ""); return m ? +m[1] + 1 : NaN; };
+const cBase = r => (r.SEASON && String(r.PLAYER).endsWith(" " + r.SEASON)) ? String(r.PLAYER).slice(0, -(r.SEASON.length + 1)) : r.PLAYER;
+const C_LCOL = ["#ff7a2f", "#4aa3ff", "#34c38f", "#c77dff", "#ffd166", "#ef476f", "#2ec4b6", "#9aa7c7"];
+function drawLine(ctx, W, H, D, title) {
+  const k = cVal("cLStat"), names = (cState.ents.players || []).slice(0, 8);
+  const series = names.map((n, i) => { const nn = normName(n); let rows = D.rows.filter(r => normName(cBase(r)) === nn); if (!rows.length) rows = D.rows.filter(r => normName(cBase(r)).includes(nn)); 
+    return { name: n, c: C_LCOL[i], pts: rows.filter(r => isNum(r[k])).map(r => ({ x: cYr(r), y: r[k], r })).filter(d => isNum(d.x)).sort((a, b) => a.x - b.x) }; }).filter(sr => sr.pts.length);
+  const f = cFrame(ctx, W, H, D, title || `${label(k)} by season`, cVal("cSub").trim() || (series.length ? series.map(sr => sr.name).join(" · ") : ""));
+  if (!series.length) { cT(ctx, "Add players below to see their stat year by year.", f.x, f.y + 40, 26, 700, CC.mute); return; }
+  const SC = f.SC, L = 70, R = 24, T = 48, B = 58, px0 = f.x + L, px1 = f.x + f.w - R, py0 = f.y + T, py1 = f.bottom - B;
+  const all = series.flatMap(sr => sr.pts), xs = all.map(d => d.x), ys = all.map(d => d.y);
+  const xl = Math.min(...xs) - .5, xh = Math.max(...xs) + .5, dy = (Math.max(...ys) - Math.min(...ys)) || 1, yl = Math.min(...ys) - dy * .08, yh = Math.max(...ys) + dy * .1;
+  const X = v => px0 + (v - xl) / (xh - xl) * (px1 - px0), Y = v => py1 - (v - yl) / (yh - yl) * (py1 - py0);
+  ctx.font = cFont(500, 17);
+  niceTicks(xl, xh, W > 1200 ? 9 : 6).ticks.filter(Number.isInteger).forEach(v => { const x = X(v); ctx.strokeStyle = CC.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, py0); ctx.lineTo(x, py1); ctx.stroke(); cT(ctx, `${v - 1}-${String(v).slice(2)}`, x, py1 + 24, 17, 500, CC.mute, "center"); });
+  niceTicks(yl, yh, 6).ticks.forEach(v => { const y = Y(v); ctx.strokeStyle = CC.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px0, y); ctx.lineTo(px1, y); ctx.stroke(); cT(ctx, fmtN(v), px0 - 10, y + 6, 17, 500, CC.mute, "right"); });
+  ctx.save(); ctx.translate(f.x + 14, (py0 + py1) / 2); ctx.rotate(-Math.PI / 2); cT(ctx, label(k), 0, 0, 20, 800, CC.text, "center"); ctx.restore();
+  // legend
+  let lx = px0; const fs = 19 * Math.min(1.1, SC); ctx.font = cFont(800, fs);
+  series.forEach(sr => { const tw = ctx.measureText(sr.name).width; ctx.fillStyle = sr.c; ctx.beginPath(); ctx.arc(lx + 8, py0 - 24, 8, 0, 7); ctx.fill(); cT(ctx, sr.name, lx + 24, py0 - 17, fs, 800, CC.text, "left"); lx += tw + 52; });
+  ctx.lineJoin = "round";
+  series.forEach(sr => {
+    ctx.strokeStyle = sr.c; ctx.lineWidth = 5; ctx.beginPath(); sr.pts.forEach((d, i) => i ? ctx.lineTo(X(d.x), Y(d.y)) : ctx.moveTo(X(d.x), Y(d.y))); ctx.stroke();
+    sr.pts.forEach(d => { ctx.fillStyle = sr.c; ctx.strokeStyle = CC.bg; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), 7, 0, 7); ctx.fill(); ctx.stroke(); });
+    const last = sr.pts[sr.pts.length - 1]; cT(ctx, fmtN(last.y), X(last.x), Y(last.y) - 14, 18, 800, sr.c, "center");
+  });
+}
 function drawScatter(ctx, W, H, D, title) {
   const kx = cVal("cX"), ky = cVal("cY"), fx = cVal("cFlipX"), fy = cVal("cFlipY");
+  if (kx === "__YEAR") D.rows.forEach(r => { if (r.__YEAR === undefined) setHid(r, "__YEAR", cYr(r)); });
   const P = cPool(D), pts = P.rows.filter(r => isNum(r[kx]) && isNum(r[ky]));
   const hl = new Set(cState.ents[D.mode].map(n => cFind(D, n)).filter(Boolean));
   const f = cFrame(ctx, W, H, D, title || `${label(ky)} vs. ${label(kx)}`, cVal("cSub").trim() || (P.notes.length ? "Showing: " + P.notes.join(" · ") : `${pts.length} ${D.mode === "teams" ? "teams" : "players"}`));
@@ -2907,7 +2936,7 @@ function drawScatter(ctx, W, H, D, title) {
   ctx.save(); ctx.translate(f.x + 14, (py0 + py1) / 2); ctx.rotate(-Math.PI / 2); cT(ctx, label(ky) + (fy ? "  (flipped)" : ""), 0, 0, 20, 800, CC.text, "center"); ctx.restore();
   // dividing lines + corners
   const lm = cVal("cLines"); let ax = null, ay = null;
-  if (lm !== "none") { const src = lm === "league" ? P.league : pts; ax = gAvg(src, kx); ay = gAvg(src, ky); }
+  if (lm !== "none" && kx !== "__YEAR") { const src = lm === "league" ? P.league : pts; ax = gAvg(src, kx); ay = gAvg(src, ky); }
   if (ax != null && ay != null && isNum(ax) && isNum(ay)) {
     ctx.save(); ctx.strokeStyle = CC.acc; ctx.lineWidth = 2; ctx.setLineDash([9, 7]); ctx.globalAlpha = .85;
     ctx.beginPath(); ctx.moveTo(X(ax), py0); ctx.lineTo(X(ax), py1); ctx.moveTo(px0, Y(ay)); ctx.lineTo(px1, Y(ay)); ctx.stroke(); ctx.restore();
@@ -3182,7 +3211,7 @@ async function drawCreate() {
   cFillData(D); cHitD = D;
   cv.width = W; cv.height = H; const ctx = cv.getContext("2d"); cApplyLook();
   const title = cVal("cTitle").trim();
-  ({ scatter: drawScatter, bars: drawBars, card: drawCard, compare: drawCompare, matchup: drawMatchup, lines: drawLines, mvp: drawMvp, big: drawBig, table: drawTableTpl, list: drawList, text: drawText })[tpl](ctx, W, H, D, title);
+  ({ scatter: drawScatter, line: drawLine, bars: drawBars, card: drawCard, compare: drawCompare, matchup: drawMatchup, lines: drawLines, mvp: drawMvp, big: drawBig, table: drawTableTpl, list: drawList, text: drawText })[tpl](ctx, W, H, D, title);
   cSave();
 }
 
@@ -3195,24 +3224,24 @@ function cFillData(D) {
   if (cFilled === key) return; cFilled = key;
   const keep = id => $(id).value;
   const opts = (ks, blank) => (blank ? `<option value="">${blank}</option>` : "") + ks.map(k => `<option value="${k}">${esc(label(k))}${LABELS[k] ? " – " + esc(LABELS[k][1].split(":")[0]) : ""}</option>`).join("");
-  ["cX", "cY", "cStat"].forEach(id => { const v = keep(id); $(id).innerHTML = opts(D.cols); if (D.cols.includes(v)) $(id).value = v; });
+  ["cX", "cY", "cStat", "cLStat"].forEach(id => { const v = keep(id); $(id).innerHTML = (id === "cX" && D.mode === "players" && !D.delta ? '<option value="__YEAR">Season (year) – every player, every season</option>' : "") + opts(D.cols); if (D.cols.includes(v) || (id === "cX" && v === "__YEAR" && $(id).querySelector('[value="__YEAR"]'))) $(id).value = v; });
   ["cF1S", "cF2S"].forEach(id => { const v = keep(id); $(id).innerHTML = opts(D.cols, "– a stat (optional) –"); if (D.cols.includes(v)) $(id).value = v; });
   Object.keys(pendingVals).forEach(id => { const e = $(id); if (e && pendingVals[id] != null && [...e.options].some(o => o.value === pendingVals[id])) e.value = pendingVals[id]; delete pendingVals[id]; cRestored[id] = true; });
   const d = D.mode === "teams" ? { x: "ORTG", y: "DRTG", s: "NRTG" } : D.delta ? { x: "P_PTS", y: "N_PTS", s: "D_PTS" } : { x: "FGA", y: "TS_PCT", s: "PTS" };
   if (!cDef[D.mode]) {
     cDef[D.mode] = true;
-    if (!cRestored.cX) $("cX").value = d.x; if (!cRestored.cY) $("cY").value = d.y; if (!cRestored.cStat) $("cStat").value = d.s;
+    if (!cRestored.cX) $("cX").value = d.x; if (!cRestored.cY) $("cY").value = d.y; if (!cRestored.cStat) $("cStat").value = d.s; if (!cRestored.cLStat) $("cLStat").value = D.mode === "teams" ? d.s : "PTS";
     if (D.mode === "teams" && !cRestored.cFlipY) $("cFlipY").checked = true;
   }
   if (cWasDelta !== !!D.delta) { cWasDelta = !!D.delta; $("cX").value = d.x; $("cY").value = d.y; $("cStat").value = d.s; }
-  if (!D.cols.includes($("cX").value)) $("cX").value = d.x; if (!D.cols.includes($("cY").value)) $("cY").value = d.y; if (!D.cols.includes($("cStat").value)) $("cStat").value = d.s;
+  if (!D.cols.includes($("cX").value) && $("cX").value !== "__YEAR") $("cX").value = d.x; if (!D.cols.includes($("cY").value)) $("cY").value = d.y; if (!D.cols.includes($("cStat").value)) $("cStat").value = d.s; if (!D.cols.includes($("cLStat").value)) $("cLStat").value = D.cols.includes("PTS") ? "PTS" : d.s;
   if (D.mode === "players") {
     const teams = [...new Set(D.rows.map(r => r.TEAM).filter(Boolean))].sort(), pos = [...new Set(D.rows.flatMap(r => (r.POS || "").split(/[-\/]/)).filter(Boolean))].sort();
     const tv = $("cTeam").value, pv = $("cPos").value;
     $("cTeam").innerHTML = '<option value="">All teams</option>' + teams.map(t => `<option>${t}</option>`).join(""); if (teams.includes(tv)) $("cTeam").value = tv;
     $("cPos").innerHTML = '<option value="">All positions</option>' + pos.map(t => `<option>${t}</option>`).join(""); if (pos.includes(pv)) $("cPos").value = pv;
   }
-  $("cDl2").innerHTML = D.rows.slice().sort((a, b) => cFull(D, a).localeCompare(cFull(D, b))).map(r => `<option value="${esc(cFull(D, r))}"></option>`).join("");
+  $("cDl2").innerHTML = (cVal("cTpl") === "line" && D.all ? [...new Set(D.rows.map(cBase))].sort() : D.rows.map(r => cFull(D, r)).sort((a, b) => a.localeCompare(b))).map(n => `<option value="${esc(n)}"></option>`).join("");
   cRenderChips(D);
 }
 /* ---- stat picker ---- */
@@ -3297,7 +3326,7 @@ function cInitCanvasDrag() {
 function cRenderChips(D) {
   const tpl = cVal("cTpl"), mode = D ? D.mode : cMode();
   const hlMode = tpl === "scatter" || tpl === "bars";
-  $("cEntLabel").textContent = hlMode ? `Highlight ${mode === "teams" ? "teams" : "players"} (optional)` : tpl === "matchup" ? "The two teams (pick 2)" : tpl === "compare" ? `${mode === "teams" ? "Teams" : "Players"} to compare (2 to 4)` : tpl === "table" ? "Rows to show (when “only the ones I picked”)" : mode === "teams" ? "Team" : "Player";
+  $("cEntLabel").textContent = tpl === "line" ? "Players to follow (up to 8)" : hlMode ? `Highlight ${mode === "teams" ? "teams" : "players"} (optional)` : tpl === "matchup" ? "The two teams (pick 2)" : tpl === "compare" ? `${mode === "teams" ? "Teams" : "Players"} to compare (2 to 4)` : tpl === "table" ? "Rows to show (when “only the ones I picked”)" : mode === "teams" ? "Team" : "Player";
   $("cEnts").className = "cs-list"; $("cEnts").innerHTML = cState.ents[mode].map((n, i) => `<div class="csr" data-i="${i}"><span class="grip" title="Drag to reorder">⠿</span><span class="cn">${esc(n)}</span><span class="cf"></span><button class="cx" data-ent="${i}" title="Remove" type="button">✕</button></div>`).join("");
   if (!D) return;
   const hasS = ["compare", "big", "table", "list", "matchup"].includes(tpl);
@@ -3345,7 +3374,7 @@ function createInit() {
     if (id === "cTpl" || id === "cData" || id === "cSeason") cFilled = "";
     redraw(); }); });
   // entity picker
-  const addEnt = () => { const s = $("cEntIn").value.trim(); if (!s) return; getCD().then(D => { const r = cFind(D, s); $("cEntIn").value = ""; if (!r) { cMsg("Couldn't find “" + s + "”." + (D.delta ? " Tip: this view only has players with a full-time role last season. Tick “Include players who played little last season”." : "")); return; } const nm = cFull(D, r), arr = cState.ents[D.mode]; if (!arr.includes(nm)) arr.push(nm); cRenderChips(D); drawCreate(); }).catch(() => {}); };
+  const addEnt = () => { const s = $("cEntIn").value.trim(); if (!s) return; getCD().then(D => { const r = cFind(D, s); $("cEntIn").value = ""; if (!r) { cMsg("Couldn't find “" + s + "”." + (D.delta ? " Tip: this view only has players with a full-time role last season. Tick “Include players who played little last season”." : "")); return; } const nm = cVal("cTpl") === "line" && D.all ? cBase(r) : cFull(D, r), arr = cState.ents[D.mode]; if (!arr.includes(nm)) arr.push(nm); cRenderChips(D); drawCreate(); }).catch(() => {}); };
   $("cEntIn").addEventListener("change", addEnt); $("cEntIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addEnt(); } });
   $("cEnts").addEventListener("click", e => { const b = e.target.closest("[data-ent]"); if (!b) return; cState.ents[cMode()].splice(Number(b.dataset.ent), 1); cRenderChips(null); getCD().then(D => { cRenderChips(D); drawCreate(); }); });
   $("cStats").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b || !cSD) return; cSetStats(cStatSel(cSD, cVal("cTpl")).filter(x => x !== b.dataset.rm)); });
