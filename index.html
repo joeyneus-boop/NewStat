@@ -603,7 +603,7 @@
   <!-- ================= LEADERS ================= -->
   <section class="view active" id="view-home">
     <div class="hm-hero"><h1>Every NBA stat, in one place.</h1><p>Look up a player, check tonight's scores, or turn any stat into a picture you can post. Free.</p>
-      <div class="hm-search"><input class="control" id="hmSearch" type="search" placeholder="Search any player…" autocomplete="off" aria-label="Search any player"><div id="hmRes" class="hm-res" hidden></div></div><div style="margin-top:10px"><button class="btn sm" id="hmInstall" type="button" hidden>Get the app</button></div></div>
+      <div class="hm-search"><input class="control" id="hmSearch" type="search" placeholder="Search any player…" autocomplete="off" aria-label="Search any player"><div id="hmRes" class="hm-res" hidden></div></div><div style="margin-top:10px"><button class="btn sm" id="hmInstall" type="button" hidden>Get the app</button> <button class="btn sm" id="hmShare" type="button">Share New-Stat</button> <span class="rk-note" id="hmShareMsg"></span></div></div>
     <div id="hmGrid">
       <div id="hmMine" class="panel" style="padding:14px;margin-bottom:14px"></div>
       <h2 class="hm-h">Today</h2>
@@ -2327,6 +2327,7 @@ async function fmView(v) {
 document.querySelectorAll("#fmSeg [data-fm]").forEach(b => b.onclick = () => { FM.k = b.dataset.fm; document.querySelectorAll("#fmSeg [data-fm]").forEach(x => x.classList.toggle("primary", x === b)); fmView("form"); });
 
 
+document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/', 'New-Stat', 'Free NBA stats, lineups, charts and live scores', document.getElementById('hmShareMsg'));
 /* ---- Install the app ---- */
 (function () {
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), mobile = ios || /Android/i.test(ua);
@@ -3293,9 +3294,9 @@ function renderPlayerBase() {
   const rkKeys = ["PTS", "REB", "AST", "STL", "BLK", "TOV", "FG_PCT", "FG3_PCT", "FT_PCT", "TS_PCT", "USG_PCT", "ORTG", "DRTG", "NRTG", "MIN"].filter(k => isNum(p[k]));
   const rr = rkKeys.map(k => { const r = rk(k); return r ? `<div class="pl-rank"><span>${esc(label(k))} ${fmt(k, p[k])}</span><span>${ord(r.rank)} of ${r.n}</span></div>` : ""; }).join("");
   body.innerHTML = `<div class="pl-head"><div><h1>${esc(p.PLAYER)}</h1><div class="pl-sub">${esc(sub)}</div></div>
-    <div class="rk-top" style="margin:0"><button class="btn sm" id="plCopy">Copy link</button><button class="btn sm primary" id="plPic">Make a picture</button><button class="btn sm" id="plShare">Quick share card</button><span class="rk-note" id="plMsg"></span></div></div>
+    <div class="rk-top" style="margin:0"><button class="btn sm" id="plCopy">Share</button><button class="btn sm primary" id="plPic">Make a picture</button><button class="btn sm" id="plShare">Quick share card</button><span class="rk-note" id="plMsg"></span></div></div>
     <div class="pl-tiles">${tiles}</div><div class="pl-grid">${pc}<div class="panel pl-card"><h3>League rank (current season)</h3>${rr}</div></div>`;
-  $("plCopy").onclick = () => { const u = location.origin + location.pathname + "#player=" + encodeURIComponent(p.PLAYER); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $("plMsg").textContent = "Link copied"; }).catch(() => { $("plMsg").textContent = u; }); };
+  $("plCopy").onclick = () => nsShare(location.origin + location.pathname + "#player=" + encodeURIComponent(p.PLAYER), p.PLAYER + " stats", p.PLAYER + " stats on New-Stat", $("plMsg"));
   $("plShare").onclick = () => {
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
     const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#0b1220"); gr.addColorStop(1, "#142241"); g.fillStyle = gr; g.fillRect(0, 0, W, H);
@@ -3994,7 +3995,12 @@ document.addEventListener("click", e => {
 });
 const _plSecOrig = plSections;
 plSections = async function (pl) { const h = await _plSecOrig(pl); setTimeout(() => { const box = document.querySelector(".plAdvBox"); if (box && box.dataset.id === pl.id) plAdvDraw(pl, "Defense", box); }, 0); return h; };
-const _plCopy = (nm, msgId) => () => { const u = location.origin + location.pathname + "#player=" + encodeURIComponent(nm); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { $(msgId).textContent = "Link copied"; }).catch(() => { $(msgId).textContent = u; }); };
+const nsShare = (u, title, text, msg) => {
+  const done = t => { if (msg) { msg.textContent = t; setTimeout(() => { msg.textContent = ""; }, 3000); } };
+  if (navigator.share) { navigator.share({ title: title, text: text, url: u }).catch(() => {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => done("Link copied. Paste it anywhere.")).catch(() => done(u));
+};
+const _plCopy = (nm, msgId) => () => nsShare(location.origin + location.pathname + "#player=" + encodeURIComponent(nm), nm + " stats", nm + " stats on New-Stat", $(msgId));
 async function renderPlayer() {
   const body = $("plBody"); if (!body) return;
   const nm = plName();
@@ -4012,7 +4018,7 @@ async function renderPlayer() {
     linkNames(); return;
   }
   if (pl) {
-    body.innerHTML = `<div class="pl-head"><div><h1>${esc(pl.name)}</h1><div class="pl-sub">${esc(psActive(pl) ? "Active" : "Retired")} · ${esc(psYl(pl.y1))} to ${esc(psActive(pl) ? "now" : psYl(pl.y2))} · ${pl.n} seasons</div></div><div class="rk-top" style="margin:0"><button class="btn sm" id="plCopy">Copy link</button><span class="rk-note" id="plMsg"></span></div></div>${plHeroHtml(pl, null)}<div id="plExtra"></div>`;
+    body.innerHTML = `<div class="pl-head"><div><h1>${esc(pl.name)}</h1><div class="pl-sub">${esc(psActive(pl) ? "Active" : "Retired")} · ${esc(psYl(pl.y1))} to ${esc(psActive(pl) ? "now" : psYl(pl.y2))} · ${pl.n} seasons</div></div><div class="rk-top" style="margin:0"><button class="btn sm" id="plCopy">Share</button><span class="rk-note" id="plMsg"></span></div></div>${plHeroHtml(pl, null)}<div id="plExtra"></div>`;
     $("plCopy").onclick = _plCopy(pl.name, "plMsg");
     const ex = await plSections(pl); if (plName() === nm && $("plExtra")) $("plExtra").innerHTML = ex;
     return;
