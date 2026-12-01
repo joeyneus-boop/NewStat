@@ -173,7 +173,7 @@ def scatter_svg(pts, xt, yt, W=960, H=790, inv_y=False, hl=None, xref=None, yref
     for p in pts:
         if p.get("logo"):
             o.append(f'<circle class="bk" cx="{sx(p["x"]):.1f}" cy="{sy(p["y"]):.1f}" r="{LS/2:.0f}" fill="#ffffff" fill-opacity=".13"/>')
-            o.append(f'<image href="{p["logo"]}" x="{sx(p["x"])-LS/2+4:.1f}" y="{sy(p["y"])-LS/2+4:.1f}" width="{LS-8}" height="{LS-8}" preserveAspectRatio="xMidYMid meet"/>')
+            o.append(f'<image data-t="{html.escape(p.get("label") or "")}" href="{p["logo"]}" x="{sx(p["x"])-LS/2+4:.1f}" y="{sy(p["y"])-LS/2+4:.1f}" width="{LS-8}" height="{LS-8}" preserveAspectRatio="xMidYMid meet"/>')
     # dots first
     for p in pts:
         if not p.get("label") and not p.get("logo"):

@@ -47,7 +47,7 @@ if(CH){const svg=CH.querySelector('svg');
   circles=[...svg.querySelectorAll('circle,image')].filter(c=>!c.classList.contains('bk'));
   labels=[...svg.querySelectorAll('text[paint-order]')];
   const big=circles.filter(c=>c.tagName==='image'||+c.getAttribute('r')>=8);
-  labels.forEach(t=>{const tb=rectIn(t);let best=null,bd=1e9;(big.length?big:circles).forEach(c=>{const cb=rectIn(c);const d=Math.hypot(cb.x-tb.x,cb.y-tb.y);if(d<bd){bd=d;best=c}});
+  labels.forEach(t=>{const tb=rectIn(t);let best=null,bd=1e9;(big.length?big:circles).forEach(c=>{if(c.getAttribute&&c.getAttribute('data-t')===t.textContent.trim()){bd=-1;best=c;return}if(bd<0)return;const cb=rectIn(c);const d=Math.hypot(cb.x-tb.x,cb.y-tb.y);if(d<bd){bd=d;best=c}});
     const name=t.textContent.trim();const m=new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\(([^)]*)\\)').exec(takeTxt);
     if(best)targets.push({t,c:best,name,stat:m?m[1]:'',p:rectIn(best)})});
   const cj=document.getElementById('calls');
