@@ -216,7 +216,15 @@ def join_names(names):
     return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
 
 
+CALLS = []
+
+
+def call(label, name, stat, why):
+    CALLS.append(dict(label=label, name=name, stat=stat, why=why))
+
+
 def ch_teams():
+    CALLS.clear()
     T = json.load(open("data/teams/2027.json"))["teams"]
     pts = [dict(x=t["ORTG"], y=t["DRTG"], label=t["TEAM"], w=abs(t["NRTG"]), c="#34d399" if t["NRTG"] > 0 else "#f87171") for t in T]
     ao = sum(t["ORTG"] for t in T) / len(T); ad = sum(t["DRTG"] for t in T) / len(T)
@@ -226,12 +234,16 @@ def ch_teams():
     best = max(T, key=lambda t: t["NRTG"]); worst = min(T, key=lambda t: t["NRTG"])
     take = (f'{best["TEAM"]} is the only team in elite territory on both ends ({best["NRTG"]:+.1f} net)' if ro[best["TEAM"]] <= 5 and rd[best["TEAM"]] <= 5 else
             f'{best["TEAM"]} leads the league at {best["NRTG"]:+.1f} net rating') + f'. Biggest split: {gap["TEAM"]} is #{ro[gap["TEAM"]]} on offense but #{rd[gap["TEAM"]]} on defense. {worst["TEAM"]} is last at {worst["NRTG"]:+.1f}.'
+    call(best["TEAM"], best["NAME"], f'{best["ORTG"]:.1f} offense · {best["DRTG"]:.1f} defense', f'Best net rating in the league: outscoring opponents by {best["NRTG"]:.1f} points per 100 possessions.')
+    call(gap["TEAM"], gap["NAME"], f'#{ro[gap["TEAM"]]} offense · #{rd[gap["TEAM"]]} defense', 'The biggest gap between its offense and defense. Its results depend on which end shows up.')
+    call(worst["TEAM"], worst["NAME"], f'{worst["NRTG"]:+.1f} net rating', f'The worst net rating in the NBA: getting outscored by {abs(worst["NRTG"]):.1f} points per 100 possessions.')
     svg = scatter_svg(pts, "Offense: points scored per 100 possessions (better →)", "Defense: points allowed per 100 (better ↑)", inv_y=True, xref=ao, yref=ad,
                       quad=[(930, 30, "end", "ELITE BOTH WAYS"), (95, 780 - 90, "start", "STRUGGLING")])
     return ("Every NBA team:<br>offense vs defense", "Green = positive net rating · dashed lines = league average", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "team ratings")
 
 
 def ch_usage():
+    CALLS.clear()
     pool = [p for p in players if p["GP"] >= max(5, 0.6 * maxgp) and p["MIN"] >= 24 and isinstance(p.get("USG_PCT"), (int, float)) and isinstance(p.get("TS_PCT"), (int, float))]
     avg = sum(p["TS_PCT"] for p in pool) / len(pool)
     star = sorted(pool, key=lambda p: -p["PTS"])[:14]
@@ -239,12 +251,18 @@ def ch_usage():
     pts = [dict(x=p["USG_PCT"], y=p["TS_PCT"], label=last(p) if p in star or p in elite else None, w=p["PTS"]) for p in pool]
     take = (f'{"Only " + str(len(elite)) + " players" if len(elite) > 1 else "Only 1 player"} use 28%+ of their team\'s plays and still shoot 4+ points above the group\'s average TS% ({avg:.0f}%): {join_names([last(p) for p in sorted(elite, key=lambda p: -p["TS_PCT"])[:5]])}.'
             if elite else 'High usage usually costs efficiency: the more plays a player uses, the harder the shots get.')
+    for p in sorted(elite, key=lambda p: -p["TS_PCT"])[:2]:
+        call(last(p), p["PLAYER"], f'{p["USG_PCT"]:.0f}% usage · {p["TS_PCT"]:.0f}% TS', f'Uses {p["USG_PCT"]:.0f}% of his team\'s plays and still shoots {p["TS_PCT"]-avg:.0f} points above the group\'s average efficiency. That combo is rare.')
+    heavy = [p for p in pool if p["USG_PCT"] >= 28 and p["TS_PCT"] < avg]
+    if heavy:
+        h = min(heavy, key=lambda p: p["TS_PCT"]); call(last(h), h["PLAYER"], f'{h["USG_PCT"]:.0f}% usage · {h["TS_PCT"]:.0f}% TS', f'Carries a heavy load, but efficiency pays for it: {avg-h["TS_PCT"]:.0f} points below the group average.')
     svg = scatter_svg(pts, "Usage: share of team plays used while on the floor (%)", "True shooting % (efficiency)", xref=sum(p["USG_PCT"] for p in pool) / len(pool), yref=avg,
                       quad=[(930, 30, "end", "HIGH LOAD, HIGH EFFICIENCY"), (95, 780 - 90, "start", "LOW LOAD, LOW EFFICIENCY")], xfmt="{:g}%", yfmt="{:g}%")
     return ("Who carries the load<br>efficiently?", f"Players with 24+ MPG · dashed lines = average of this group", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "usage vs TS")
 
 
 def ch_playmakers():
+    CALLS.clear()
     pool = [p for p in qual if p["AST"] >= 4 and p["TOV"] > 0]
     top = sorted(pool, key=lambda p: -p["AST"])[:12]
     ratio = sorted([p for p in pool if p["AST"] >= 6], key=lambda p: -p["AST"] / p["TOV"])
@@ -252,30 +270,43 @@ def ch_playmakers():
     pts = [dict(x=p["AST"], y=p["TOV"], label=last(p) if (p in top or p in ratio[:3] or p is bad) else None, w=p["AST"]) for p in pool]
     take = (f'{ratio[0]["PLAYER"]} has the best assist-to-turnover ratio among 6+ assist players ({ratio[0]["AST"]/ratio[0]["TOV"]:.1f} to 1). '
             f'{bad["PLAYER"]} coughs it up the most ({bad["TOV"]:.1f}/game) but produces {bad["AST"]:.1f} assists.') if ratio else "Playmaking comes with giveaways."
+    if ratio:
+        r0 = ratio[0]; call(last(r0), r0["PLAYER"], f'{r0["AST"]:.1f} assists · {r0["TOV"]:.1f} turnovers', f'Best assist-to-turnover ratio among 6+ assist players: {r0["AST"]/r0["TOV"]:.1f} assists for every turnover.')
+    call(last(bad), bad["PLAYER"], f'{bad["AST"]:.1f} assists · {bad["TOV"]:.1f} turnovers', 'Turns it over the most, but creates a lot too. High-risk, high-reward playmaking.')
+    tp = top[0]; call(last(tp), tp["PLAYER"], f'{tp["AST"]:.1f} assists per game', f'Leads the group in assists. His {tp["TOV"]:.1f} turnovers show what it costs to run the offense.')
     svg = scatter_svg(pts, "Assists per game", "Turnovers per game (lower is better)", inv_y=True, quad=[(930, 30, "end", "SAFE PLAYMAKERS"), (95, 780 - 90, "start", "RISKY")], pad=0.08)
     return ("Playmakers: assists<br>vs turnovers", "Players averaging 4+ assists · higher = fewer turnovers", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "ast vs tov")
 
 
 def ch_bench():
+    CALLS.clear()
     pool = [p for p in players if p["GP"] >= max(5, 0.6 * maxgp) and 12 <= p["MIN"] <= 40 and isinstance(p.get("PER"), (int, float))]
     gems = sorted([p for p in pool if p["MIN"] < 26 and p["PER"] >= 18], key=lambda p: -p["PER"])[:11]
     pts = [dict(x=p["MIN"], y=p["PER"], label=last(p) if p in gems else None, c="#34d399" if p in gems else "#ff7a2f", w=p["PER"]) for p in pool]
     take = (f'Producing in limited minutes: {join_names([f"{last(p)} ({p["PER"]:.0f} PER in {p["MIN"]:.0f} MPG)" for p in gems[:5]])}. The league average PER is 15.' if gems else 'No low-minute players are producing at a star level right now.')
+    for p in gems[:4]:
+        call(last(p), p["PLAYER"], f'{p["PER"]:.0f} PER in {p["MIN"]:.0f} MPG', f'{p["PER"]-15:.0f} points above the league-average PER (15) while playing just {p["MIN"]:.0f} minutes. That scales to {p["PTS"]/p["MIN"]*36:.0f} points per 36 minutes.')
     svg = scatter_svg(pts, "Minutes per game", "PER (player efficiency rating, 15 = average)", yref=15, quad=[(115, 30, "start", "UNDERUSED?")])
     return ("Who deserves<br>more minutes?", "Green = playing under 26 MPG but producing well above average", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "minutes vs per")
 
 
 def ch_age():
+    CALLS.clear()
     pool = [p for p in players if p["GP"] >= max(5, 0.6 * maxgp) and p["MIN"] >= 18 and isinstance(p.get("AGE"), (int, float))]
     young = sorted([p for p in pool if p["AGE"] <= 23], key=lambda p: -p["PTS"])[:6]
     old = sorted([p for p in pool if p["AGE"] >= 33], key=lambda p: -p["PTS"])[:3]
     pts = [dict(x=p["AGE"], y=p["PTS"], label=last(p) if (p in young or p in old) else None, c="#34d399" if p["AGE"] <= 23 else "#ff7a2f", w=p["PTS"]) for p in pool]
     take = (f'Best scorers 23 and under: {join_names([f"{last(p)} ({p["PTS"]:.1f})" for p in young[:4]])}. ' + (f'Best scorer 33 or older: {last(old[0])} ({old[0]["AGE"]:.0f}) at {old[0]["PTS"]:.1f}.' if old else ""))
+    for p in young[:2]:
+        call(last(p), p["PLAYER"], f'{p["PTS"]:.1f} PPG at age {p["AGE"]:.0f}', 'One of the best scorers 23 or younger. Young scorers like this usually keep improving.')
+    if old:
+        call(last(old[0]), old[0]["PLAYER"], f'{old[0]["PTS"]:.1f} PPG at age {old[0]["AGE"]:.0f}', 'Still the best scorer among players 33 and older. Proof that scoring can last.')
     svg = scatter_svg(pts, "Age", "Points per game", quad=[], xfmt="{:g}")
     return ("Scoring by age:<br>youth vs experience", "Players with 18+ MPG · green = age 23 or younger", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "age vs pts")
 
 
 def ch_luck():
+    CALLS.clear()
     T = json.load(open("data/teams/2027.json"))["teams"]
     xs = [t["NRTG"] for t in T]; ys = [t["W"] / max(1, t["W"] + t["L"]) * 100 for t in T]
     n = len(T); mx = sum(xs) / n; my = sum(ys) / n
@@ -288,6 +319,9 @@ def ch_luck():
     x1, x2 = min(xs), max(xs)
     take = (f'Winning more than their scoring margin says: {join_names([f"{t["TEAM"]} (+{res[t["TEAM"]]:.1f} wins)" for t in lucky])}. '
             f'Unlucky: {join_names([f"{t["TEAM"]} ({res[t["TEAM"]]:.1f})" for t in unl])}.')
+    l0, u0 = lucky[0], unl[0]
+    call(l0["TEAM"], l0["NAME"], f'{l0["W"]}-{l0["L"]} record', f'Has about {res[l0["TEAM"]]:.1f} more wins than its scoring margin predicts. Close wins may not last.')
+    call(u0["TEAM"], u0["NAME"], f'{u0["W"]}-{u0["L"]} record', f'Has about {abs(res[u0["TEAM"]]):.1f} fewer wins than its scoring margin predicts. A better record may be coming.')
     svg = scatter_svg(pts, "Net rating (points per 100 possessions)", "Win %", hl=((x1, a + b * x1), (x2, a + b * x2)), quad=[], xfmt="{:g}", yfmt="{:g}%")
     return ("Which teams are<br>lucky or unlucky?", "Green = beating their net rating · red = underperforming", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "luck")
 
@@ -514,6 +548,8 @@ def main():
         take = list_takeaway(rows, key)
         doc = page(title, sub, rows[:8], foot, lineup, take)
     doc = recolor(doc, {"team0": 4, "team1": 1, "team2": 0}.get(key, ordn))
+    if is_chart and CALLS:
+        doc = doc.replace("<div class=bar>", '<script type="application/json" id=calls>' + json.dumps(CALLS).replace("</", "<\\/") + "</script><div class=bar>", 1)
     os.makedirs("posts", exist_ok=True)
     open("posts/_p.html", "w").write(doc)
     from playwright.sync_api import sync_playwright

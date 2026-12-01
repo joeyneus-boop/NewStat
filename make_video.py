@@ -15,10 +15,10 @@ STAGE = r'''<!doctype html><html><head><meta charset="utf-8"><style>
 #post{position:absolute;left:0;top:0;transform-origin:0 0}
 __CSS__
 #post{width:1080px;height:1350px;position:absolute!important;overflow:hidden}
-#cap{position:absolute;left:50px;right:50px;top:70px;height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#cap{position:absolute;left:46px;right:46px;top:24px;height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 #cap .a{font-size:30px;font-weight:800;letter-spacing:.14em;color:#ff7a2f}
-#cap .b{font-size:74px;font-weight:900;line-height:1.05;margin-top:6px}
-#cap .c{font-size:42px;font-weight:800;color:#34d399;margin-top:6px}
+#cap .b{font-size:62px;font-weight:900;line-height:1.05;margin-top:4px}
+#cap .c{font-size:38px;font-weight:800;color:#34d399;margin-top:4px}#cap .d{font-size:31px;font-weight:600;color:#d5def0;margin-top:8px;line-height:1.25}
 #bot{position:absolute;left:0;right:0;top:1660px;text-align:center}
 #bot b{font-size:44px;font-weight:900;color:#ff7a2f}#bot span{display:block;font-size:26px;color:#8995ad;font-weight:600;margin-top:6px}
 #prog{position:absolute;left:60px;right:60px;top:1850px;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}#prog i{display:block;height:100%;width:0;border-radius:3px;background:#ff7a2f}
@@ -40,7 +40,7 @@ const post=document.getElementById('post'),card=document.getElementById('card');
 const TAKE=post.querySelector('.take'),CH=post.querySelector('.chart'),LIST=post.querySelector('.list');
 const takeTxt=TAKE?TAKE.innerText.replace(/^\s*TAKEAWAY\s*/i,'').trim():'';
 const rectIn=el=>{const a=el.getBoundingClientRect(),b=card.getBoundingClientRect();return {x:a.left-b.left+a.width/2,y:a.top-b.top+a.height/2,w:a.width,h:a.height}};
-const T={intro:1.1,reveal:2.4};
+const T={intro:1.3,reveal:2.8};
 let targets=[],circles=[],labels=[],rows=[];
 // ---- find callout targets
 if(CH){const svg=CH.querySelector('svg');
@@ -50,17 +50,27 @@ if(CH){const svg=CH.querySelector('svg');
   labels.forEach(t=>{const tb=rectIn(t);let best=null,bd=1e9;(big.length?big:circles).forEach(c=>{const cb=rectIn(c);const d=Math.hypot(cb.x-tb.x,cb.y-tb.y);if(d<bd){bd=d;best=c}});
     const name=t.textContent.trim();const m=new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\(([^)]*)\\)').exec(takeTxt);
     if(best)targets.push({t,c:best,name,stat:m?m[1]:'',p:rectIn(best)})});
-  targets.sort((a,b)=>(b.stat?1:0)-(a.stat?1:0));targets=targets.slice(0,4);
+  const cj=document.getElementById('calls');
+  if(cj){const C=JSON.parse(cj.textContent);const byLabel={};targets.forEach(g=>byLabel[g.name]=g);
+    const t2=[];C.forEach(c=>{const g=byLabel[c.label];if(g){g.name=c.name;g.stat=c.stat;g.why=c.why;t2.push(g)}});if(t2.length)targets=t2}
+  else{targets.sort((a,b)=>(b.stat?1:0)-(a.stat?1:0))}
+  targets=targets.slice(0,3);
 }else if(LIST){rows=[...LIST.children];
-  targets=rows.slice(0,3).map(r=>{const nm=r.querySelector('.nm b'),sp=r.querySelector('.nm span'),v=r.querySelector('.v');return {row:r,name:nm?nm.textContent:'',stat:(v?v.innerText.replace(/\s+/g,' ').trim():''),sub:sp?sp.textContent:'',p:rectIn(r)}})}
-const ZS=CH?2.7:1.55,SEG=2.15;
+  targets=rows.slice(0,3).map(r=>{const nm=r.querySelector('.nm b'),sp=r.querySelector('.nm span'),v=r.querySelector('.v');return {row:r,name:nm?nm.textContent:'',stat:(v?v.innerText.replace(/\s+/g,' ').trim():''),sub:sp?sp.textContent:'',p:rectIn(r)}});
+  const num=r=>parseFloat((r.querySelector('.v')||{innerText:''}).innerText),nmOf=r=>(r.querySelector('.nm b')||{textContent:''}).textContent;
+  if(rows.length>3){const v=rows.map(num),f=x=>(Math.abs(x)<10?x.toFixed(1):x.toFixed(0));
+    targets[0].why=`Leads the list, ${f(v[0]-v[1])} ahead of #2 ${nmOf(rows[1])}.`;
+    targets[1].why=`${f(v[0]-v[1])} behind #1, but ${f(v[1]-v[2])} clear of #3 ${nmOf(rows[2])}.`;
+    targets[2].why=`The gap from #3 to #10 is ${f(v[2]-v[Math.min(9,rows.length-1)])}. The top of this list is tight.`;
+    targets[0].sub=targets[0].sub;}}
+const ZS=CH?2.7:1.55,SEG=3.3;
 const camKeys=[{t:0,s:1,x:0,y:0}];
 const tz=T.intro+T.reveal;
 targets.forEach((g,i)=>{const s=ZS,cx=540,cy=CH?560:675;let tx=cx-g.p.x*s,ty=cy-g.p.y*s;tx=clamp(tx,1080-1080*s,0);ty=clamp(ty,1350-1350*s,0);if(!CH){tx=0;ty=clamp(ty,1350-1350*s,0)}
   const t0=tz+i*SEG;g.t0=t0;camKeys.push({t:t0,s:i?camKeys[camKeys.length-1].s:1,x:i?camKeys[camKeys.length-1].x:0,y:i?camKeys[camKeys.length-1].y:0});camKeys.push({t:t0+.6,s,x:tx,y:ty});camKeys.push({t:t0+SEG-.1,s,x:tx,y:ty})});
 const tEnd=tz+targets.length*SEG;
 if(targets.length){camKeys.push({t:tEnd+.5,s:1,x:0,y:0})}else{camKeys.push({t:tEnd,s:1,x:0,y:0})}
-const tTake=tEnd+.7,tTypeEnd=tTake+2.6,tEndCard=tTypeEnd+1.4,TOTAL=tEndCard+1.7;
+const tTake=tEnd+.7,tTypeEnd=tTake+.4+Math.max(3.2,takeTxt.length/30),tEndCard=tTypeEnd+2.6,TOTAL=tEndCard+1.7;
 window.TOTAL=TOTAL;
 window.EVENTS=[...targets.map(g=>({t:g.t0,k:'zoom'})),{t:tTake,k:'take'},{t:T.intro+.1,k:'pop'},{t:tEndCard,k:'end'}];
 // dots pop order (deterministic)
@@ -90,7 +100,7 @@ function render(t){
   let active=null;targets.forEach((g,i)=>{const a=g.t0,b=g.t0+SEG-.1;if(t>=a&&t<b)active=g;
     if(rings[i]){const k=clamp((t-a)/(SEG));rings[i].style.opacity=(t>=a&&t<b)?1:0;const p=((t-a)*1.4)%1;rings[i].setAttribute('r',12+22*p);rings[i].style.opacity=(t>=a&&t<b)?(1-p):0;g.c.style.transform=`scale(${(t>=a&&t<b)?1.5:1})`}
     if(g.row){g.row.style.boxShadow=(t>=a&&t<b)?'0 0 0 4px #ff7a2f,0 0 50px rgba(255,122,47,.7)':'none'}});
-  if(active){const k=eb((t-active.t0)/.4);cap.innerHTML=`<div class="a">${CH?'LOOK AT':'#'+(targets.indexOf(active)+1)}</div><div class="b" style="transform:scale(${.6+.4*k});opacity:${clamp((t-active.t0)/.15)}">${active.name}</div>${active.stat?`<div class="c" style="opacity:${clamp((t-active.t0-.15)/.2)}">${active.stat.replace(/</g,'&lt;')}</div>`:''}`}
+  if(active){const k=eb((t-active.t0)/.4);cap.innerHTML=`<div class="a">${CH?'LOOK AT':'#'+(targets.indexOf(active)+1)}</div><div class="b" style="transform:scale(${.6+.4*k});opacity:${clamp((t-active.t0)/.15)}">${active.name}</div>${active.stat?`<div class="c" style="opacity:${clamp((t-active.t0-.3)/.25)}">${active.stat.replace(/</g,'&lt;')}</div>`:''}${active.why?`<div class="d" style="opacity:${clamp((t-active.t0-.9)/.4)}">${active.why.replace(/</g,'&lt;')}</div>`:''}`}
   else if(t<T.intro+T.reveal){cap.innerHTML=`<div class="a">DAILY NEW-STAT</div><div class="b" style="font-size:60px;opacity:${clamp((t-.3)/.3)}">${CH?'Zoom in 👇':'Today\'s numbers'}</div>`}
   else if(inTake){cap.innerHTML=`<div class="a">THE TAKEAWAY</div>`}
   else cap.innerHTML=`<div class="a">DAILY NEW-STAT</div>`;
