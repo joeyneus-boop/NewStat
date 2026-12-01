@@ -528,7 +528,8 @@ def main():
         pg.wait_for_timeout(600)
         pg.screenshot(path="posts/latest.png")
         b.close()
-    os.remove("posts/_p.html")
+    shutil_ok = True
+    os.replace("posts/_p.html", "_last_post.html")
     ds = day.isoformat()
     import shutil
     if key.startswith("team"):

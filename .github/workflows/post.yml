@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright && playwright install --with-deps chromium
         if: steps.chk.outputs.done != 'true'
-      - run: pip install nba_api
+      - run: pip install nba_api numpy
         if: steps.chk.outputs.done != 'true'
       - name: Refresh the stats first so the post is never stale
         if: steps.chk.outputs.done != 'true'
@@ -36,6 +36,12 @@ jobs:
           python build_teams.py current
       - run: python make_post.py
         if: steps.chk.outputs.done != 'true'
+      - name: Make the daily video
+        if: steps.chk.outputs.done != 'true'
+        run: |
+          pip install numpy
+          python make_video.py
+        continue-on-error: true
       - name: Save the post
         if: steps.chk.outputs.done != 'true'
         run: |
