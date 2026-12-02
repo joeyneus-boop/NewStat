@@ -110,6 +110,34 @@ THEMES += [
 ]
 
 
+def th_hot():
+    F = json.load(open("data/form/current.json"))["players"]
+    rows = []
+    for v in F.values():
+        s, l = v["season"], v["last10"]
+        if v["n"] >= 12 and s["PTS"] >= 12 and s["MIN"] >= 22:
+            rows.append((l["PTS"] - s["PTS"], v))
+    rows.sort(key=lambda x: -x[0])
+    out = [(v["name"], f'{v["team"]} · last 10: {v["last10"]["PTS"]:.1f} ppg · season: {v["season"]["PTS"]:.1f}', f"{d:+.1f}", "points vs season avg") for d, v in rows[:10]]
+    return ("Who is heating up?<br>Last 10 vs season", "Last 10 games vs season scoring average · min 12 games, 12 ppg", out,
+            f"Stats: ESPN game logs, through {upd}", False, "hot")
+
+
+def th_ast_to():
+    pool = [p for p in qual if p["AST"] >= 4 and p.get("TOV")]
+    for p in pool:
+        p["_r"] = p["AST"] / p["TOV"]
+    return th_stat("Best assist-to-<br>turnover ratio", "_r", "assists per turnover", "Assists per turnover · min 4 assists per game",
+                   pool_fn=lambda: pool, extra=lambda p: f'{p["AST"]:.1f} ast · {p["TOV"]:.1f} tov', fmt="{:.1f}")()
+
+
+THEMES += [
+    th_hot,
+    th_stat("Most threes<br>made per game", "FG3M", "threes / game", "3-pointers made per game · min 60% of games played", extra=lambda p: f'{p["FG3_PCT"]:.1f}% on {p["FG3A"]:.1f} attempts' if isinstance(p.get("FG3_PCT"), (int, float)) else gp(p)),
+    th_ast_to,
+]
+
+
 # ---------------- chart posts ----------------
 def nice_ticks(lo, hi, n=5):
     import math
@@ -593,9 +621,9 @@ def main():
     elif forced is not None:
         res = THEMES[int(forced)]()
     else:
-        kind = ("chart", "fun", "chart", "list")[ordn % 4]
+        kind = ("list", "fun", "chart", "list", "fun", "chart")[ordn % 6]
         pool = {"chart": CHARTS, "fun": FUN, "list": THEMES}[kind]
-        base = ordn // 2 if kind == "chart" else ordn // 4
+        base = ordn // 3
         order = [(base + i) % len(pool) for i in range(len(pool))]
         for idx in order:
             try:

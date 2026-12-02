@@ -587,8 +587,8 @@
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer" aria-label="Sections" aria-hidden="true">
   <div class="dhead"><span>Menu</span><button class="menubtn" id="menuClose" aria-label="Close menu" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-      <button class="tab active" data-view="home">Home</button>
-      <button class="tab" data-view="scores">Scores <em style="font-style:normal;font-size:11px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:2px 7px;margin-left:6px">NEW</em></button>
+      <button class="tab active" data-view="scores">Scores</button>
+      <button class="tab" data-view="home">Explore</button>
 <button type="button" class="dgrp" aria-expanded="false" data-g="Players and teams"><span>Players and teams</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Players and teams" hidden>
       <button class="tab" data-view="leaders">Leaders</button>
       <button class="tab" data-view="form">Hot &amp; Cold</button>
@@ -619,7 +619,7 @@
 <div class="wrap">
 
   <!-- ================= LEADERS ================= -->
-  <section class="view active" id="view-home">
+  <section class="view" id="view-home">
     <div class="hm-hero"><h1>Every NBA stat, in one place.</h1><p>Look up a player, check tonight's scores, or turn any stat into a picture you can post. Free.</p>
       <div class="hm-search"><input class="control" id="hmSearch" type="search" placeholder="Search any player…" autocomplete="off" aria-label="Search any player"><div id="hmRes" class="hm-res" hidden></div></div><div style="margin-top:10px"><button class="btn sm" id="hmInstall" type="button" hidden>Get the app</button> <button class="btn sm" id="hmShare" type="button">Share New-Stat</button> <span class="rk-note" id="hmShareMsg"></span></div></div>
     <div id="hmGrid">
@@ -1000,7 +1000,7 @@
     <div class="fm-cols"><div><h3>Hottest</h3><div id="fmHot"></div></div><div><h3>Coldest</h3><div id="fmCold"></div></div></div>
     <p class="rk-note" id="fmNote"></p>
   </section>
-  <section class="view" id="view-scores">
+  <section class="view active" id="view-scores">
     <h1>Scores</h1>
     <p class="lead">Tonight's games, live scores, standings and injuries. Tap a game for the box score.</p>
     <div class="sc-seg"><button class="btn sm primary" data-sc="games" type="button">Games</button><button class="btn sm" data-sc="standings" type="button">Standings</button><button class="btn sm" data-sc="injuries" type="button">Injuries</button></div>
@@ -2504,7 +2504,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" || v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -4451,7 +4451,7 @@ function afterCurrent() {
 }
 
 document.querySelectorAll(".tab[data-view]").forEach(t => t.addEventListener("click", () => setView(t.dataset.view)));
-document.querySelector(".brand").addEventListener("click", () => setView("home"));
+document.querySelector(".brand").addEventListener("click", () => setView("scores"));
 {
   const dr = $("drawer"), sc = $("scrim"), mb = $("menuBtn");
   const setMenu = o => { dr.classList.toggle("open", o); sc.classList.toggle("open", o); mb.setAttribute("aria-expanded", String(o)); dr.setAttribute("aria-hidden", String(!o)); if (o) { const a = dr.querySelector(".tab.active") || dr.querySelector(".tab"); if (a) a.focus(); } else mb.focus(); };

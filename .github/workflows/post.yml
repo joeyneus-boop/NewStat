@@ -39,6 +39,7 @@ jobs:
       - name: Make the daily video
         if: steps.chk.outputs.done != 'true'
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install numpy
           python make_video.py
         continue-on-error: true
