@@ -8,6 +8,11 @@ on:
     - cron: "20 18 * * *"
     - cron: "40 21 * * *"
   workflow_dispatch:
+    inputs:
+      theme:
+        description: "Optional: force a theme number (leave empty for the normal rotation)"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -34,7 +39,7 @@ jobs:
         run: |
           python fetch_stats.py
           python build_teams.py current
-      - run: python make_post.py
+      - run: python make_post.py ${{ github.event.inputs.theme }}
         if: steps.chk.outputs.done != 'true'
       - name: Make the daily video
         if: steps.chk.outputs.done != 'true'
