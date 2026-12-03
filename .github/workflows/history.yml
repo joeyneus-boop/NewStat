@@ -1,0 +1,28 @@
+name: Build player move history
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 1 * *"   # monthly refresh, only fills in players that have no file yet
+
+permissions:
+  contents: write
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and commit in chunks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            LIMIT=200 python fetch_history.py | tail -3
+            git add data/history
+            git diff --staged --quiet || { git commit -q -m "Player move history (batch $i)"; git pull -q --rebase origin main || true; git push -q origin HEAD:main || true; }
+          done
