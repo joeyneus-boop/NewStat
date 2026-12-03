@@ -102,11 +102,10 @@
   .sc-tbl th, .sc-tbl td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .sc-tbl th:first-child, .sc-tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--bg); }
   .sc-tw { overflow-x: auto; }
-  #scBox { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.62); overflow-y: auto; padding: 14px; -webkit-overflow-scrolling: touch; }
+  #scBox { grid-column: 1 / -1; margin: 0 0 6px; }
   #scBox[hidden] { display: none; }
-  #scBox .bx-card { max-width: 780px; margin: 10px auto 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: bxin .18s ease-out; }
+  #scBox .bx-card { background: var(--panel); border: 2px solid var(--accent); border-radius: 18px; padding: 16px; animation: bxin .18s ease-out; }
   @keyframes bxin { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
-  body.bx-open { overflow: hidden; }
   .bx-tabs { display: flex; gap: 8px; margin: 12px 0 4px; } .bx-tabs button { flex: 1; padding: 9px 12px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; } .bx-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .pb-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); } .pb-bar label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); font-weight: 600; }
   .pb-h { margin: 14px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -2318,6 +2317,7 @@ async function scLoadGames() {
     const r = await fetch(ESPN + "/scoreboard?dates=" + ds); if (!r.ok) throw new Error();
     const j = await r.json(), evs = j.events || []; let live = false;
     $("scMsg").textContent = evs.length ? "" : "No games this day.";
+    $("scMsg").after($("scBox"));
     $("scList").innerHTML = evs.map(ev => {
       const comp = (ev.competitions || [])[0] || {}, st = (ev.status || {}).type || {}, cs = (comp.competitors || []).slice().sort((a, b) => a.homeAway === "away" ? -1 : 1);
       const started = st.state !== "pre", done = !!st.completed; if (st.state === "in") live = true;
@@ -2325,13 +2325,16 @@ async function scLoadGames() {
       const note = ((comp.notes || [])[0] || {}).headline;
       return `<button class="sc-g${st.state === "in" ? " live" : ""}" data-ev="${esc(ev.id)}" type="button"><div class="sc-st"><span>${esc(st.state === "pre" ? new Date(ev.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : (ev.status.type.shortDetail || st.description || ""))}</span><span>${esc(note || "")}</span></div>${cs.map(scTeam).join("")}</button>`;
     }).join("");
+    if (SC.openId && !$("scBox").hidden) { const ob = document.querySelector(`#scList [data-ev="${SC.openId}"]`); if (ob) ob.after($("scBox")); }
     clearTimeout(SC.timer); if (live && view === "scores" && SC.tab === "games") SC.timer = setTimeout(() => { scLoadGames(); if (SC.openId) scBox(SC.openId, true); }, 30000);
   } catch (e) { $("scMsg").textContent = "Couldn't load scores right now. Try again in a minute."; }
 }
 const bxSet = (box, h) => { box.innerHTML = `<div class="bx-card">${h}</div>`; };
-const bxShut = () => { SC.openId = null; $("scBox").hidden = true; document.body.classList.remove("bx-open"); };
+const bxShut = () => { SC.openId = null; const b = $("scBox"); b.hidden = true; $("scMsg").after(b); };
 async function scBox(id, quiet, cached) {
-  SC.openId = id; const box = $("scBox"); box.hidden = false; document.body.classList.add("bx-open"); if (!quiet) { SC.bxTab = SC.bxTab || "box"; bxSet(box, "<p class=\"rk-note\">Loading game…</p>"); box.scrollTop = 0; }
+  SC.openId = id; const box = $("scBox"); box.hidden = false; if (!quiet) { SC.bxTab = SC.bxTab || "box"; bxSet(box, "<p class=\"rk-note\">Loading game…</p>"); }
+  const btn = document.querySelector(`#scList [data-ev="${id}"]`); if (btn && box.previousElementSibling !== btn) btn.after(box);
+  if (!quiet) setTimeout(() => btn && btn.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
   try {
     let j; if (cached && SC.bxJ && SC.bxJ.id === id) j = SC.bxJ.j; else { const r = await fetch(ESPN + "/summary?event=" + id); if (!r.ok) throw new Error(); j = await r.json(); SC.bxJ = { id, j }; }
     const teams = (j.boxscore || {}).players || [];
@@ -2376,7 +2379,7 @@ async function scBox(id, quiet, cached) {
       `<div class="sc-tw"><table class="bx-tbl"><thead><tr><th>Player</th>${keep.map(i => `<th>${esc(labs[i])}</th>`).join("")}</tr></thead><tbody>${st.length ? sep("Starters") + st.map(rowOf).join("") : ""}${bn.length ? sep("Bench") + bn.map(rowOf).join("") : ""}${!st.length && !bn.length ? "" : tot}</tbody></table></div>`));
     $("scClose").onclick = bxShut;
     box.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { SC.bxTeam = +b.dataset.bt; scBox(id, true, true); });
-    box.querySelectorAll("[data-bx]").forEach(b => b.onclick = () => { SC.bxTab = b.dataset.bx; scBox(id, true, true); box.scrollTop = 0; });
+    box.querySelectorAll("[data-bx]").forEach(b => b.onclick = () => { SC.bxTab = b.dataset.bx; scBox(id, true, true); });
     const po = $("pbOnly"); if (po) po.onchange = () => { SC.pbScore = po.checked; scBox(id, true, true); };
   } catch (e) { bxSet(box, "<div class=\"bx-top\"><h2>Game</h2><button class=\"btn sm\" id=\"scClose\" type=\"button\">Close</button></div><p class=\"rk-note\">Couldn't load this game right now.</p>"); $("scClose").onclick = bxShut; }
 }
@@ -2434,9 +2437,8 @@ function scTab(t) {
 function scView(v) { if (v !== "scores") { clearTimeout(SC.timer); return; } scTab(SC.tab); }
 document.querySelectorAll(".sc-seg [data-sc]").forEach(b => b.onclick = () => scTab(b.dataset.sc));
 $("scPrev").onclick = () => { SC.off--; scLoadGames(); }; $("scNext").onclick = () => { SC.off++; scLoadGames(); }; $("scToday").onclick = () => { SC.off = 0; scLoadGames(); };
-$("scBox").addEventListener("click", e => { if (e.target === $("scBox")) bxShut(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("scBox").hidden) bxShut(); });
-$("scList").addEventListener("click", e => { const g = e.target.closest("[data-ev]"); if (g) scBox(g.dataset.ev); });
+$("scList").addEventListener("click", e => { const g = e.target.closest("[data-ev]"); if (g) { if (SC.openId === g.dataset.ev && !$("scBox").hidden) bxShut(); else scBox(g.dataset.ev); } });
 
 
 
@@ -5365,6 +5367,11 @@ try { arInit(); } catch (e) { console.error(e); }
 try { gmInit(); } catch (e) { console.error(e); }
 try { lnInit(); } catch (e) { console.error(e); }
 </script>
-<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});
+(function(){var base=null,last=Date.now();function h(t){var x=0;for(var i=0;i<t.length;i+=7)x=(x*31+t.charCodeAt(i))|0;return t.length+":"+x}
+function get(){return fetch("/?v="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(h)}
+function chk(){last=Date.now();get().then(function(v){if(base===null)base=v;else if(v!==base)location.reload()}).catch(function(){})}
+window.addEventListener("load",function(){setTimeout(chk,3000)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-last>60000)chk()});})();</script>
 </body>
 </html>
