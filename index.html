@@ -2481,17 +2481,22 @@ async function scInjuries() {
 async function scSchedule(id) {
   const el = $("scSched"); if (id) SC.tm = id;
   try {
-    if (!SC.teams) { const r = await fetch(ESPN + "/teams?limit=40"); if (!r.ok) throw new Error(); const j = await r.json(); SC.teams = (((j.sports || [])[0] || {}).leagues || [{}])[0].teams.map(x => x.team).sort((a, b) => a.displayName.localeCompare(b.displayName)); }
+    if (!SC.teams) {
+      try { const r = await fetch(ESPN + "/teams?limit=40"); if (!r.ok) throw new Error("teams " + r.status); const j = await r.json(); SC.teams = (((j.sports || [])[0] || {}).leagues || [{}])[0].teams.map(x => x.team); }
+      catch (e) { SC.stand = null; await scStandings(); SC.teams = (SC.stand || []).flatMap(c => c.rows.map(x => x.t)); }
+      SC.teams = SC.teams.filter(t => t && t.id).sort((a, b) => (a.displayName || "").localeCompare(b.displayName || ""));
+      if (!SC.teams.length) throw new Error("no teams");
+    }
     if (!SC.tm) SC.tm = (SC.teams.find(t => t.abbreviation === (localStorage.getItem("ns_team") || "")) || SC.teams[0]).id;
     try { localStorage.setItem("ns_team", (SC.teams.find(t => t.id === SC.tm) || {}).abbreviation || ""); } catch (e) {}
     const sel = `<select id="scTm" class="btn sm">${SC.teams.map(t => `<option value="${esc(t.id)}"${t.id === SC.tm ? " selected" : ""}>${esc(t.displayName)}</option>`).join("")}</select>`;
     el.innerHTML = '<div class="sc-date" style="margin:0 0 10px">' + sel + '</div><p class="rk-note">Loading…</p>';
     $("scTm").onchange = e => scSchedule(e.target.value);
-    const want = SC.tm, r = await fetch(ESPN + "/teams/" + want + "/schedule"); if (!r.ok) throw new Error(); const j = await r.json();
+    const want = SC.tm, r = await fetch(ESPN + "/teams/" + want + "/schedule"); if (!r.ok) throw new Error("schedule " + r.status); const j = await r.json();
     if (want !== SC.tm) return;
     const evs = (j.events || []).slice().sort((a, b) => new Date(a.date) - new Date(b.date));
     let w = 0, l = 0, next = -1;
-    const rows = evs.map((ev, i) => {
+    const rows = evs.map((ev, i) => { try {
       const comp = (ev.competitions || [])[0] || {}, cs = comp.competitors || [], me = cs.find(c => String(c.team.id) === want), op = cs.find(c => c !== me);
       if (!me || !op) return "";
       const done = !!(((comp.status || ev.status || {}).type || {}).completed), sc = c => (c.score && (c.score.displayValue || c.score.value)) ?? c.score;
@@ -2501,11 +2506,11 @@ async function scSchedule(id) {
       if (done) { const win = me.winner === true; win ? w++ : l++; res = `<b class="${win ? "sc-w" : "sc-l"}">${win ? "W" : "L"}</b> ${esc(sc(me))}–${esc(sc(op))}`; }
       else { if (next < 0) next = i; res = esc(d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })); }
       return `<tr${next === i ? ' id="scNext1" class="po"' : ""}><td>${esc(ds)}</td><td>${me.homeAway === "home" ? "vs" : "@"} ${lg ? `<img src="${esc(lg)}" alt="" loading="lazy" style="width:20px;height:20px;vertical-align:middle;margin-right:4px">` : ""}<b>${esc(op.team.abbreviation || op.team.shortDisplayName)}</b></td><td>${res}</td></tr>`;
-    }).join("");
+    } catch (e) { return ""; } }).join("");
     el.innerHTML = '<div class="sc-date" style="margin:0 0 10px">' + sel + `<b>${w}–${l}</b></div>` + (rows ? `<div class="sc-tw"><table class="sc-tbl sc-st2"><thead><tr><th>Date</th><th>Opponent</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="rk-note">No schedule available.</p>');
     $("scTm").onchange = e => scSchedule(e.target.value);
     const n = $("scNext1"); if (n && SC.tab === "schedule") n.scrollIntoView({ block: "center" });
-  } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load the schedule right now.</p>'; }
+  } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load the schedule right now (' + esc(String(e.message || e)) + ').</p>'; }
 }
 function scTab(t) {
   SC.tab = t; clearTimeout(SC.timer);
