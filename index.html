@@ -2344,6 +2344,7 @@ async function scLoadGames() {
     clearTimeout(SC.timer); if (live && view === "scores" && SC.tab === "games") SC.timer = setTimeout(() => { scLoadGames(); if (SC.openId) scBox(SC.openId, true); }, 30000);
   } catch (e) { $("scMsg").textContent = "Couldn't load scores right now. Try again in a minute."; }
 }
+const plA = (full, label) => `<a class="plink" data-pl="${esc(full)}" href="#player=${encodeURIComponent(full)}">${esc(label)}</a>`;
 const bxSet = (box, h) => { box.innerHTML = `<div class="bx-card">${h}</div>`; };
 const bxShut = () => { SC.openId = null; const b = $("scBox"); b.hidden = true; $("scMsg").after(b); };
 async function scBox(id, quiet, cached) {
@@ -2365,7 +2366,7 @@ async function scBox(id, quiet, cached) {
     const labs = blk.labels || [], keep = labs.map((l, i) => i).filter(i => labs[i] !== "+/-");
     const ix = k => labs.indexOf(k), num = (a, k) => { const v = parseFloat((a.stats || [])[ix(k)]); return isNaN(v) ? 0 : v; };
     const ath = (blk.athletes || []).filter(a => a.stats && a.stats.length);
-    const lead = (k, nm) => { const b = ath.slice().sort((x, y) => num(y, k) - num(x, k))[0]; return b && num(b, k) > 0 ? `<div class="bx-ld">${(b.athlete.headshot || {}).href ? `<img src="${esc(b.athlete.headshot.href)}" alt="">` : ""}<div><small>${nm}</small><b>${num(b, k)}</b><span>${esc(b.athlete.shortName || b.athlete.displayName)}</span></div></div>` : ""; };
+    const lead = (k, nm) => { const b = ath.slice().sort((x, y) => num(y, k) - num(x, k))[0]; return b && num(b, k) > 0 ? `<div class="bx-ld">${(b.athlete.headshot || {}).href ? `<img src="${esc(b.athlete.headshot.href)}" alt="">` : ""}<div><small>${nm}</small><b>${num(b, k)}</b><span>${plA(b.athlete.displayName, b.athlete.shortName || b.athlete.displayName)}</span></div></div>` : ""; };
     const heat = (k, v) => { const t = { PTS: [20, 30], REB: [8, 12], AST: [6, 10], STL: [2, 3], BLK: [2, 3] }[k]; return t ? (v >= t[1] ? " h2" : v >= t[0] ? " h1" : "") : ""; };
     const COLS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "+/-", "FG%", "FG", "3PT", "FT", "TO", "PF", "OREB", "DREB", "TS%"];
     const has = k => (k === "FG%" || k === "TS%") ? ix("FG") > -1 : ix(k) > -1;
@@ -2381,7 +2382,7 @@ async function scBox(id, quiet, cached) {
     };
     const rowOf = a => { const dd = ["PTS", "REB", "AST", "STL", "BLK"].filter(k => ix(k) > -1 && num(a, k) >= 10).length, hs = (a.athlete.headshot || {}).href;
       const g = k => (a.stats || [])[ix(k)];
-      return `<div class="pr"><div class="pr-id">${hs ? `<img src="${esc(hs)}" alt="" loading="lazy">` : "<i></i>"}<div><b>${esc(a.athlete.shortName || a.athlete.displayName)}</b><small>${[esc(((a.athlete.position || {}).abbreviation) || ""), a.starter ? '<span class="pr-s">S</span>' : ""].filter(Boolean).join(" · ")}${dd >= 3 ? ' <em>TD</em>' : dd === 2 ? ' <em>DD</em>' : ""}</small></div></div>${COLS.filter(has).map(k => cellOf(g, k, heat(k, parseFloat(g(k))))).join("")}</div>`; };
+      return `<div class="pr"><div class="pr-id">${hs ? `<img src="${esc(hs)}" alt="" loading="lazy">` : "<i></i>"}<div><b>${plA(a.athlete.displayName, a.athlete.shortName || a.athlete.displayName)}</b><small>${[esc(((a.athlete.position || {}).abbreviation) || ""), a.starter ? '<span class="pr-s">S</span>' : ""].filter(Boolean).join(" · ")}${dd >= 3 ? ' <em>TD</em>' : dd === 2 ? ' <em>DD</em>' : ""}</small></div></div>${COLS.filter(has).map(k => cellOf(g, k, heat(k, parseFloat(g(k))))).join("")}</div>`; };
     let st = ath.filter(a => a.starter), bn = ath.filter(a => !a.starter), stLbl = "Starters";
     const live = ((comp.status || {}).type || {}).state === "in", onct = new Set();
     if (live) { ath.filter(a => a.starter).forEach(a => onct.add(a.athlete.displayName)); (j.plays || []).forEach(p => { const m = / enters the game for /.exec(p.text || ""); if (m) { onct.delete(p.text.slice(m.index + m[0].length).trim()); onct.add(p.text.slice(0, m.index).trim()); } }); }
@@ -2412,7 +2413,7 @@ async function scBox(id, quiet, cached) {
         const per = (p.period || {}).number, pl = per > 4 ? "OT" + (per > 5 ? per - 4 : "") : "Q" + per;
         if (per !== last) { h += `<div class="pb-h">${esc(pl)}</div>`; last = per; }
         const lo = tmap[String((p.team || {}).id)];
-        h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x${/ misses /.test(p.text) ? " miss" : ""}">${(() => { const a = actor.get(p), t = p.text; return a && t.startsWith(a) ? `<b>${esc(a)}</b>${esc(t.slice(a.length))}` : esc(t); })()}${(tags.get(p) || []).map(x => ` <span class="pb-tag">(${x[0] === actor.get(p) ? "" : esc(x[0].split(" ").slice(-1)[0]) + ": "}${x[2]} ${x[1].toLowerCase()})</span>`).join("")}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
+        h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x${/ misses /.test(p.text) ? " miss" : ""}">${(() => { const a = actor.get(p), t = p.text; return a && t.startsWith(a) ? `<b>${plA(a, a)}</b>${esc(t.slice(a.length))}` : esc(t); })()}${(tags.get(p) || []).map(x => ` <span class="pb-tag">(${x[0] === actor.get(p) ? "" : esc(x[0].split(" ").slice(-1)[0]) + ": "}${x[2]} ${x[1].toLowerCase()})</span>`).join("")}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
       }
       pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><span class="pb-r"><button type="button" class="btn sm" id="pbRef">↻ Refresh</button><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></span></div>` +
         (plays.length ? h || '<p class="rk-note">No plays to show.</p>' : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
@@ -4146,20 +4147,22 @@ function psStints(s) {
   s.forEach(x => { const l = st[st.length - 1]; if (l && l.team === x[1] && x[0] - l.y2 === 1) { l.y2 = x[0]; l.rows.push(x); } else st.push({ team: x[1], y1: x[0], y2: x[0], rows: [x] }); });
   return st.map(a => { const gp = a.rows.reduce((t, x) => t + x[2], 0) || 1, w = k => a.rows.reduce((t, x) => t + (x[k] || 0) * x[2], 0) / gp; return Object.assign(a, { gp, n: a.rows.length, pts: w(4), reb: w(5), ast: w(6) }); });
 }
-function plPathHtml(pl, moves) {
+const psFD = d => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(d || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : ""; };
+function plPathHtml(pl, moves, wk) {
   const st = psStints(pl.s), mv = (moves && moves[pl.id]) || [];
   let h = `<div class="pl-path">`;
   if (pl.dr) h += `<div class="ps-step"><i class="ps-dot hollow"></i><div class="ps-card thin"><b>Drafted in ${esc(pl.dr)}</b></div></div>`;
   st.forEach((a, i) => {
     if (i > 0) {
-      const prev = st[i - 1], gap = a.y1 - prev.y2 - 1, notes = mv.filter(m => m.y === a.y1 || m.y === a.y1 - 1).map(m => `<div class="ps-note">${m.k ? `<b>${esc(m.k)}</b> · ` : ""}${esc(m.t)}</div>`).join("");
+      const prev = st[i - 1], gap = a.y1 - prev.y2 - 1, notes = mv.filter(m => m.k && m.k !== "Draft" && m.y === a.y1).map(m => `<div class="ps-note"><b>${esc(m.k)}</b>${m.d ? " · " + esc(psFD(m.d)) : ""}</div>`).join("");
       h += `<div class="ps-link">${gap > 0 ? `Out of the NBA for ${gap} season${gap > 1 ? "s" : ""}` : `Moved to the ${esc(psTeam(a.team))} before ${esc(psYl(a.y1))}`}${notes}</div>`;
     }
     const cur = i === st.length - 1 && psActive(pl);
     h += `<div class="ps-step"><i class="ps-dot${cur ? " now" : ""}"></i><div class="ps-card"><b>${esc(psTeam(a.team))}${cur ? ' <span class="ps-tag">current</span>' : ""}</b><span>${esc(psYl(a.y1))}${a.y2 > a.y1 ? " to " + esc(psYl(a.y2)) : ""} · ${a.n} season${a.n > 1 ? "s" : ""} · ${a.gp} games</span><em>${a.pts.toFixed(1)} PTS · ${a.reb.toFixed(1)} REB · ${a.ast.toFixed(1)} AST</em></div></div>`;
   });
-  const recent = mv.length ? `<h4 class="ps-rh">Recent moves</h4>` + mv.slice().reverse().slice(0, 12).map(m => `<div class="ps-note"><b>${esc(m.k || "Move")}</b> · ${esc(m.t)}</div>`).join("") : "";
-  return h + `</div>${recent}<p class="rk-note" style="margin-top:10px">Teams come from each season's final team, so a mid-season trade shows up as the team he finished with. Moves come from ESPN's transaction log, which covers roughly the last year and keeps growing. Older moves show the team change only.</p>`;
+  const rec = mv.filter(m => m.t && m.k && m.d).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 12);
+  const recent = rec.length ? `<h4 class="ps-rh">Recent moves</h4>` + rec.map(m => `<div class="ps-note"><b>${esc(m.k)}</b> · ${esc(psFD(m.d))}</div>`).join("") : "";
+  return h + `</div>${recent}<p class="rk-note" style="margin-top:10px">Teams come from each season's final team, so a mid-season trade shows up as the team he finished with. Move dates come from ESPN's transaction log and from ${wk ? `<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(wk.replace(/ /g, "_"))}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA)` : "Wikipedia"}. Some older moves aren't listed.</p>`;
 }
 function plTableHtml(pl) {
   const f = (v, d) => v == null ? "–" : Number(v).toFixed(d == null ? 1 : d);
@@ -4200,9 +4203,10 @@ async function plAdvDraw(pl, group, box) {
   box.innerHTML = `<div class="pl-tblw"><table class="pl-tbl"><thead><tr><th>Season</th>${head}</tr></thead><tbody>${rows.join("")}</tbody></table></div><p class="rk-note" style="margin-top:8px">Per-game numbers and percentages from NBA.com. Hover a column name for what it means. Lower is better for opponent FG% and defensive rating.</p>`;
 }
 async function plSections(pl) {
-  const mv = await psMovesLoad();
+  const mv0 = await psMovesLoad(), hs = await fetchCached("data/history/" + pl.id + ".json").catch(() => null);
+  const merged = ((mv0[pl.id] || []).concat((hs && hs.m) || [])).filter((m, i, a) => a.findIndex(x => x.k === m.k && x.d === m.d) === i), mv = { [pl.id]: merged };
   const adv = pl.y2 >= 1997 ? `<div class="panel pl-card" style="margin-top:12px"><h3>Defense, tracking and advanced</h3><div class="pl-advtabs" style="display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap">${Object.keys(PL_ADV_SETS).map((g, i) => `<button class="btn sm${i ? "" : " on"}" data-pladv="${g}">${g}</button>`).join("")}</div><div class="plAdvBox" data-id="${esc(pl.id)}"><p class="rk-note">Loading…</p></div></div>` : "";
-  return `${plCareerTiles(pl)}<div class="pl-grid"><div class="panel pl-card"><h3>Career path</h3>${plPathHtml(pl, mv)}</div></div><div class="panel pl-card" style="margin-top:12px"><h3>Season by season</h3>${plTableHtml(pl)}</div>${adv}`;
+  return `${plCareerTiles(pl)}<div class="pl-grid"><div class="panel pl-card"><h3>Career path</h3>${plPathHtml(pl, mv, hs && hs.u)}</div></div><div class="panel pl-card" style="margin-top:12px"><h3>Season by season</h3>${plTableHtml(pl)}</div>${adv}`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-pladv]"); if (!b) return;
