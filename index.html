@@ -2372,8 +2372,8 @@ async function scBox(id, quiet, cached) {
     const lead = (k, nm) => { const b = ath.slice().sort((x, y) => num(y, k) - num(x, k))[0]; return b && num(b, k) > 0 ? `<div class="bx-ld">${(b.athlete.headshot || {}).href ? `<img src="${esc(b.athlete.headshot.href)}" alt="">` : ""}<div><small>${nm}</small><b>${num(b, k)}</b><span>${plA(b.athlete.displayName, b.athlete.shortName || b.athlete.displayName)}</span></div></div>` : ""; };
     const heat = (k, v) => { const t = { PTS: [20, 30], REB: [8, 12], AST: [6, 10], STL: [2, 3], BLK: [2, 3] }[k]; return t ? (v >= t[1] ? " h2" : v >= t[0] ? " h1" : "") : ""; };
     const COLS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "+/-", "FG%", "FG", "3PT", "FT", "TO", "PF", "OREB", "DREB", "TS%"];
-    const EXTRA = ["FGM", "FGA", "3PM", "3PA", "FTM", "FTA", "3P%", "FT%", "EFG%", "A/TO", "FPTS", "PER"], ALLC = COLS.concat(EXTRA);
-    const REQ = { "FG%": ["FG"], "TS%": ["FG"], FGM: ["FG"], FGA: ["FG"], "EFG%": ["FG", "3PT"], "3PM": ["3PT"], "3PA": ["3PT"], "3P%": ["3PT"], FTM: ["FT"], FTA: ["FT"], "FT%": ["FT"], "A/TO": ["AST", "TO"], FPTS: ["PTS", "REB", "AST", "STL", "BLK", "TO"], PER: ["MIN", "FG", "3PT", "FT", "OREB", "REB", "AST", "STL", "BLK", "TO", "PF"] };
+    const EXTRA = ["FGM", "FGA", "3PM", "3PA", "FTM", "FTA", "3P%", "FT%", "EFG%", "A/TO", "FPTS", "NS PER"], ALLC = COLS.concat(EXTRA);
+    const REQ = { "FG%": ["FG"], "TS%": ["FG"], FGM: ["FG"], FGA: ["FG"], "EFG%": ["FG", "3PT"], "3PM": ["3PT"], "3PA": ["3PT"], "3P%": ["3PT"], FTM: ["FT"], FTA: ["FT"], "FT%": ["FT"], "A/TO": ["AST", "TO"], FPTS: ["PTS", "REB", "AST", "STL", "BLK", "TO"], "NS PER": ["MIN", "FG", "3PT", "FT", "OREB", "REB", "AST", "STL", "BLK", "TO", "PF"] };
     const has = k => (REQ[k] || [k]).every(x => ix(x) > -1);
     let pref = null; try { pref = JSON.parse(localStorage.getItem("ns_bxcols") || "null"); } catch (e) {}
     const shown = Array.isArray(pref) ? ALLC.filter(k => pref.includes(k)) : COLS;
@@ -2387,7 +2387,7 @@ async function scBox(id, quiet, cached) {
       else if (k === "3P%" || k === "FT%") { const f = fr(g(k === "3P%" ? "3PT" : "FT")); v = f && f.a ? trim(f.m / f.a * 100) : "–"; }
       else if (k === "EFG%") { const f = fr(g("FG")), t = fr(g("3PT")); v = f && f.a ? trim((f.m + .5 * (t ? t.m : 0)) / f.a * 100) : "–"; }
       else if (k === "A/TO") { const a = parseFloat(g("AST")), t = parseFloat(g("TO")); v = isNaN(a) || isNaN(t) ? "–" : t === 0 ? (a > 0 ? "∞" : "–") : trim(a / t); }
-      else if (k === "PER") {
+      else if (k === "NS PER") {
         const n = q => parseFloat(g(q)) || 0, f = fr(g("FG")), t3 = fr(g("3PT")), ft = fr(g("FT")), mp = n("MIN"), tf = fr(blk.totals && blk.totals[ix("FG")]), ta = parseFloat(blk.totals && blk.totals[ix("AST")]);
         if (!f || !t3 || !ft || mp < 5 || !tf || !tf.m || isNaN(ta)) v = "–";
         else {
@@ -2439,7 +2439,7 @@ async function scBox(id, quiet, cached) {
       pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><span class="pb-r"><button type="button" class="btn sm" id="pbRef">↻ Refresh</button><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></span></div>` +
         (plays.length ? h || '<p class="rk-note">No plays to show.</p>' : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
     }
-    bxSet(box, '<div class="bx-top"><h2>' + (tab === "pbp" ? "Play-by-play" : "Box score") + '</h2><span><button class="btn sm" id="bxCfg" type="button">⚙ Stats</button> <button class="btn sm" id="scClose" type="button">Close</button></span></div>' + score + tabs + (tab === "pbp" ? pbp : "") + (tab === "pbp" ? "" : (SC.bxCfg ? `<div class="bx-cfg"><div class="bx-cfg-h"><b>Choose your box score stats</b><button class="btn sm" id="bxReset" type="button">Reset</button></div>${ALLC.filter(has).map(k => `<label><input type="checkbox" data-bxc="${esc(k)}"${shown.includes(k) ? " checked" : ""}> ${esc(k)}</label>`).join("")}<p class="rk-note">FPTS is a fantasy score: PTS + 1.2 REB + 1.5 AST + 3 STL + 3 BLK − TO. PER is a one-game estimate of Hollinger\'s player efficiency rating (15 is about average; needs 5+ minutes). Your picks are saved on this device.</p></div>` : "") +
+    bxSet(box, '<div class="bx-top"><h2>' + (tab === "pbp" ? "Play-by-play" : "Box score") + '</h2><span><button class="btn sm" id="bxCfg" type="button">⚙ Stats</button> <button class="btn sm" id="scClose" type="button">Close</button></span></div>' + score + tabs + (tab === "pbp" ? pbp : "") + (tab === "pbp" ? "" : (SC.bxCfg ? `<div class="bx-cfg"><div class="bx-cfg-h"><b>Choose your box score stats</b><button class="btn sm" id="bxReset" type="button">Reset</button></div>${ALLC.filter(has).map(k => `<label><input type="checkbox" data-bxc="${esc(k)}"${shown.includes(k) ? " checked" : ""}> ${esc(k)}</label>`).join("")}<p class="rk-note">FPTS is a fantasy score: PTS + 1.2 REB + 1.5 AST + 3 STL + 3 BLK − TO. NS PER is New-Stat's one-game estimate of player efficiency rating, based on Hollinger\'s PER (15 is about average; needs 5+ minutes). Your picks are saved on this device.</p></div>` : "") +
       `<div class="bx-leads">${lead("PTS", "POINTS")}${lead("REB", "REBOUNDS")}${lead("AST", "ASSISTS")}</div>` +
       `<div class="sc-tw"><div class="pr-wrap">${st.length ? sep(stLbl) + st.map(rowOf).join("") : ""}${bn.length ? sep("Bench") + bn.map(rowOf).join("") : ""}${!st.length && !bn.length ? "" : tot}</div></div>`));
     $("scClose").onclick = bxShut;
