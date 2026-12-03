@@ -1,0 +1,17 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in \
+           "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/transactions?limit=3" \
+           "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/transactions?limit=3" \
+           "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3112335/transactions" \
+           "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3112335" \
+           "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3112335" \
+           "https://www.espn.com/nba/transactions/_/year/2025" \
+           "https://en.wikipedia.org/w/api.php?action=parse&page=2025%E2%80%9326_NBA_season&prop=sections&format=json" ; do
+            echo "=== $u"; curl -s -m 25 -w "\nHTTP %{http_code}\n" "$u" | head -c 900; echo
+          done
