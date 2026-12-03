@@ -5,4 +5,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: ONLY="Dennis Schroder,Kevin Durant,Rob Dillingham,LeBron James" python3 fetch_history.py
+      - run: ONLY="Dennis Schroder,Kevin Durant,Rob Dillingham,LeBron James,Gabe Vincent" python3 fetch_history.py
