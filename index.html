@@ -108,6 +108,8 @@
   @keyframes bxin { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
   .bx-tabs { display: flex; gap: 8px; margin: 12px 0 4px; } .bx-tabs button { flex: 1; padding: 6px 12px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; } .bx-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .pb-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); } .pb-bar label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); font-weight: 600; }
+  .pb-r { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  #ptr { position: fixed; top: 8px; left: 50%; transform: translate(-50%, -60px); z-index: 90; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 13px; padding: 7px 16px; border-radius: 99px; transition: transform .15s; box-shadow: 0 4px 14px rgba(0,0,0,.3); pointer-events: none; }
   .pb-h { margin: 14px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .pb { display: grid; grid-template-columns: 44px 24px 1fr auto; gap: 10px; align-items: start; padding: 10px 6px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.35; } .pb img { width: 22px; height: 22px; object-fit: contain; margin-top: 1px; }
   .pb-x.miss { color: var(--muted); } .pb-x b { font-weight: 800; } .pb-tag { color: var(--accent); font-weight: 800; white-space: nowrap; }
@@ -124,12 +126,12 @@
   .bx-ld { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 0; }
   .bx-ld img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; object-position: top; background: rgba(148,163,184,.2); flex: none; }
   .bx-ld div { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; } .bx-ld small { font-size: 10.5px; letter-spacing: .06em; color: var(--muted); font-weight: 700; } .bx-ld b { font-size: 20px; color: var(--accent); } .bx-ld span { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bx-tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .bx-tbl th { font-size: 11.5px; color: var(--muted); font-weight: 700; text-align: right; padding: 4px 6px; position: sticky; top: 0; background: var(--panel); }
-  .bx-tbl th:first-child, .bx-tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 1; } .bx-tbl td { text-align: right; padding: 2px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .bx-tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; } .bx-tbl th { font-size: 11.5px; color: var(--muted); font-weight: 700; text-align: right; padding: 4px 6px; background: var(--panel); }
+  .bx-tbl th { position: static; z-index: auto; top: auto; } .bx-tbl th:first-child { position: sticky; left: 0; z-index: 4; } .bx-tbl th:first-child, .bx-tbl td:first-child { text-align: left; position: sticky; left: 0; background: var(--panel); z-index: 1; } .bx-tbl td { text-align: right; padding: 2px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   .bx-p { display: flex; align-items: center; gap: 8px; min-width: 150px; } .bx-p img, .bx-p i { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; background: rgba(148,163,184,.2); flex: none; }
   .bx-p span { display: flex; flex-direction: column; line-height: 1.15; } .bx-p small { color: var(--muted); font-size: 11px; } .bx-p em { font-style: normal; color: #fbbf24; font-weight: 800; font-size: 10px; }
   .bx-pts { font-weight: 800; font-size: 13.5px; } .bx-tbl td.h1 { background: rgba(52,211,153,.14); font-weight: 700; } .bx-tbl td.h2 { background: rgba(52,211,153,.3); font-weight: 800; }
-  .bx-sep td { text-align: left !important; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; background: transparent !important; border-bottom: 1px solid var(--line); padding-top: 12px; } .bx-tot td { font-weight: 800; border-top: 2px solid var(--line); }
+  .bx-sep td:first-child { background: var(--panel) !important; } .bx-sep td { text-align: left !important; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; background: transparent !important; border-bottom: 1px solid var(--line); padding-top: 12px; } .bx-tot td { font-weight: 800; border-top: 2px solid var(--line); }
   #instBar { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 60; max-width: 460px; margin: 0 auto; background: var(--panel); border: 1px solid var(--accent-line); border-radius: 16px; padding: 14px 16px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
   #instBar b { font-size: 16px; } #instBar p { margin: 4px 0 10px; color: var(--muted); font-size: 14px; line-height: 1.45; } #instBar .row { display: flex; gap: 8px; }
   .fm-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 6px 24px; } .fm-cols h3 { margin: 6px 0; }
@@ -2360,7 +2362,7 @@ async function scBox(id, quiet, cached) {
     const live = ((comp.status || {}).type || {}).state === "in", onct = new Set();
     if (live) { ath.filter(a => a.starter).forEach(a => onct.add(a.athlete.displayName)); (j.plays || []).forEach(p => { const m = / enters the game for /.exec(p.text || ""); if (m) { onct.delete(p.text.slice(m.index + m[0].length).trim()); onct.add(p.text.slice(0, m.index).trim()); } }); }
     if (live && onct.size) { st = ath.filter(a => onct.has(a.athlete.displayName)); bn = ath.filter(a => !onct.has(a.athlete.displayName)); stLbl = "On the floor"; }
-    const sep = t => `<tr class="bx-sep"><td colspan="${keep.length + 1}">${t}</td></tr>`;
+    const sep = t => `<tr class="bx-sep"><td>${t}</td>${keep.map(() => "<td></td>").join("")}</tr>`;
     const tot = blk.totals && blk.totals.length ? `<tr class="bx-tot"><td>Team</td>${keep.map(i => `<td>${esc(blk.totals[i] != null ? blk.totals[i] : "")}</td>`).join("")}</tr>` : "";
     const tab = SC.bxTab === "pbp" ? "pbp" : "box", plays = j.plays || [];
     const tabs = `<div class="bx-tabs"><button type="button" data-bx="box" class="${tab === "box" ? "on" : ""}">Box score</button><button type="button" data-bx="pbp" class="${tab === "pbp" ? "on" : ""}">Play-by-play</button></div>`;
@@ -2388,7 +2390,7 @@ async function scBox(id, quiet, cached) {
         const lo = tmap[String((p.team || {}).id)];
         h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x${/ misses /.test(p.text) ? " miss" : ""}">${(() => { const a = actor.get(p), t = p.text; return a && t.startsWith(a) ? `<b>${esc(a)}</b>${esc(t.slice(a.length))}` : esc(t); })()}${(tags.get(p) || []).map(x => ` <span class="pb-tag">(${x[0] === actor.get(p) ? "" : esc(x[0].split(" ").slice(-1)[0]) + ": "}${x[2]} ${x[1].toLowerCase()})</span>`).join("")}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
       }
-      pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></div>` +
+      pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><span class="pb-r"><button type="button" class="btn sm" id="pbRef">↻ Refresh</button><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></span></div>` +
         (plays.length ? h || '<p class="rk-note">No plays to show.</p>' : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
     }
     bxSet(box, '<div class="bx-top"><h2>' + (tab === "pbp" ? "Play-by-play" : "Box score") + '</h2><button class="btn sm" id="scClose" type="button">Close</button></div>' + score + tabs + (tab === "pbp" ? pbp : "") + (tab === "pbp" ? "" :
@@ -2397,6 +2399,7 @@ async function scBox(id, quiet, cached) {
     $("scClose").onclick = bxShut;
     box.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { SC.bxTeam = +b.dataset.bt; scBox(id, true, true); });
     box.querySelectorAll("[data-bx]").forEach(b => b.onclick = () => { SC.bxTab = b.dataset.bx; scBox(id, true, true); });
+    const pr = $("pbRef"); if (pr) pr.onclick = () => { pr.textContent = "Refreshing…"; scBox(id, true); };
     const po = $("pbOnly"); if (po) po.onchange = () => { SC.pbScore = po.checked; scBox(id, true, true); };
   } catch (e) { bxSet(box, "<div class=\"bx-top\"><h2>Game</h2><button class=\"btn sm\" id=\"scClose\" type=\"button\">Close</button></div><p class=\"rk-note\">Couldn't load this game right now.</p>"); $("scClose").onclick = bxShut; }
 }
@@ -2455,6 +2458,13 @@ function scView(v) { if (v !== "scores") { clearTimeout(SC.timer); return; } scT
 document.querySelectorAll(".sc-seg [data-sc]").forEach(b => b.onclick = () => scTab(b.dataset.sc));
 $("scPrev").onclick = () => { SC.off--; scLoadGames(); }; $("scNext").onclick = () => { SC.off++; scLoadGames(); }; $("scToday").onclick = () => { SC.off = 0; scLoadGames(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("scBox").hidden) bxShut(); });
+(function () {
+  let y0 = null, dy = 0; const el = document.createElement("div"); el.id = "ptr"; el.textContent = "Pull to refresh"; document.body.appendChild(el);
+  const ok = () => view === "scores" && window.scrollY <= 0 && SC.tab === "games";
+  document.addEventListener("touchstart", e => { y0 = ok() && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  document.addEventListener("touchmove", e => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 20) { el.textContent = dy > 90 ? "Release to refresh" : "Pull to refresh"; el.style.transform = `translate(-50%, ${Math.min(dy, 110) - 50}px)`; } else el.style.transform = "translate(-50%, -60px)"; }, { passive: true });
+  document.addEventListener("touchend", () => { if (y0 == null) return; const go = dy > 90; y0 = null; if (go) { el.textContent = "Refreshing…"; el.style.transform = "translate(-50%, 50px)"; Promise.all([scLoadGames(), SC.openId ? scBox(SC.openId, true) : null]).finally(() => setTimeout(() => el.style.transform = "translate(-50%, -60px)", 500)); } else el.style.transform = "translate(-50%, -60px)"; }, { passive: true });
+})();
 $("scList").addEventListener("click", e => { const g = e.target.closest("[data-ev]"); if (g) { if (SC.openId === g.dataset.ev && !$("scBox").hidden) bxShut(); else scBox(g.dataset.ev); } });
 
 
