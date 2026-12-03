@@ -5,13 +5,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in \
-           "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/transactions?limit=3" \
-           "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/transactions?limit=3" \
-           "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3112335/transactions" \
-           "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/3112335" \
-           "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/3112335" \
-           "https://www.espn.com/nba/transactions/_/year/2025" \
-           "https://en.wikipedia.org/w/api.php?action=parse&page=2025%E2%80%9326_NBA_season&prop=sections&format=json" ; do
-            echo "=== $u"; curl -s -m 25 -w "\nHTTP %{http_code}\n" "$u" | head -c 900; echo
-          done
+          python3 - <<'P'
+          import json,urllib.request,collections,re
+          def get(u):
+              return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=30))
+          B="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/transactions"
+          for y in (2027,2026,2023,2018,2012,2005):
+              try:
+                  d=get(f"{B}?year={y}&limit=1000")
+                  t=d["transactions"]; print("YEAR",y,"count",d.get("count"),"pages",d.get("pageCount"),"got",len(t),"first",t[-1]["date"] if t else None,"last",t[0]["date"] if t else None)
+              except Exception as e: print("YEAR",y,"ERR",e)
+          d=get(f"{B}?year=2026&limit=1000")
+          verbs=collections.Counter(re.split(r"[ ,]",x["description"])[0] for x in d["transactions"]); print(verbs.most_common(15))
+          shown=collections.Counter()
+          for x in d["transactions"]:
+              v=x["description"].split(" ")[0]
+              if shown[v]<3: shown[v]+=1; print("SAMPLE",x["date"],x["team"]["abbreviation"],"|",x["description"])
+          print("KEYS",list(d["transactions"][0].keys()))
+          P
