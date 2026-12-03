@@ -1,0 +1,24 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import json,urllib.request,urllib.parse,re
+          def get(u): return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"NewStatBot/1.0 (fan stats site)"}),timeout=30))
+          for name in ("Dennis Schröder","Rob Dillingham","Kevin Durant"):
+              q=urllib.parse.quote(name+" basketball")
+              s=get(f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={q}&srlimit=2&format=json")
+              title=s["query"]["search"][0]["title"]; print("TITLE",name,"->",title)
+              t=get("https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles="+urllib.parse.quote(title))
+              txt=list(t["query"]["pages"].values())[0].get("extract","")
+              print("LEN",len(txt))
+              sents=re.split(r"(?<=[.!?])\s+",txt)
+              n=0
+              for x in sents:
+                  if re.search(r"\b(traded|signed|acquired|waived|free agent|claimed|bought out|re-signed|draft)",x,re.I) and re.search(r"\b(19|20)\d\d\b",x):
+                      print("S>",x[:260]); n+=1
+                      if n>14: break
+          P
