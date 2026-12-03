@@ -2336,6 +2336,7 @@ async function scLoadGames() {
     $("scList").innerHTML = evs.map(ev => {
       const comp = (ev.competitions || [])[0] || {}, st = (ev.status || {}).type || {}, cs = (comp.competitors || []).slice().sort((a, b) => a.homeAway === "away" ? -1 : 1);
       const started = st.state !== "pre", done = !!st.completed; if (st.state === "in") live = true;
+      if (done) { SC.fin = SC.fin || new Set(); if (!SC.fin.has(ev.id)) { SC.fin.add(ev.id); SC.standAt = 0; } }
       cs.forEach(c => { c._started = started; c._done = done; });
       const note = ((comp.notes || [])[0] || {}).headline;
       return `<button class="sc-g${st.state === "in" ? " live" : ""}" data-ev="${esc(ev.id)}" type="button"><div class="sc-st"><span>${esc(st.state === "pre" ? new Date(ev.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : (ev.status.type.shortDetail || st.description || ""))}</span><span>${esc(note || "")}</span></div>${cs.map(scTeam).join("")}</button>`;
@@ -2432,12 +2433,14 @@ const SC_DIV = { Atlantic: ["BOS","BKN","NY","NYK","PHI","TOR"], Central: ["CHI"
 const SC_DIVC = { Atlantic: "East", Central: "East", Southeast: "East", Northwest: "West", Pacific: "West", Southwest: "West" };
 async function scStandings() {
   const el = $("scStand");
-  if (!SC.stand) {
-    el.innerHTML = '<p class="rk-note">Loading…</p>';
+  clearTimeout(SC.stT);
+  if (!SC.stand || Date.now() - (SC.standAt || 0) > 45000) {
+    if (!SC.stand) el.innerHTML = '<p class="rk-note">Loading…</p>';
     try {
       const r = await fetch("https://site.api.espn.com/apis/v2/sports/basketball/nba/standings"); if (!r.ok) throw new Error(); const j = await r.json();
       SC.stand = (j.children || []).map(g => ({ name: /east/i.test(g.name) ? "East" : /west/i.test(g.name) ? "West" : g.name, rows: ((g.standings || {}).entries || []).map(e => { const st = {}; (e.stats || []).forEach(x => st[x.name] = x.displayValue); return { t: e.team, st, w: +st.wins || 0, l: +st.losses || 0, pct: parseFloat(st.winPercent) || 0 }; }).sort((a, b) => b.pct - a.pct || b.w - a.w) }));
-    } catch (e) { el.innerHTML = '<p class="rk-note">Couldn\'t load standings right now.</p>'; return; }
+    SC.standAt = Date.now();
+    } catch (e) { if (!SC.stand) { el.innerHTML = '<p class="rk-note">Couldn\'t load standings right now.</p>'; return; } }
   }
   const v = SC.sv || "East";
   const seg = ["East", "West", "Divisions"].map(x => `<button class="btn sm${x === v ? " primary" : ""}" data-sv="${x}" type="button">${x}</button>`).join("");
@@ -2457,6 +2460,7 @@ async function scStandings() {
     }).join("") + "</div>";
   }
   el.innerHTML = h; el.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => { SC.sv = b.dataset.sv; scStandings(); });
+  if (view === "scores" && SC.tab === "standings") SC.stT = setTimeout(scStandings, 60000);
 }
 async function scInjuries() {
   const el = $("scInj"); if (el.dataset.done) return; el.innerHTML = '<p class="rk-note">Loading…</p>';
