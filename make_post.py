@@ -138,6 +138,47 @@ THEMES += [
 ]
 
 
+# ---------------- story lists (a hook, not just a leaderboard) ----------------
+TAKES = {}
+
+
+def th_story(key, title, sub, pool, sortf, valf, unit, extra, take, n=10):
+    def f():
+        ps = sorted([p for p in pool() if sortf(p) is not None], key=sortf, reverse=True)[:n]
+        rows = [(p["PLAYER"], f'{p["TEAM"]} · {extra(p)}', valf(p), unit) for p in ps]
+        TAKES[key] = take(ps)
+        return title, sub, rows, FOOT, False, key
+    return f
+
+
+gpool = lambda: [p for p in players if p["GP"] >= max(5, 0.5 * maxgp) and p["MIN"] >= 12]
+THEMES += [
+    th_story("bench", "Bench players with<br>starter numbers", "Points per 40 minutes · under 24 MPG · min 12 MPG", lambda: [p for p in gpool() if p["MIN"] < 24 and p["PTS"] >= 6],
+             lambda p: p.get("PTS40"), lambda p: f'{p["PTS40"]:.1f}', "points per 40 min", lambda p: f'{p["PTS"]:.1f} pts in just {p["MIN"]:.1f} MPG',
+             lambda ps: f'{ps[0]["PLAYER"]} scores at a {ps[0]["PTS40"]:.1f}-per-40 pace on only {ps[0]["MIN"]:.1f} minutes a night. Give him a starter\'s minutes and the numbers jump.'),
+    th_story("vets", "Still got it:<br>players 34 and older", "Points per game · age 34+ · min 12 MPG", lambda: [p for p in gpool() if (p.get("AGE") or 0) >= 34],
+             lambda p: p["PTS"], lambda p: f'{p["PTS"]:.1f}', "points / game", lambda p: f'age {p["AGE"]:.0f} · {p["REB"]:.1f} reb · {p["AST"]:.1f} ast',
+             lambda ps: f'{ps[0]["PLAYER"]} is {ps[0]["AGE"]:.0f} and still averaging {ps[0]["PTS"]:.1f} points, {ps[0]["REB"]:.1f} rebounds and {ps[0]["AST"]:.1f} assists.'),
+    th_story("kids", "The kids are alright:<br>top scorers 21 and under", "Points per game · age 21 and under · min 12 MPG", lambda: [p for p in gpool() if (p.get("AGE") or 99) <= 21],
+             lambda p: p["PTS"], lambda p: f'{p["PTS"]:.1f}', "points / game", lambda p: f'age {p["AGE"]:.0f} · {p["REB"]:.1f} reb · {p["AST"]:.1f} ast',
+             lambda ps: f'{ps[0]["PLAYER"]} is just {ps[0]["AGE"]:.0f} and already scoring {ps[0]["PTS"]:.1f} a night. The league is getting younger.'),
+    th_story("allround", "The do-it-all players<br>of 2026-27", "Points + rebounds + assists per game · min 60% of games", lambda: qual,
+             lambda p: p["PTS"] + p["REB"] + p["AST"], lambda p: f'{p["PTS"] + p["REB"] + p["AST"]:.1f}', "PTS + REB + AST", lambda p: f'{p["PTS"]:.1f} / {p["REB"]:.1f} / {p["AST"]:.1f}',
+             lambda ps: f'{ps[0]["PLAYER"]} posts {ps[0]["PTS"]:.1f} points, {ps[0]["REB"]:.1f} rebounds and {ps[0]["AST"]:.1f} assists every night. Who is the most complete player?'),
+    th_story("ftline", "Who lives at<br>the free throw line?", "Free throw attempts per game · min 60% of games", lambda: qual,
+             lambda p: p["FTA"], lambda p: f'{p["FTA"]:.1f}', "attempts / game", lambda p: f'{p["FTM"]:.1f} made · {p["FT_PCT"]:.1f}%' if isinstance(p.get("FT_PCT"), (int, float)) else f'{p["FTM"]:.1f} made',
+             lambda ps: f'{ps[0]["PLAYER"]} gets to the line {ps[0]["FTA"]:.1f} times a game and cashes {ps[0]["FTM"]:.1f}. Drawing fouls is a skill.'),
+    th_story("rook", "Rookie watch:<br>the best first-years", "Points per game · 2026 draft class · min 12 MPG", lambda: [p for p in gpool() if p.get("DRAFT") == 2026],
+             lambda p: p["PTS"], lambda p: f'{p["PTS"]:.1f}', "points / game", lambda p: f'{p["REB"]:.1f} reb · {p["AST"]:.1f} ast · {p["MIN"]:.1f} MPG',
+             lambda ps: f'{ps[0]["PLAYER"]} leads the rookie class at {ps[0]["PTS"]:.1f} points a game. Who is your Rookie of the Year?'),
+    th_story("dd", "Double-double<br>machines", "Double-doubles this season · min 60% of games", lambda: qual,
+             lambda p: p.get("DD2"), lambda p: f'{p["DD2"]:.0f}', "double-doubles", lambda p: f'{p["PTS"]:.1f} pts · {p["REB"]:.1f} reb · {p["AST"]:.1f} ast',
+             lambda ps: f'{ps[0]["PLAYER"]} has {ps[0]["DD2"]:.0f} double-doubles in {ps[0]["GP"]:.0f} games.'),
+]
+# the plain leaderboards go last so story lists get the rotation first
+THEMES[:] = THEMES[4:] + THEMES[:4]
+
+
 # ---------------- chart posts ----------------
 def nice_ticks(lo, hi, n=5):
     import math
@@ -581,14 +622,15 @@ def recolor(doc, ordn):
 
 
 def list_takeaway(rows, key):
+    if TAKES.get(key):
+        return TAKES[key]
     num = lambda x: float(x.replace("%", "").replace("+", ""))
     try:
         a, b, z = num(rows[0][2]), num(rows[1][2]), num(rows[-1][2])
         vals = [p[key] for p in qual if isinstance(p.get(key), (int, float))] if key in qual[0] else []
         if vals:
             avg = sum(vals) / len(vals)
-            return (f'{rows[0][0]} leads at {rows[0][2]}, about {a / avg:.1f}x the average qualifying player ({avg:.1f}). '
-                    f'The #1 spot is {abs(a - b):.1f} clear of #2, and #10 is {abs(a - z):.1f} behind.')
+            return (f'{rows[0][0]} leads the league at {rows[0][2]}, with {rows[1][0]} next at {rows[1][1 + 1]}. The league average is {avg:.1f}, so {rows[0][0].split()[-1]} is in a different tier.')
         return f'{rows[0][0]} is {abs(a - b):.1f} clear of #2, and the gap to #{len(rows)} is {abs(a - z):.1f}.'
     except Exception:
         return ""
@@ -602,7 +644,7 @@ def caption(title, rows, key, sub, take="", is_chart=False):
         return long, short
     top3 = "\n".join(f"{i+1}. {r[0]} ({r[1].split(' · ')[0]}) {r[2]}" for i, r in enumerate(rows[:5]))
     ins = f"\n\n{take}" if take else ""
-    long = f"{t} \U0001F3C0\n\n{top3}{ins}\n\n{sub}. Stats through {upd}. Every stat, every season, at newstat.app (link in bio)."
+    long = f"{t} \U0001F3C0\n\n{top3}{ins}\n\nWho did we miss? Tell us in the comments.\n\n{sub}. Stats through {upd}. Every stat, every season, at newstat.app (link in bio)."
     short = f"{t} \U0001F3C0\n\n" + "\n".join(f"{i+1}. {r[0].split(' ', 1)[-1]} {r[2]}" for i, r in enumerate(rows[:3])) + "\n\nMore at newstat.app"
     return long, short
 
