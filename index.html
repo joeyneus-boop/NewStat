@@ -112,6 +112,7 @@
   .pb { display: grid; grid-template-columns: 46px 22px 1fr auto; gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 14px; } .pb img { width: 20px; height: 20px; object-fit: contain; }
   .pb-c { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; } .pb-s { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; color: var(--muted); }
   .pb.sc { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; } .pb.sc .pb-x { font-weight: 700; } .pb.sc .pb-s { color: var(--text); }
+  .bx-on { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; margin-right: 6px; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
   .bx-top { display: flex; justify-content: space-between; align-items: center; } .bx-top h2 { margin: 0; }
   .bx-score { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 2px; }
   .bx-t { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: inherit; cursor: pointer; font: inherit; }
@@ -2353,8 +2354,10 @@ async function scBox(id, quiet, cached) {
     const lead = (k, nm) => { const b = ath.slice().sort((x, y) => num(y, k) - num(x, k))[0]; return b && num(b, k) > 0 ? `<div class="bx-ld">${(b.athlete.headshot || {}).href ? `<img src="${esc(b.athlete.headshot.href)}" alt="">` : ""}<div><small>${nm}</small><b>${num(b, k)}</b><span>${esc(b.athlete.shortName || b.athlete.displayName)}</span></div></div>` : ""; };
     const heat = (k, v) => { const t = { PTS: [20, 30], REB: [8, 12], AST: [6, 10], STL: [2, 3], BLK: [2, 3] }[k]; return t ? (v >= t[1] ? " h2" : v >= t[0] ? " h1" : "") : ""; };
     const rowOf = a => { const dd = ["PTS", "REB", "AST", "STL", "BLK"].filter(k => ix(k) > -1 && num(a, k) >= 10).length;
-      return `<tr><td class="bx-p">${(a.athlete.headshot || {}).href ? `<img src="${esc(a.athlete.headshot.href)}" alt="" loading="lazy">` : '<i></i>'}<span><b>${esc(a.athlete.displayName)}</b><small>${esc(((a.athlete.position || {}).abbreviation) || "")}${dd >= 3 ? ' <em>TRIPLE-DOUBLE</em>' : dd === 2 ? ' <em>DOUBLE-DOUBLE</em>' : ""}</small></span></td>${keep.map(i => `<td class="${labs[i] === "PTS" ? "bx-pts" : ""}${heat(labs[i], parseFloat(a.stats[i]))}">${esc(a.stats[i] != null ? a.stats[i] : "")}</td>`).join("")}</tr>`; };
+      return `<tr><td class="bx-p">${(a.athlete.headshot || {}).href ? `<img src="${esc(a.athlete.headshot.href)}" alt="" loading="lazy">` : '<i></i>'}<span><b>${onct.has(a.athlete.displayName) ? '<i class="bx-on" title="On the court now"></i>' : ""}${esc(a.athlete.displayName)}</b><small>${esc(((a.athlete.position || {}).abbreviation) || "")}${dd >= 3 ? ' <em>TRIPLE-DOUBLE</em>' : dd === 2 ? ' <em>DOUBLE-DOUBLE</em>' : ""}</small></span></td>${keep.map(i => `<td class="${labs[i] === "PTS" ? "bx-pts" : ""}${heat(labs[i], parseFloat(a.stats[i]))}">${esc(a.stats[i] != null ? a.stats[i] : "")}</td>`).join("")}</tr>`; };
     const st = ath.filter(a => a.starter), bn = ath.filter(a => !a.starter);
+    const live = ((comp.status || {}).type || {}).state === "in", onct = new Set();
+    if (live) { ath.filter(a => a.starter).forEach(a => onct.add(a.athlete.displayName)); (j.plays || []).forEach(p => { const m = / enters the game for /.exec(p.text || ""); if (m) { onct.delete(p.text.slice(m.index + m[0].length).trim()); onct.add(p.text.slice(0, m.index).trim()); } }); }
     const sep = t => `<tr class="bx-sep"><td colspan="${keep.length + 1}">${t}</td></tr>`;
     const tot = blk.totals && blk.totals.length ? `<tr class="bx-tot"><td>Team</td>${keep.map(i => `<td>${esc(blk.totals[i] != null ? blk.totals[i] : "")}</td>`).join("")}</tr>` : "";
     const tab = SC.bxTab === "pbp" ? "pbp" : "box", plays = j.plays || [];
@@ -2363,7 +2366,7 @@ async function scBox(id, quiet, cached) {
     if (tab === "pbp") {
       const awy = cps.find(c => c.homeAway === "away") || {}, hom = cps.find(c => c.homeAway === "home") || {};
       const ab = c => ((c.team || {}).abbreviation) || "", only = !!SC.pbScore, tmap = {}; cps.forEach(c => { if (c.team) tmap[String(c.team.id)] = lg(c.team); });
-      const list = plays.filter(p => p.text && (!only || p.scoringPlay)).slice().reverse();
+      const list = plays.filter(p => p.text && !/ enters the game for /.test(p.text) && (!only || p.scoringPlay)).slice().reverse();
       let last = null, h = "";
       for (const p of list) {
         const per = (p.period || {}).number, pl = per > 4 ? "OT" + (per > 5 ? per - 4 : "") : "Q" + per;
@@ -2371,7 +2374,7 @@ async function scBox(id, quiet, cached) {
         const lo = tmap[String((p.team || {}).id)];
         h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x">${esc(p.text)}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
       }
-      pbp = `<div class="pb-bar"><span>Newest first · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></div>` +
+      pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></div>` +
         (plays.length ? h || '<p class="rk-note">No plays to show.</p>' : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
     }
     bxSet(box, '<div class="bx-top"><h2>' + (tab === "pbp" ? "Play-by-play" : "Box score") + '</h2><button class="btn sm" id="scClose" type="button">Close</button></div>' + score + tabs + (tab === "pbp" ? pbp : "") + (tab === "pbp" ? "" :
