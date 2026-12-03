@@ -2355,10 +2355,11 @@ async function scBox(id, quiet, cached) {
     const lead = (k, nm) => { const b = ath.slice().sort((x, y) => num(y, k) - num(x, k))[0]; return b && num(b, k) > 0 ? `<div class="bx-ld">${(b.athlete.headshot || {}).href ? `<img src="${esc(b.athlete.headshot.href)}" alt="">` : ""}<div><small>${nm}</small><b>${num(b, k)}</b><span>${esc(b.athlete.shortName || b.athlete.displayName)}</span></div></div>` : ""; };
     const heat = (k, v) => { const t = { PTS: [20, 30], REB: [8, 12], AST: [6, 10], STL: [2, 3], BLK: [2, 3] }[k]; return t ? (v >= t[1] ? " h2" : v >= t[0] ? " h1" : "") : ""; };
     const rowOf = a => { const dd = ["PTS", "REB", "AST", "STL", "BLK"].filter(k => ix(k) > -1 && num(a, k) >= 10).length;
-      return `<tr><td class="bx-p">${(a.athlete.headshot || {}).href ? `<img src="${esc(a.athlete.headshot.href)}" alt="" loading="lazy">` : '<i></i>'}<span><b>${onct.has(a.athlete.displayName) ? '<i class="bx-on" title="On the court now"></i>' : ""}${esc(a.athlete.displayName)}</b><small>${esc(((a.athlete.position || {}).abbreviation) || "")}${dd >= 3 ? ' <em>TRIPLE-DOUBLE</em>' : dd === 2 ? ' <em>DOUBLE-DOUBLE</em>' : ""}</small></span></td>${keep.map(i => `<td class="${labs[i] === "PTS" ? "bx-pts" : ""}${heat(labs[i], parseFloat(a.stats[i]))}">${esc(a.stats[i] != null ? a.stats[i] : "")}</td>`).join("")}</tr>`; };
-    const st = ath.filter(a => a.starter), bn = ath.filter(a => !a.starter);
+      return `<tr><td class="bx-p">${(a.athlete.headshot || {}).href ? `<img src="${esc(a.athlete.headshot.href)}" alt="" loading="lazy">` : '<i></i>'}<span><b>${onct.has(a.athlete.displayName) ? '' : ""}${esc(a.athlete.displayName)}</b><small>${esc(((a.athlete.position || {}).abbreviation) || "")}${dd >= 3 ? ' <em>TRIPLE-DOUBLE</em>' : dd === 2 ? ' <em>DOUBLE-DOUBLE</em>' : ""}</small></span></td>${keep.map(i => `<td class="${labs[i] === "PTS" ? "bx-pts" : ""}${heat(labs[i], parseFloat(a.stats[i]))}">${esc(a.stats[i] != null ? a.stats[i] : "")}</td>`).join("")}</tr>`; };
+    let st = ath.filter(a => a.starter), bn = ath.filter(a => !a.starter), stLbl = "Starters";
     const live = ((comp.status || {}).type || {}).state === "in", onct = new Set();
     if (live) { ath.filter(a => a.starter).forEach(a => onct.add(a.athlete.displayName)); (j.plays || []).forEach(p => { const m = / enters the game for /.exec(p.text || ""); if (m) { onct.delete(p.text.slice(m.index + m[0].length).trim()); onct.add(p.text.slice(0, m.index).trim()); } }); }
+    if (live && onct.size) { st = ath.filter(a => onct.has(a.athlete.displayName)); bn = ath.filter(a => !onct.has(a.athlete.displayName)); stLbl = "On the floor"; }
     const sep = t => `<tr class="bx-sep"><td colspan="${keep.length + 1}">${t}</td></tr>`;
     const tot = blk.totals && blk.totals.length ? `<tr class="bx-tot"><td>Team</td>${keep.map(i => `<td>${esc(blk.totals[i] != null ? blk.totals[i] : "")}</td>`).join("")}</tr>` : "";
     const tab = SC.bxTab === "pbp" ? "pbp" : "box", plays = j.plays || [];
@@ -2392,7 +2393,7 @@ async function scBox(id, quiet, cached) {
     }
     bxSet(box, '<div class="bx-top"><h2>' + (tab === "pbp" ? "Play-by-play" : "Box score") + '</h2><button class="btn sm" id="scClose" type="button">Close</button></div>' + score + tabs + (tab === "pbp" ? pbp : "") + (tab === "pbp" ? "" :
       `<div class="bx-leads">${lead("PTS", "POINTS")}${lead("REB", "REBOUNDS")}${lead("AST", "ASSISTS")}</div>` +
-      `<div class="sc-tw"><table class="bx-tbl"><thead><tr><th>Player</th>${keep.map(i => `<th>${esc(labs[i])}</th>`).join("")}</tr></thead><tbody>${st.length ? sep("Starters") + st.map(rowOf).join("") : ""}${bn.length ? sep("Bench") + bn.map(rowOf).join("") : ""}${!st.length && !bn.length ? "" : tot}</tbody></table></div>`));
+      `<div class="sc-tw"><table class="bx-tbl"><thead><tr><th>Player</th>${keep.map(i => `<th>${esc(labs[i])}</th>`).join("")}</tr></thead><tbody>${st.length ? sep(stLbl) + st.map(rowOf).join("") : ""}${bn.length ? sep("Bench") + bn.map(rowOf).join("") : ""}${!st.length && !bn.length ? "" : tot}</tbody></table></div>`));
     $("scClose").onclick = bxShut;
     box.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { SC.bxTeam = +b.dataset.bt; scBox(id, true, true); });
     box.querySelectorAll("[data-bx]").forEach(b => b.onclick = () => { SC.bxTab = b.dataset.bx; scBox(id, true, true); });
