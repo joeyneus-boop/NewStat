@@ -109,9 +109,10 @@
   .bx-tabs { display: flex; gap: 8px; margin: 12px 0 4px; } .bx-tabs button { flex: 1; padding: 9px 12px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; } .bx-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .pb-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); } .pb-bar label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); font-weight: 600; }
   .pb-h { margin: 14px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .pb { display: grid; grid-template-columns: 46px 22px 1fr auto; gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 14px; } .pb img { width: 20px; height: 20px; object-fit: contain; }
+  .pb { display: grid; grid-template-columns: 44px 24px 1fr auto; gap: 10px; align-items: start; padding: 10px 6px; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.35; } .pb img { width: 22px; height: 22px; object-fit: contain; margin-top: 1px; }
+  .pb-x.miss { color: var(--muted); } .pb-x b { font-weight: 800; } .pb-tag { color: var(--accent); font-weight: 800; white-space: nowrap; }
   .pb-c { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; } .pb-s { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; color: var(--muted); }
-  .pb.sc { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; } .pb.sc .pb-x { font-weight: 700; } .pb.sc .pb-s { color: var(--text); }
+  .pb.sc { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; } .pb.sc { border-left: 4px solid var(--accent); } .pb.sc .pb-s { color: var(--text); }
   .bx-on { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; margin-right: 6px; box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
   .bx-top { display: flex; justify-content: space-between; align-items: center; } .bx-top h2 { margin: 0; }
   .bx-score { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px 0 2px; }
@@ -2367,12 +2368,24 @@ async function scBox(id, quiet, cached) {
       const awy = cps.find(c => c.homeAway === "away") || {}, hom = cps.find(c => c.homeAway === "home") || {};
       const ab = c => ((c.team || {}).abbreviation) || "", only = !!SC.pbScore, tmap = {}; cps.forEach(c => { if (c.team) tmap[String(c.team.id)] = lg(c.team); });
       const list = plays.filter(p => p.text && !/ enters the game for /.test(p.text) && (!only || p.scoringPlay)).slice().reverse();
+      const tl = {}, bump = (n, k) => { if (!n) return null; const o = tl[n] || (tl[n] = { PTS: 0, REB: 0, AST: 0, STL: 0, BLK: 0 }); return o; }, tags = new Map(), actor = new Map();
+      for (const p of plays) {
+        const t = p.text || "", tg = []; let m;
+        if ((m = /^(.+?) (?:offensive|defensive) rebound/i.exec(t)) && !/team rebound/i.test(t)) { const o = bump(m[1]); o.REB++; tg.push([m[1], "REB", o.REB]); actor.set(p, m[1]); }
+        else if ((m = /^(.+?) makes /i.exec(t))) {
+          const pts = p.scoreValue || (/free throw/i.test(t) ? 1 : /three point/i.test(t) ? 3 : 2), o = bump(m[1]); o.PTS += pts; tg.push([m[1], "PTS", o.PTS]); actor.set(p, m[1]);
+          const a = /\((.+?) assists\)/.exec(t); if (a) { const q = bump(a[1]); q.AST++; tg.push([a[1], "AST", q.AST]); }
+        } else if ((m = /^(.+?) blocks /i.exec(t))) { const o = bump(m[1]); o.BLK++; tg.push([m[1], "BLK", o.BLK]); actor.set(p, m[1]); }
+        else if ((m = /^(.+?) (?:misses|bad pass|lost ball|traveling|turnover|offensive foul|personal foul|shooting foul|loose ball foul)/i.exec(t))) actor.set(p, m[1]);
+        const sl = /\((.+?) steals\)/.exec(t); if (sl) { const o = bump(sl[1]); o.STL++; tg.push([sl[1], "STL", o.STL]); }
+        if (tg.length) tags.set(p, tg);
+      }
       let last = null, h = "";
       for (const p of list) {
         const per = (p.period || {}).number, pl = per > 4 ? "OT" + (per > 5 ? per - 4 : "") : "Q" + per;
         if (per !== last) { h += `<div class="pb-h">${esc(pl)}</div>`; last = per; }
         const lo = tmap[String((p.team || {}).id)];
-        h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x">${esc(p.text)}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
+        h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x${/ misses /.test(p.text) ? " miss" : ""}">${(() => { const a = actor.get(p), t = p.text; return a && t.startsWith(a) ? `<b>${esc(a)}</b>${esc(t.slice(a.length))}` : esc(t); })()}${(tags.get(p) || []).map(x => ` <span class="pb-tag">(${x[0] === actor.get(p) ? "" : esc(x[0].split(" ").slice(-1)[0]) + ": "}${x[2]} ${x[1].toLowerCase()})</span>`).join("")}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
       }
       pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></div>` +
         (plays.length ? h || '<p class="rk-note">No plays to show.</p>' : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
