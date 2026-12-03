@@ -43,6 +43,10 @@ jobs:
         run: python fetch_form.py
         continue-on-error: true
 
+      - name: Update player moves (trades, signings)
+        run: python fetch_moves.py
+        continue-on-error: true
+
       - name: Build search pages and sitemap
         run: python gen_pages.py
         continue-on-error: true

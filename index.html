@@ -504,6 +504,7 @@
   .pl-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px 18px; flex: 1; }
   .pl-facts span { display: block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .pl-facts b { font-size: 16px; }
+  .ps-rh { margin: 14px 0 4px; font-size: 13px; }
   .pl-path { position: relative; padding-left: 4px; }
   .ps-step { display: flex; gap: 12px; align-items: stretch; }
   .ps-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); flex: none; margin-top: 14px; }
@@ -4151,13 +4152,14 @@ function plPathHtml(pl, moves) {
   if (pl.dr) h += `<div class="ps-step"><i class="ps-dot hollow"></i><div class="ps-card thin"><b>Drafted in ${esc(pl.dr)}</b></div></div>`;
   st.forEach((a, i) => {
     if (i > 0) {
-      const prev = st[i - 1], gap = a.y1 - prev.y2 - 1, notes = mv.filter(m => m.y === a.y1 || m.y === a.y1 - 1).map(m => `<div class="ps-note">${esc(m.t)}</div>`).join("");
+      const prev = st[i - 1], gap = a.y1 - prev.y2 - 1, notes = mv.filter(m => m.y === a.y1 || m.y === a.y1 - 1).map(m => `<div class="ps-note">${m.k ? `<b>${esc(m.k)}</b> · ` : ""}${esc(m.t)}</div>`).join("");
       h += `<div class="ps-link">${gap > 0 ? `Out of the NBA for ${gap} season${gap > 1 ? "s" : ""}` : `Moved to the ${esc(psTeam(a.team))} before ${esc(psYl(a.y1))}`}${notes}</div>`;
     }
     const cur = i === st.length - 1 && psActive(pl);
     h += `<div class="ps-step"><i class="ps-dot${cur ? " now" : ""}"></i><div class="ps-card"><b>${esc(psTeam(a.team))}${cur ? ' <span class="ps-tag">current</span>' : ""}</b><span>${esc(psYl(a.y1))}${a.y2 > a.y1 ? " to " + esc(psYl(a.y2)) : ""} · ${a.n} season${a.n > 1 ? "s" : ""} · ${a.gp} games</span><em>${a.pts.toFixed(1)} PTS · ${a.reb.toFixed(1)} REB · ${a.ast.toFixed(1)} AST</em></div></div>`;
   });
-  return h + `</div><p class="rk-note" style="margin-top:10px">Teams come from each season's final team, so a mid-season trade shows up as the team he finished with. Trade details (what was sent back) aren't tracked yet.</p>`;
+  const recent = mv.length ? `<h4 class="ps-rh">Recent moves</h4>` + mv.slice().reverse().slice(0, 12).map(m => `<div class="ps-note"><b>${esc(m.k || "Move")}</b> · ${esc(m.t)}</div>`).join("") : "";
+  return h + `</div>${recent}<p class="rk-note" style="margin-top:10px">Teams come from each season's final team, so a mid-season trade shows up as the team he finished with. Moves come from ESPN's transaction log, which covers roughly the last year and keeps growing. Older moves show the team change only.</p>`;
 }
 function plTableHtml(pl) {
   const f = (v, d) => v == null ? "–" : Number(v).toFixed(d == null ? 1 : d);
