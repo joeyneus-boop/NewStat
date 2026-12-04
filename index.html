@@ -454,6 +454,21 @@
   .at-nm i { display: block; height: 4px; border-radius: 2px; background: var(--accent, #ff7a2f); opacity: .85; } .at-row em { font-style: normal; font-weight: 900; font-size: 18px; flex: none; }
   .pl-accs { display: flex; flex-wrap: wrap; gap: 8px; } .pl-acc { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent, #ff7a2f); background: rgba(255,122,47,.1); font-size: 13px; font-weight: 600; } .pl-acc b { color: var(--accent, #ff7a2f); }
   .pb-flt { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .pb-flt select { max-width: 180px; }
+  .rc-back { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.65); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 18px 10px; } .rc-back[hidden] { display: none; } body.rc-open { overflow: hidden; }
+  .rc-card { color: #e8eefc; position: relative; width: 100%; max-width: 560px; background: #111a2e; border-radius: 22px; padding: 0 18px 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); }
+  .rc-card::before { content: ""; display: block; height: 78px; margin: 0 -18px; background: linear-gradient(135deg, var(--tc, #ff7a2f), #111a2e 85%); }
+  .rc-x { position: absolute; right: 10px; top: 10px; z-index: 3; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(0,0,0,.45); color: #fff; font-size: 15px; cursor: pointer; }
+  .rc-top { display: flex; gap: 14px; align-items: center; margin-top: -46px; position: relative; } .rc-av { flex: none; width: 92px; height: 92px; border-radius: 50%; background: #26365a; border: 4px solid var(--tc, #ff7a2f); overflow: hidden; } .rc-av img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .rc-top h2 { margin: 30px 0 2px; color: #fff; font-size: 22px; line-height: 1.1; } .rc-top p { margin: 0; font-size: 13px; opacity: .8; }
+  .rc-b { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; } .rc-b span { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,122,47,.15); border: 1px solid var(--accent, #ff7a2f); }
+  .rc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; } .rc-t { text-align: center; padding: 12px 4px; border-radius: 16px; background: rgba(255,255,255,.06); } .rc-t em { display: block; font-style: normal; font-weight: 900; font-size: 40px; line-height: 1; } .rc-t span { display: block; font-size: 12px; opacity: .65; letter-spacing: .08em; margin-top: 2px; } .rc-t small { display: block; font-size: 11px; margin-top: 4px; } .rc-t small.up { color: #3ecf7c; } .rc-t small.dn { color: #ff6b6b; }
+  .rc-sec { margin-top: 14px; } .rc-sec h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .07em; opacity: .7; }
+  .rc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .rc-c { padding: 8px 4px; border-radius: 12px; background: rgba(255,255,255,.05); text-align: center; } .rc-c b { display: block; font-size: 15px; } .rc-c span { font-size: 10px; opacity: .6; }
+  .rc-q { display: flex; gap: 12px; align-items: flex-end; height: 112px; } .rc-q > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; } .rc-q i { display: block; width: 100%; max-width: 60px; border-radius: 8px 8px 2px 2px; background: var(--tc, #ff7a2f); } .rc-q span { font-size: 11px; opacity: .6; }
+  .rc-shots > div { display: flex; align-items: center; gap: 10px; margin: 5px 0; } .rc-shots > div > span { width: 26px; font-size: 11px; opacity: .6; } .rc-shots > div > div { display: flex; flex-wrap: wrap; gap: 5px; }
+  .rc-d { display: inline-block; width: 14px; height: 14px; border-radius: 50%; } .rc-d.mk { background: #3ecf7c; } .rc-d.ms { background: #ff6b6b; opacity: .55; } .rc-d.3 { box-shadow: 0 0 0 2px rgba(255,255,255,.35); } .rc-d.ft { border-radius: 3px; }
+  .rc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .rc-l { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .rc-foot { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; } .rc-foot a { text-decoration: none; color: inherit; }
   a.plink { color:inherit; text-decoration:none; } a.plink:hover { color:var(--accent); text-decoration:underline; }
 
   .cv-wrap { position:relative; }
@@ -2384,44 +2399,97 @@ async function scLoadGames() {
 const plA = (full, label) => `<a class="plink" data-pl="${esc(full)}" href="#player=${encodeURIComponent(full)}">${esc(label)}</a>`;
 const bxSet = (box, h) => { box.innerHTML = `<div class="bx-card">${h}</div>`; };
 const bxShut = () => { SC.openId = null; const b = $("scBox"); b.hidden = true; $("scMsg").after(b); };
-function gwCands(teams, comp) {
+const gwMA = s => { const m = /^(\d+)-(\d+)/.exec(String(s || "")); return m ? [+m[1], +m[2]] : [0, 0]; };
+const gwGS = (n, lb, a) => { const g = k => parseFloat(a.stats[lb.indexOf(k)]) || 0, fg = gwMA(a.stats[lb.indexOf("FG")]), ft = gwMA(a.stats[lb.indexOf("FT")]); return g("PTS") + 0.4 * fg[0] - 0.7 * fg[1] - 0.4 * (ft[1] - ft[0]) + 0.7 * g("OREB") + 0.3 * g("DREB") + g("STL") + 0.7 * g("AST") + 0.7 * g("BLK") - 0.4 * g("PF") - g("TO"); };
+function gwCands(teams, comp, full) {
   const out = { cands: [], live: false };
   try {
-      const stt = comp.status || {}, stype = (stt.type || {}), per = +stt.period || 0, ck = String(stt.displayClock || "0:00"), cm = /^(\d+):(\d+)/.exec(ck), cmin = cm ? (+cm[1] + (+cm[2]) / 60) : (parseFloat(ck) || 0) / 60;
-      const isLive = stype.state === "in", isDone = stype.state === "post" || !!stype.completed;
-      let per2 = per, cmin2 = cmin;
-      if (!per2) { const dt = String(stype.detail || stype.shortDetail || ""), m1 = /(\d+:\d+|\d+(?:\.\d+)?)\s*-\s*(\d)(?:st|nd|rd|th)/i.exec(dt), m2 = /End of (\d)(?:st|nd|rd|th)/i.exec(dt), ot = /(\d*)OT/.exec(dt);
-        if (m1) { per2 = +m1[2]; const c = m1[1].split(":"); cmin2 = c.length > 1 ? +c[0] + (+c[1]) / 60 : (+c[0]) / 60; } else if (m2) { per2 = +m2[1]; cmin2 = 0; } else if (/half/i.test(dt)) { per2 = 2; cmin2 = 0; } else if (ot) { per2 = 4 + (+ot[1] || 1); cmin2 = 2.5; } }
-      let el = per2 <= 0 ? 0 : per2 <= 4 ? (per2 - 1) * 12 + (12 - cmin2) : 48 + (per2 - 5) * 5 + (5 - cmin2), k = 1;
-      k = 1;
-      const frac = isLive && el > 0 ? Math.min(1, Math.max(0.2, el / 48)) : 1, tP = Math.max(8, Math.ceil(20 * frac)), tR = Math.max(4, Math.ceil(10 * frac)), tA = Math.max(3, Math.ceil(8 * frac)), tS = Math.max(3, Math.ceil(5 * frac)), t3n = Math.max(2, Math.ceil(5 * frac));
-      if (isLive || isDone) {
-        const cands = out.cands; out.live = isLive;
-        teams.forEach(tt => { const bk = (tt.statistics || [])[0] || {}, lb = bk.labels || [], ixx = x => lb.indexOf(x);
-          (bk.athletes || []).forEach(a => { if (!a.stats || !a.stats.length) return; const n = x => parseFloat(a.stats[ixx(x)]) || 0, mn = n("MIN"); if (mn < 1) return;
-            const pts = n("PTS"), reb = n("REB"), ast = n("AST"), stl = n("STL"), blk = n("BLK"), to = n("TO"), P = pts * k, R = reb * k, A = ast * k, S = stl * k, B = blk * k;
-            const t3 = parseFloat(String(a.stats[ixx("3PT")] || "").split("-")[0]) || 0, cats = [pts, reb, ast, stl, blk].filter(x => x >= 10).length, tags = [];
-            if (cats >= 3) tags.push("triple-double"); else if (cats === 2) tags.push("double-double");
-            if (pts >= tP) tags.push(pts + " pts"); if (reb >= tR) tags.push(reb + " reb"); if (ast >= tA) tags.push(ast + " ast"); if (stl + blk >= tS) tags.push((stl + blk) + " stocks"); if (t3 >= t3n) tags.push(t3 + " threes");
-            const big = tags.length > 0;
-            if (big) cands.push({ hs: (a.athlete.headshot || {}).href || "", nm: a.athlete.displayName, sn: a.athlete.shortName || a.athlete.displayName, ab: (tt.team || {}).abbreviation || "", line: `${pts} pts · ${reb} reb · ${ast} ast${stl ? " · " + stl + " stl" : ""}${blk ? " · " + blk + " blk" : ""}`, mn, tags: tags.slice(0, 3), sc: pts + 1.2 * reb + 1.5 * ast + 3 * (stl + blk) - to });
-          }); });
-      }
+    const stt = comp.status || {}, stype = (stt.type || {}), per = +stt.period || 0, ck = String(stt.displayClock || "0:00"), cm = /^(\d+):(\d+)/.exec(ck), cmin = cm ? (+cm[1] + (+cm[2]) / 60) : (parseFloat(ck) || 0) / 60;
+    const isLive = stype.state === "in", isDone = stype.state === "post" || !!stype.completed;
+    let per2 = per, cmin2 = cmin;
+    if (!per2) { const dt = String(stype.detail || stype.shortDetail || ""), m1 = /(\d+:\d+|\d+(?:\.\d+)?)\s*-\s*(\d)(?:st|nd|rd|th)/i.exec(dt), m2 = /End of (\d)(?:st|nd|rd|th)/i.exec(dt), ot = /(\d*)OT/.exec(dt);
+      if (m1) { per2 = +m1[2]; const c = m1[1].split(":"); cmin2 = c.length > 1 ? +c[0] + (+c[1]) / 60 : (+c[0]) / 60; } else if (m2) { per2 = +m2[1]; cmin2 = 0; } else if (/half/i.test(dt)) { per2 = 2; cmin2 = 0; } else if (ot) { per2 = 4 + (+ot[1] || 1); cmin2 = 2.5; } }
+    const el = per2 <= 0 ? 0 : per2 <= 4 ? (per2 - 1) * 12 + (12 - cmin2) : 48 + (per2 - 5) * 5 + (5 - cmin2);
+    const frac = !full && isLive && el > 0 ? Math.min(1, Math.max(0.2, el / 48)) : 1, tP = Math.max(8, Math.ceil(20 * frac)), tR = Math.max(4, Math.ceil(10 * frac)), tA = Math.max(3, Math.ceil(8 * frac)), tS = Math.max(3, Math.ceil(5 * frac)), t3n = Math.max(2, Math.ceil(5 * frac));
+    out.live = isLive;
+    if (isLive || isDone) teams.forEach(tt => { const bk = (tt.statistics || [])[0] || {}, lb = bk.labels || [], ixx = x => lb.indexOf(x);
+      (bk.athletes || []).forEach(a => { if (!a.stats || !a.stats.length) return; const n = x => parseFloat(a.stats[ixx(x)]) || 0, mn = n("MIN"); if (mn < 1) return;
+        const pts = n("PTS"), reb = n("REB"), ast = n("AST"), stl = n("STL"), blk = n("BLK"), to = n("TO");
+        const t3 = parseFloat(String(a.stats[ixx("3PT")] || "").split("-")[0]) || 0, cats = [pts, reb, ast, stl, blk].filter(x => x >= 10).length, tags = [];
+        if (cats >= 3) tags.push("triple-double"); else if (cats === 2) tags.push("double-double");
+        if (pts >= tP) tags.push(pts + " pts"); if (reb >= tR) tags.push(reb + " reb"); if (ast >= tA) tags.push(ast + " ast"); if (stl + blk >= tS) tags.push((stl + blk) + " stocks"); if (t3 >= t3n) tags.push(t3 + " threes");
+        if (tags.length) out.cands.push({ hs: (a.athlete.headshot || {}).href || "", nm: a.athlete.displayName, sn: a.athlete.shortName || a.athlete.displayName, ab: (tt.team || {}).abbreviation || "", line: `${pts} pts · ${reb} reb · ${ast} ast${stl ? " · " + stl + " stl" : ""}${blk ? " · " + blk + " blk" : ""}`, mn, tags: tags.slice(0, 3), gs: gwGS(n, lb, a), sc: gwGS(n, lb, a) });
+      }); });
   } catch (e) {}
-  out.cands.sort((a, b) => b.sc - a.sc);
+  out.cands.sort((a, b) => b.gs - a.gs);
   return out;
 }
 async function scWatch(evs) {
   const el = $("scWatch"); if (!el) return;
-  const live = (evs || []).filter(ev => ((ev.status || {}).type || {}).state === "in");
-  if (!live.length) { el.innerHTML = ""; return; }
+  const st = ev => ((ev.status || {}).type || {}), started = (evs || []).filter(ev => st(ev).state === "in" || st(ev).state === "post" || st(ev).completed);
+  if (!started.length) { el.innerHTML = ""; return; }
+  SC.sum = SC.sum || {};
+  const get = async ev => { const done = st(ev).state === "post" || !!st(ev).completed; if (done && SC.sum[ev.id]) return SC.sum[ev.id]; try { const r = await fetch(ESPN + "/summary?event=" + ev.id); if (!r.ok) return null; const j = await r.json(); if (done) SC.sum[ev.id] = j; return j; } catch (e) { return null; } };
   try {
-    const all = (await Promise.all(live.map(async ev => { try { const r = await fetch(ESPN + "/summary?event=" + ev.id); if (!r.ok) return []; const j = await r.json(); const comp = (((j.header || {}).competitions || [])[0]) || {}; return gwCands((j.boxscore || {}).players || [], comp).cands.map(c => (c.gid = ev.id, c)); } catch (e) { return []; } }))).flat().sort((a, b) => b.sc - a.sc);
-    const item = (c, i) => { const last = c.nm.split(" ").slice(1).join(" ") || c.nm, m = /(\d+) pts \/ /.exec(""), q = /^(\d+) pts/.exec(c.line); return `<a class="gw2-i" data-gid="${esc(c.gid)}" href="#scores" role="button"><div class="gw2-av${i < 3 ? " top" : ""}"><span class="gw2-rk">${i + 1}</span>${c.hs ? `<img src="${esc(c.hs)}" alt="" loading="lazy">` : `<u>${esc(c.nm.split(" ").map(x => x[0]).slice(0, 2).join(""))}</u>`}<i>${esc(c.ab)}</i></div><b>${esc(last)}</b><small>${esc(c.line.split(" · ").slice(0, 3).map(x => x.split(" ")[0]).join("/"))}</small><em>${esc(c.tags.slice(0, 2).join(" · ") || Math.round(c.mn) + " min")}</em></a>`; };
-    el.innerHTML = all.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>on pace for a big night · PTS/REB/AST</span></div><div class="gw2-row">${all.slice(0, 30).map(item).join("")}</div></div>` : '<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3></div><p class="rk-note" style="margin:0">Nobody is having a big night yet. A player shows up once he is ahead of a 20-point, 10-rebound or 8-assist game for how much has been played, or has a double-double.</p></div>';
+    const js = await Promise.all(started.map(get)), live = [], top = [];
+    js.forEach((j, i) => { if (!j) return; const ev = started[i], comp = (((j.header || {}).competitions || [])[0]) || {}, tm = (j.boxscore || {}).players || [];
+      if (st(ev).state === "in") gwCands(tm, comp, false).cands.forEach(c => { c.gid = ev.id; live.push(c); });
+      gwCands(tm, comp, true).cands.forEach(c => { c.gid = ev.id; top.push(c); }); });
+    live.sort((a, b) => b.gs - a.gs); top.sort((a, b) => b.gs - a.gs);
+    const item = (c, i) => { const last = c.nm.split(" ").slice(1).join(" ") || c.nm; return `<a class="gw2-i" data-gid="${esc(c.gid)}" data-nm="${esc(c.nm)}" href="#scores" role="button"><div class="gw2-av${i < 3 ? " top" : ""}"><span class="gw2-rk">${i + 1}</span>${c.hs ? `<img src="${esc(c.hs)}" alt="" loading="lazy">` : `<u>${esc(c.nm.split(" ").map(x => x[0]).slice(0, 2).join(""))}</u>`}<i>${esc(c.ab)}</i></div><b>${esc(last)}</b><small>${esc(c.line.split(" · ").slice(0, 3).map(x => x.split(" ")[0]).join("/"))}</small><em>${esc(c.tags.slice(0, 2).join(" · ") || Math.round(c.mn) + " min")}</em></a>`; };
+    let h = "";
+    if (live.length || started.some(ev => st(ev).state === "in")) h += live.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>live · on pace for a big night</span></div><div class="gw2-row">${live.slice(0, 30).map(item).join("")}</div></div>` : '<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3></div><p class="rk-note" style="margin:0">Nobody is having a big night yet in the live games.</p></div>';
+    if (top.length) h += `<div class="gw2" style="margin-top:14px"><div class="gw2-h"><h3>⭐ Top performances</h3><span>big games so far, ranked by Game Score · tap for the recap</span></div><div class="gw2-row">${top.slice(0, 30).map(item).join("")}</div></div>`;
+    el.innerHTML = h;
   } catch (e) {}
 }
-document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("#scWatch [data-gid]"); if (!g) return; e.preventDefault(); scBox(g.dataset.gid); });
+const rcA = (gid, full, label) => `<a class="plink" data-rc="${esc(gid)}" data-nm="${esc(full)}" href="#scores">${esc(label)}</a>`;
+function rcClose() { const m = $("rcModal"); if (m) m.hidden = true; document.body.classList.remove("rc-open"); }
+async function scRecap(gid, nm) {
+  let m = $("rcModal");
+  if (!m) { m = document.createElement("div"); m.id = "rcModal"; m.className = "rc-back"; document.body.appendChild(m); m.addEventListener("click", e => { if (e.target === m || e.target.closest("[data-rcx]")) rcClose(); }); document.addEventListener("keydown", e => { if (e.key === "Escape") rcClose(); }); }
+  m.hidden = false; document.body.classList.add("rc-open"); m.innerHTML = '<div class="rc-card"><p class="rk-note" style="padding:36px;text-align:center">Loading the recap…</p></div>';
+  try {
+    SC.sum = SC.sum || {}; let j = SC.sum[gid]; if (!j) { const r = await fetch(ESPN + "/summary?event=" + gid); if (!r.ok) throw new Error(); j = await r.json(); }
+    const teams = (j.boxscore || {}).players || []; let T = null, A = null, T2 = null;
+    teams.forEach(tt => { ((tt.statistics || [])[0] || { athletes: [] }).athletes.forEach(a => { if (a.athlete && a.athlete.displayName === nm && a.stats && a.stats.length) { T = tt; A = a; } }); });
+    if (!A) throw new Error();
+    T2 = teams.find(x => x !== T) || {};
+    const blk = (T.statistics || [])[0], lb = blk.labels || [], tot = blk.totals || [], v = k => A.stats[lb.indexOf(k)], n = k => parseFloat(v(k)) || 0;
+    const fg = gwMA(v("FG")), t3 = gwMA(v("3PT")), ft = gwMA(v("FT")), pts = n("PTS"), reb = n("REB"), ast = n("AST"), stl = n("STL"), blkk = n("BLK"), to = n("TO"), pf = n("PF"), mn = n("MIN");
+    const pc = (a, b) => b ? (a / b * 100).toFixed(1) + "%" : "–", ts = (fg[1] + .44 * ft[1]) ? (pts / (2 * (fg[1] + .44 * ft[1])) * 100).toFixed(1) + "%" : "–", efg = fg[1] ? ((fg[0] + .5 * t3[0]) / fg[1] * 100).toFixed(1) + "%" : "–";
+    const gs = gwGS(n, lb, A), fpts = pts + 1.2 * reb + 1.5 * ast + 3 * stl + 3 * blkk - to;
+    const tf = gwMA(tot[lb.indexOf("FG")]), ta = parseFloat(tot[lb.indexOf("AST")]);
+    let per = "–"; if (mn >= 5 && tf[0] && !isNaN(ta)) { const R = ta / tf[0], orb = n("OREB"); per = ((t3[0] + (2 / 3) * ast + (2 - 0.601 * R) * fg[0] + ft[0] * 0.5 * (1 + (1 - R) + (2 / 3) * R) - 1.1 * to - 1.1 * 0.773 * (fg[1] - fg[0]) - 1.1 * 0.44 * (0.44 + 0.56 * 0.773) * (ft[1] - ft[0]) + 1.1 * (1 - 0.773) * (reb - orb) + 1.1 * 0.773 * orb + 1.1 * stl + 1.1 * 0.773 * blkk - pf * 0.339) / mn * 40).toFixed(1); }
+    const comp = (((j.header || {}).competitions || [])[0]) || {}, cps = comp.competitors || [], me = cps.find(c => c.team && String(c.team.id) === String((T.team || {}).id)) || {}, op = cps.find(c => c !== me) || {};
+    const stype = ((comp.status || {}).type || {}), fin = stype.state === "post" || !!stype.completed, status = fin ? "Final" : (stype.shortDetail || "");
+    const res = `${me.winner ? "W" : fin ? "L" : ""} ${me.score ?? ""}–${op.score ?? ""}`.trim(), col = "#" + ((me.team || T.team || {}).color || "ff7a2f");
+    const hs = (A.athlete.headshot || {}).href || "", sp = typeof findPlayer === "function" ? findPlayer(nm) : null;
+    // plays: points by quarter, shot strip, teamwork
+    const plays = (j.plays || []).filter(p => p.text), mine = plays.filter(p => p.text.startsWith(nm + " ")), qpts = {}, shots = {}, by = {}, to_ = {};
+    mine.forEach(p => { const q = (p.period || {}).number || 1, mk = / makes /.test(p.text), ms = / misses /.test(p.text); if (!mk && !ms) return; const kind = /free throw/i.test(p.text) ? "ft" : /three point|3-pt|three-point/i.test(p.text) ? "3" : "2"; (shots[q] = shots[q] || []).push({ kind, mk }); if (mk) { qpts[q] = (qpts[q] || 0) + (p.scoreValue || (kind === "ft" ? 1 : kind === "3" ? 3 : 2)); const am = /\((.+?) assists\)/.exec(p.text); if (am) by[am[1]] = (by[am[1]] || 0) + 1; } });
+    plays.forEach(p => { if (p.text.includes("(" + nm + " assists)")) { const who = p.text.split(" makes ")[0]; to_[who] = (to_[who] || 0) + 1; } });
+    const qs = Object.keys(Object.assign({}, qpts, shots)).map(Number).sort((a, b) => a - b), qmax = Math.max(1, ...qs.map(q => qpts[q] || 0));
+    const badges = []; const cats = [pts, reb, ast, stl, blkk].filter(x => x >= 10).length; if (cats >= 3) badges.push("Triple-double"); else if (cats === 2) badges.push("Double-double"); if (pts >= 40) badges.push("40-point game"); else if (pts >= 30) badges.push("30-point game"); else if (pts >= 20) badges.push("20-point game"); if (t3[0] >= 5) badges.push(t3[0] + " threes"); if (stl + blkk >= 5) badges.push("Defensive stopper"); if (ft[1] >= 6 && ft[0] === ft[1]) badges.push("Perfect from the line"); if (mn >= 15 && to === 0 && ast >= 4) badges.push("No turnovers"); if (fg[1] >= 8 && fg[0] / fg[1] >= 0.6) badges.push("Hot shooting");
+    const tile = (lab, val, avg) => { const d = avg != null ? val - avg : null; return `<div class="rc-t"><em>${val}</em><span>${lab}</span>${avg != null ? `<small class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)} vs avg ${(+avg).toFixed(1)}</small>` : ""}</div>`; };
+    const cell = (lab, val) => `<div class="rc-c"><b>${esc(String(val))}</b><span>${esc(lab)}</span></div>`;
+    const dot = s => `<i class="rc-d ${s.kind} ${s.mk ? "mk" : "ms"}" title="${s.kind === "ft" ? "Free throw" : s.kind === "3" ? "Three" : "Two"} ${s.mk ? "made" : "missed"}"></i>`;
+    const list = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<div class="rc-l"><span>${esc(k)}</span><b>${c}</b></div>`).join("");
+    m.innerHTML = `<div class="rc-card" style="--tc:${col}">
+      <button class="rc-x" data-rcx type="button" aria-label="Close">✕</button>
+      <div class="rc-top"><div class="rc-av">${hs ? `<img src="${esc(hs)}" alt="">` : ""}</div><div><h2>${esc(nm)}</h2><p>${esc((T.team || {}).displayName || "")} · ${me.homeAway === "home" ? "vs" : "@"} ${esc((op.team || {}).abbreviation || "")} · <b>${esc(res)}</b> ${fin ? "" : "(" + esc(status) + ")"}</p></div></div>
+      ${badges.length ? `<div class="rc-b">${badges.map(b => `<span>${esc(b)}</span>`).join("")}</div>` : ""}
+      <div class="rc-tiles">${tile("PTS", pts, sp && sp.PTS)}${tile("REB", reb, sp && sp.REB)}${tile("AST", ast, sp && sp.AST)}</div>
+      <div class="rc-sec"><h4>Full stat line</h4><div class="rc-grid">${[["MIN", mn], ["FG", `${fg[0]}/${fg[1]}`], ["FG%", pc(fg[0], fg[1])], ["3PT", `${t3[0]}/${t3[1]}`], ["3P%", pc(t3[0], t3[1])], ["FT", `${ft[0]}/${ft[1]}`], ["FT%", pc(ft[0], ft[1])], ["STL", stl], ["BLK", blkk], ["TO", to], ["PF", pf], ["OREB", n("OREB")], ["DREB", n("DREB")], ["+/-", v("+/-") ?? "–"], ["TS%", ts], ["EFG%", efg], ["Game Score", gs.toFixed(1)], ["NS PER", per], ["Fantasy", fpts.toFixed(1)]].map(x => cell(x[0], x[1])).join("")}</div></div>
+      ${qs.length ? `<div class="rc-sec"><h4>Points by quarter</h4><div class="rc-q">${qs.map(q => `<div><b>${qpts[q] || 0}</b><i style="height:${Math.max(4, (qpts[q] || 0) / qmax * 70)}px"></i><span>${q > 4 ? "OT" + (q > 5 ? q - 4 : "") : "Q" + q}</span></div>`).join("")}</div></div>
+      <div class="rc-sec"><h4>Every shot</h4><div class="rc-shots">${qs.map(q => `<div><span>${q > 4 ? "OT" : "Q" + q}</span><div>${(shots[q] || []).map(dot).join("") || "<small>–</small>"}</div></div>`).join("")}</div><p class="rk-note" style="margin:6px 0 0">Ring = three · dot = two · square = free throw · green made, red missed</p></div>` : ""}
+      ${Object.keys(by).length || Object.keys(to_).length ? `<div class="rc-sec rc-two">${Object.keys(by).length ? `<div><h4>Baskets assisted by</h4>${list(by)}</div>` : ""}${Object.keys(to_).length ? `<div><h4>Assisted baskets for</h4>${list(to_)}</div>` : ""}</div>` : ""}
+      <div class="rc-foot"><button class="btn sm primary" data-rcx data-rcbox="${esc(gid)}" type="button">Full box score</button> <a class="btn sm" href="#player=${encodeURIComponent(nm)}" data-rcx>Career page</a></div>
+    </div>`;
+    m.querySelector("[data-rcbox]").onclick = () => { rcClose(); setView("scores"); scTab("games"); scBox(gid); };
+  } catch (e) { m.innerHTML = '<div class="rc-card"><button class="rc-x" data-rcx type="button">✕</button><p class="rk-note" style="padding:36px;text-align:center">Couldn\'t load that recap right now.</p></div>'; }
+}
+document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("[data-rc], #scWatch [data-gid]"); if (!g) return; e.preventDefault(); const gid = g.dataset.rc || g.dataset.gid; scRecap(gid, g.dataset.nm); });
 async function scBox(id, quiet, cached) {
   SC.openId = id; const box = $("scBox"); box.hidden = false; if (!quiet) { SC.bxTab = SC.bxTab || "box"; bxSet(box, "<p class=\"rk-note\">Loading game…</p>"); }
   const btn = document.querySelector(`#scList [data-ev="${id}"]`); if (btn && box.previousElementSibling !== btn) btn.after(box);
@@ -2441,7 +2509,7 @@ async function scBox(id, quiet, cached) {
     const labs = blk.labels || [], keep = labs.map((l, i) => i).filter(i => labs[i] !== "+/-");
     const ix = k => labs.indexOf(k), num = (a, k) => { const v = parseFloat((a.stats || [])[ix(k)]); return isNaN(v) ? 0 : v; };
     const ath = (blk.athletes || []).filter(a => a.stats && a.stats.length);
-    const lead = (k, nm) => { const b = ath.slice().sort((x, y) => num(y, k) - num(x, k))[0]; return b && num(b, k) > 0 ? `<div class="bx-ld">${(b.athlete.headshot || {}).href ? `<img src="${esc(b.athlete.headshot.href)}" alt="">` : ""}<div><small>${nm}</small><b>${num(b, k)}</b><span>${plA(b.athlete.displayName, b.athlete.shortName || b.athlete.displayName)}</span></div></div>` : ""; };
+    const lead = (k, nm) => { const b = ath.slice().sort((x, y) => num(y, k) - num(x, k))[0]; return b && num(b, k) > 0 ? `<div class="bx-ld">${(b.athlete.headshot || {}).href ? `<img src="${esc(b.athlete.headshot.href)}" alt="">` : ""}<div><small>${nm}</small><b>${num(b, k)}</b><span>${rcA(id, b.athlete.displayName, b.athlete.shortName || b.athlete.displayName)}</span></div></div>` : ""; };
     const heat = (k, v) => { const t = { PTS: [20, 30], REB: [8, 12], AST: [6, 10], STL: [2, 3], BLK: [2, 3] }[k]; return t ? (v >= t[1] ? " h2" : v >= t[0] ? " h1" : "") : ""; };
     const COLS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "+/-", "FG%", "FG", "3PT", "FT", "TO", "PF", "OREB", "DREB", "TS%"];
     const EXTRA = ["FGM", "FGA", "3PM", "3PA", "FTM", "FTA", "3P%", "FT%", "EFG%", "A/TO", "FPTS", "NS PER"], ALLC = COLS.concat(EXTRA);
@@ -2475,7 +2543,7 @@ async function scBox(id, quiet, cached) {
     };
     const rowOf = a => { const dd = ["PTS", "REB", "AST", "STL", "BLK"].filter(k => ix(k) > -1 && num(a, k) >= 10).length, hs = (a.athlete.headshot || {}).href;
       const g = k => (a.stats || [])[ix(k)];
-      return `<div class="pr"><div class="pr-id">${hs ? `<img src="${esc(hs)}" alt="" loading="lazy">` : "<i></i>"}<div><b>${plA(a.athlete.displayName, a.athlete.shortName || a.athlete.displayName)}</b><small>${[esc(((a.athlete.position || {}).abbreviation) || ""), a.starter ? '<span class="pr-s">S</span>' : ""].filter(Boolean).join(" · ")}${dd >= 3 ? ' <em>TD</em>' : dd === 2 ? ' <em>DD</em>' : ""}</small></div></div>${shown.filter(has).map(k => cellOf(g, k, heat(k, parseFloat(g(k))))).join("")}</div>`; };
+      return `<div class="pr"><div class="pr-id">${hs ? `<img src="${esc(hs)}" alt="" loading="lazy">` : "<i></i>"}<div><b>${rcA(id, a.athlete.displayName, a.athlete.shortName || a.athlete.displayName)}</b><small>${[esc(((a.athlete.position || {}).abbreviation) || ""), a.starter ? '<span class="pr-s">S</span>' : ""].filter(Boolean).join(" · ")}${dd >= 3 ? ' <em>TD</em>' : dd === 2 ? ' <em>DD</em>' : ""}</small></div></div>${shown.filter(has).map(k => cellOf(g, k, heat(k, parseFloat(g(k))))).join("")}</div>`; };
     let st = ath.filter(a => a.starter), bn = ath.filter(a => !a.starter), stLbl = "Starters";
     const live = ((comp.status || {}).type || {}).state === "in", onct = new Set();
     if (live) { ath.filter(a => a.starter).forEach(a => onct.add(a.athlete.displayName)); (j.plays || []).forEach(p => { const m = / enters the game for /.exec(p.text || ""); if (m) { onct.delete(p.text.slice(m.index + m[0].length).trim()); onct.add(p.text.slice(0, m.index).trim()); } }); }
@@ -2513,7 +2581,7 @@ async function scBox(id, quiet, cached) {
         const per = (p.period || {}).number, pl = per > 4 ? "OT" + (per > 5 ? per - 4 : "") : "Q" + per;
         if (per !== last) { h += `<div class="pb-h">${esc(pl)}</div>`; last = per; }
         const lo = tmap[String((p.team || {}).id)];
-        h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x${/ misses /.test(p.text) ? " miss" : ""}">${(() => { const a = actor.get(p), t = p.text; return a && t.startsWith(a) ? `<b>${plA(a, a)}</b>${esc(t.slice(a.length))}` : esc(t); })()}${(tags.get(p) || []).map(x => ` <span class="pb-tag">(${x[0] === actor.get(p) ? "" : esc(x[0].split(" ").slice(-1)[0]) + ": "}${x[2]} ${x[1].toLowerCase()})</span>`).join("")}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
+        h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x${/ misses /.test(p.text) ? " miss" : ""}">${(() => { const a = actor.get(p), t = p.text; return a && t.startsWith(a) ? `<b>${rcA(id, a, a)}</b>${esc(t.slice(a.length))}` : esc(t); })()}${(tags.get(p) || []).map(x => ` <span class="pb-tag">(${x[0] === actor.get(p) ? "" : esc(x[0].split(" ").slice(-1)[0]) + ": "}${x[2]} ${x[1].toLowerCase()})</span>`).join("")}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
       }
       pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><span class="pb-r"><button type="button" class="btn sm" id="pbRef">↻ Refresh</button><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></span></div>` +
         (plays.length ? flt + (h || '<p class="rk-note">No plays match that filter.</p>') : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
