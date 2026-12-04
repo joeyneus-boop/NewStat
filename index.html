@@ -764,7 +764,7 @@
   <!-- ================= ALL-TIME ================= -->
   <section class="view" id="view-dunks">
     <h1>Best Dunks</h1>
-    <p class="rk-note">Each dunk is scored 0–100 for the type (reverse, alley-oop, driving…), how big a stretch it was for the player's height, how far out they took off, and how late and close the game was. Tap a dunk to find the highlight.</p>
+    <p class="rk-note">Each dunk is scored 0–100, mostly for its type (reverse, alley-oop, driving…), with smaller bonuses for a shorter player, a long takeoff and a close 4th quarter. Tap a dunk to find the highlight.</p>
     <div class="at-chips" id="dkDunkB"></div>
     <div id="dkDunks"></div>
   </section>
@@ -4811,13 +4811,12 @@ async function renderDunks() {
     out.innerHTML = '<p class="rk-note">Loading…</p>';
     try {
       const d = await fetchCached("data/dunks.json");
-      const TB = { "Running Alley Oop Dunk Shot": 28, "Running Reverse Dunk Shot": 30, "Driving Reverse Dunk Shot": 30, "Reverse Dunk Shot": 26, "Alley Oop Dunk Shot": 22, "Driving Dunk Shot": 16, "Cutting Dunk Shot": 12, "Running Dunk Shot": 12, "Putback Dunk Shot": 9, "Tip Dunk Shot": 7, "Dunk Shot": 6 };
+      const TB = { "Running Alley Oop Dunk Shot": 34, "Running Reverse Dunk Shot": 36, "Driving Reverse Dunk Shot": 36, "Reverse Dunk Shot": 32, "Alley Oop Dunk Shot": 26, "Driving Dunk Shot": 14, "Cutting Dunk Shot": 12, "Running Dunk Shot": 12, "Putback Dunk Shot": 10, "Tip Dunk Shot": 6, "Dunk Shot": 6 };
       DK.dunks = (d.list || []).map(x => {
-        const h = d.heights[x.id], p = d.players[x.id] || {}, ft = +((/(\d+)-foot/.exec(x.x) || [])[1] || 0), sec = (() => { const m = /^(\d+):(\d+)$/.exec(x.c); return m ? +m[1] * 60 + +m[2] : (parseFloat(x.c) || 0); })();
-        const hb = !h ? 0 : h <= 75 ? 30 : h <= 76 ? 25 : h <= 77 ? 20 : h <= 78 ? 14 : h <= 79 ? 9 : h <= 80 ? 5 : h <= 81 ? 2 : 0;
-        const cl = x.q >= 4 && x.mg <= 5 ? 15 + (sec < 120 && x.mg <= 3 ? 10 : 0) : 0;
-        const sc = (TB[x.t] || 6) + hb + cl + (ft >= 5 ? 8 : 0);
-        return { vid: (d.vid || {})[x.g], nm: p.name || "?", id: x.id, sc: Math.min(100, Math.round(sc * 100 / 90)), txt: x.x, d: x.d, m: x.m, q: x.q, c: x.c, h };
+        const h = d.heights[x.id], p = d.players[x.id] || {}, ft = +((/(\d+)-foot/.exec(x.x) || [])[1] || 0);
+        const hb = !h ? 0 : h <= 75 ? 15 : h <= 77 ? 12 : h <= 79 ? 8 : h <= 81 ? 4 : 0, cl = x.q >= 4 && x.mg <= 5 ? 6 : 0;
+        const sc = (TB[x.t] || 6) + hb + cl + (ft >= 5 ? 4 : 0);
+        return { vid: (d.vid || {})[x.g], nm: p.name || "?", id: x.id, sc: Math.min(100, Math.round(sc * 100 / 60)), txt: x.x, d: x.d, m: x.m, q: x.q, c: x.c, h };
       }).filter(x => x.nm !== "?");
     } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load the data right now.</p>'; return; }
   }
