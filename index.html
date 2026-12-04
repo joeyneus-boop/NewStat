@@ -439,7 +439,7 @@
   .gw2-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; } .gw2-i { flex: none; width: 82px; text-align: center; text-decoration: none !important; display: flex; flex-direction: column; align-items: center; gap: 1px; }
   .gw2-av { position: relative; width: 68px; height: 68px; border-radius: 50%; background: #26365a; border: 2px solid transparent; margin-bottom: 3px; } .gw2-av.top { border-color: var(--accent, #ff7a2f); } .gw2-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; display: block; } .gw2-av u { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; }
   .gw2-rk { position: absolute; left: -5px; top: -5px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; background: var(--accent, #ff7a2f); color: #1a0d03; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; } .gw2-av i { position: absolute; right: 0; bottom: 0; font-style: normal; font-size: 9px; font-weight: 800; background: rgba(0,0,0,.7); color: #fff; padding: 1px 4px; border-radius: 6px; }
-  .gw2-i b { font-size: 13px; max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gw2-i small { font-size: 11px; opacity: .7; } .gw2-i em { font-style: normal; font-size: 11px; font-weight: 800; color: var(--accent, #ff7a2f); }
+  .gw2-i b { font-size: 13px; max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gw2-i small { font-size: 11px; opacity: .7; } .gw2-i em { font-style: normal; font-size: 11px; line-height: 1.2; font-weight: 800; color: var(--accent, #ff7a2f); }
   a.plink { color:inherit; text-decoration:none; } a.plink:hover { color:var(--accent); text-decoration:underline; }
 
   .cv-wrap { position:relative; }
@@ -2368,6 +2368,7 @@ function gwCands(teams, comp) {
         if (m1) { per2 = +m1[2]; const c = m1[1].split(":"); cmin2 = c.length > 1 ? +c[0] + (+c[1]) / 60 : (+c[0]) / 60; } else if (m2) { per2 = +m2[1]; cmin2 = 0; } else if (/half/i.test(dt)) { per2 = 2; cmin2 = 0; } else if (ot) { per2 = 4 + (+ot[1] || 1); cmin2 = 2.5; } }
       let el = per2 <= 0 ? 0 : per2 <= 4 ? (per2 - 1) * 12 + (12 - cmin2) : 48 + (per2 - 5) * 5 + (5 - cmin2), k = 1;
       k = 1;
+      const frac = isLive && el > 0 ? Math.min(1, Math.max(0.2, el / 48)) : 1, tP = Math.max(8, Math.ceil(20 * frac)), tR = Math.max(4, Math.ceil(10 * frac)), tA = Math.max(3, Math.ceil(8 * frac)), tS = Math.max(3, Math.ceil(5 * frac)), t3n = Math.max(2, Math.ceil(5 * frac));
       if (isLive || isDone) {
         const cands = out.cands; out.live = isLive;
         teams.forEach(tt => { const bk = (tt.statistics || [])[0] || {}, lb = bk.labels || [], ixx = x => lb.indexOf(x);
@@ -2375,7 +2376,7 @@ function gwCands(teams, comp) {
             const pts = n("PTS"), reb = n("REB"), ast = n("AST"), stl = n("STL"), blk = n("BLK"), to = n("TO"), P = pts * k, R = reb * k, A = ast * k, S = stl * k, B = blk * k;
             const t3 = parseFloat(String(a.stats[ixx("3PT")] || "").split("-")[0]) || 0, cats = [pts, reb, ast, stl, blk].filter(x => x >= 10).length, tags = [];
             if (cats >= 3) tags.push("triple-double"); else if (cats === 2) tags.push("double-double");
-            if (pts >= 20) tags.push(pts + " pts"); if (reb >= 10) tags.push(reb + " reb"); if (ast >= 8) tags.push(ast + " ast"); if (stl + blk >= 5) tags.push((stl + blk) + " stocks"); if (t3 >= 5) tags.push(t3 + " threes");
+            if (pts >= tP) tags.push(pts + " pts"); if (reb >= tR) tags.push(reb + " reb"); if (ast >= tA) tags.push(ast + " ast"); if (stl + blk >= tS) tags.push((stl + blk) + " stocks"); if (t3 >= t3n) tags.push(t3 + " threes");
             const big = tags.length > 0;
             if (big) cands.push({ hs: (a.athlete.headshot || {}).href || "", nm: a.athlete.displayName, sn: a.athlete.shortName || a.athlete.displayName, ab: (tt.team || {}).abbreviation || "", line: `${pts} pts · ${reb} reb · ${ast} ast${stl ? " · " + stl + " stl" : ""}${blk ? " · " + blk + " blk" : ""}`, mn, tags: tags.slice(0, 3), sc: pts + 1.2 * reb + 1.5 * ast + 3 * (stl + blk) - to });
           }); });
@@ -2390,8 +2391,8 @@ async function scWatch(evs) {
   if (!live.length) { el.innerHTML = ""; return; }
   try {
     const all = (await Promise.all(live.map(async ev => { try { const r = await fetch(ESPN + "/summary?event=" + ev.id); if (!r.ok) return []; const j = await r.json(); const comp = (((j.header || {}).competitions || [])[0]) || {}; return gwCands((j.boxscore || {}).players || [], comp).cands.map(c => (c.gid = ev.id, c)); } catch (e) { return []; } }))).flat().sort((a, b) => b.sc - a.sc);
-    const item = (c, i) => { const last = c.nm.split(" ").slice(1).join(" ") || c.nm, m = /(\d+) pts \/ /.exec(""), q = /^(\d+) pts/.exec(c.line); return `<a class="gw2-i" data-gid="${esc(c.gid)}" href="#scores" role="button"><div class="gw2-av${i < 3 ? " top" : ""}"><span class="gw2-rk">${i + 1}</span>${c.hs ? `<img src="${esc(c.hs)}" alt="" loading="lazy">` : `<u>${esc(c.nm.split(" ").map(x => x[0]).slice(0, 2).join(""))}</u>`}<i>${esc(c.ab)}</i></div><b>${esc(last)}</b><small>${esc(c.line.split(" · ").slice(0, 3).map(x => x.split(" ")[0]).join("/"))}</small><em>${esc(c.tags[0] || Math.round(c.mn) + " min")}</em></a>`; };
-    el.innerHTML = all.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>PTS/REB/AST so far</span></div><div class="gw2-row">${all.slice(0, 30).map(item).join("")}</div></div>` : '<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3></div><p class="rk-note" style="margin:0">Nobody has a good game going yet: 20+ points, 10+ rebounds, 8+ assists, a double-double or 5+ threes. Check back as the games go on.</p></div>';
+    const item = (c, i) => { const last = c.nm.split(" ").slice(1).join(" ") || c.nm, m = /(\d+) pts \/ /.exec(""), q = /^(\d+) pts/.exec(c.line); return `<a class="gw2-i" data-gid="${esc(c.gid)}" href="#scores" role="button"><div class="gw2-av${i < 3 ? " top" : ""}"><span class="gw2-rk">${i + 1}</span>${c.hs ? `<img src="${esc(c.hs)}" alt="" loading="lazy">` : `<u>${esc(c.nm.split(" ").map(x => x[0]).slice(0, 2).join(""))}</u>`}<i>${esc(c.ab)}</i></div><b>${esc(last)}</b><small>${esc(c.line.split(" · ").slice(0, 3).map(x => x.split(" ")[0]).join("/"))}</small><em>${esc(c.tags.slice(0, 2).join(" · ") || Math.round(c.mn) + " min")}</em></a>`; };
+    el.innerHTML = all.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>on pace for a big night · PTS/REB/AST</span></div><div class="gw2-row">${all.slice(0, 30).map(item).join("")}</div></div>` : '<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3></div><p class="rk-note" style="margin:0">Nobody is having a big night yet. A player shows up once he is ahead of a 20-point, 10-rebound or 8-assist game for how much has been played, or has a double-double.</p></div>';
   } catch (e) {}
 }
 document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("#scWatch [data-gid]"); if (!g) return; e.preventDefault(); scBox(g.dataset.gid); });
