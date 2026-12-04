@@ -33,10 +33,10 @@ jobs:
 
       - name: Update career averages
         run: python build_career.py
+        continue-on-error: true
 
       - name: Build all-time leaderboards
         run: python build_alltime.py
-        continue-on-error: true
         continue-on-error: true
 
       - name: Update game logs
