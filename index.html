@@ -434,6 +434,7 @@
   .sc-w { color:#22a35a; } .sc-l { color:#d9534f; }
   .bx-cfg { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--border, #2a3142); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; } .bx-cfg-h { width: 100%; display: flex; justify-content: space-between; align-items: center; } .bx-cfg label { font-size: 13px; cursor: pointer; } .bx-cfg .rk-note { width: 100%; margin: 4px 0 0; }
   .bx-gw { margin: 14px 0 4px; padding: 12px 14px; border: 1px solid var(--accent, #ff7a2f); border-radius: 14px; background: rgba(255,122,47,.08); } .bx-gw h3 { margin: 0 0 2px; font-size: 16px; } .bx-gw .rk-note { margin: 0 0 8px; } .bx-gwr { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgba(128,128,128,.2); } .bx-gwr b { font-size: 14px; } .bx-gwr small { opacity: .7; } .bx-gwr span { display: block; font-size: 12px; opacity: .8; } .bx-gwr em { font-style: normal; font-weight: 800; color: var(--accent, #ff7a2f); font-size: 12px; text-align: right; }
+  .bx-gwn { width: 22px; flex: none; font-weight: 800; opacity: .6; font-size: 13px; } .bx-gwm { flex: 1; min-width: 0; } .bx-gw details summary { cursor: pointer; display: inline-block; }
   a.plink { color:inherit; text-decoration:none; } a.plink:hover { color:var(--accent); text-decoration:underline; }
 
   .cv-wrap { position:relative; }
@@ -1033,7 +1034,7 @@
     <p class="lead">Tonight's games, live scores, standings and injuries. Tap a game for the box score.</p>
     <div class="sc-seg"><button class="btn sm primary" data-sc="games" type="button">Games</button><button class="btn sm" data-sc="standings" type="button">Standings</button><button class="btn sm" data-sc="injuries" type="button">Injuries</button><button class="btn sm" data-sc="schedule" type="button">Schedule</button></div>
     <div id="scGames"><div class="sc-date"><button class="btn sm" id="scPrev" type="button" aria-label="Previous day">←</button><b id="scDay">Today</b><button class="btn sm" id="scNext" type="button" aria-label="Next day">→</button><button class="btn sm" id="scToday" type="button">Today</button></div>
-      <p class="rk-note" id="scMsg"></p><div id="scList" class="sc-list"></div><div id="scBox" hidden></div></div>
+      <p class="rk-note" id="scMsg"></p><div id="scList" class="sc-list"></div><div id="scBox" hidden></div><div id="scWatch"></div></div>
     <div id="scStand" hidden></div><div id="scInj" hidden></div><div id="scSched" hidden></div>
     <p class="rk-note" style="margin-top:14px">Scores, standings and injuries come from ESPN and update automatically. Live games refresh every 30 seconds.</p>
   </section>
@@ -2345,12 +2346,49 @@ async function scLoadGames() {
       return `<button class="sc-g${st.state === "in" ? " live" : ""}" data-ev="${esc(ev.id)}" type="button"><div class="sc-st"><span>${esc(st.state === "pre" ? new Date(ev.date).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : (ev.status.type.shortDetail || st.description || ""))}</span><span>${esc(note || "")}</span></div>${cs.map(scTeam).join("")}</button>`;
     }).join("");
     if (SC.openId && !$("scBox").hidden) { const ob = document.querySelector(`#scList [data-ev="${SC.openId}"]`); if (ob) ob.after($("scBox")); }
+    scWatch(evs);
     clearTimeout(SC.timer); if (live && view === "scores" && SC.tab === "games") SC.timer = setTimeout(() => { scLoadGames(); if (SC.openId) scBox(SC.openId, true); }, 30000);
   } catch (e) { $("scMsg").textContent = "Couldn't load scores right now. Try again in a minute."; }
 }
 const plA = (full, label) => `<a class="plink" data-pl="${esc(full)}" href="#player=${encodeURIComponent(full)}">${esc(label)}</a>`;
 const bxSet = (box, h) => { box.innerHTML = `<div class="bx-card">${h}</div>`; };
 const bxShut = () => { SC.openId = null; const b = $("scBox"); b.hidden = true; $("scMsg").after(b); };
+function gwCands(teams, comp) {
+  const out = { cands: [], live: false };
+  try {
+      const stt = comp.status || {}, stype = (stt.type || {}), per = +stt.period || 0, ck = String(stt.displayClock || "0:00"), cm = /^(\d+):(\d+)/.exec(ck), cmin = cm ? (+cm[1] + (+cm[2]) / 60) : (parseFloat(ck) || 0) / 60;
+      const isLive = stype.state === "in", isDone = stype.state === "post" || !!stype.completed;
+      let per2 = per, cmin2 = cmin;
+      if (!per2) { const dt = String(stype.detail || stype.shortDetail || ""), m1 = /(\d+:\d+|\d+(?:\.\d+)?)\s*-\s*(\d)(?:st|nd|rd|th)/i.exec(dt), m2 = /End of (\d)(?:st|nd|rd|th)/i.exec(dt), ot = /(\d*)OT/.exec(dt);
+        if (m1) { per2 = +m1[2]; const c = m1[1].split(":"); cmin2 = c.length > 1 ? +c[0] + (+c[1]) / 60 : (+c[0]) / 60; } else if (m2) { per2 = +m2[1]; cmin2 = 0; } else if (/half/i.test(dt)) { per2 = 2; cmin2 = 0; } else if (ot) { per2 = 4 + (+ot[1] || 1); cmin2 = 2.5; } }
+      let el = per2 <= 0 ? 0 : per2 <= 4 ? (per2 - 1) * 12 + (12 - cmin2) : 48 + (per2 - 5) * 5 + (5 - cmin2), k = 1;
+      if (isLive) k = el >= 10 && el < 48 ? 48 / el : 1;
+      if (isLive || isDone) {
+        const cands = out.cands; out.live = isLive;
+        teams.forEach(tt => { const bk = (tt.statistics || [])[0] || {}, lb = bk.labels || [], ixx = x => lb.indexOf(x);
+          (bk.athletes || []).forEach(a => { if (!a.stats || !a.stats.length) return; const n = x => parseFloat(a.stats[ixx(x)]) || 0, mn = n("MIN"); if (mn < 1) return;
+            const pts = n("PTS"), reb = n("REB"), ast = n("AST"), stl = n("STL"), blk = n("BLK"), to = n("TO"), P = pts * k, R = reb * k, A = ast * k, S = stl * k, B = blk * k;
+            const cats = [P, R, A, S, B].filter(x => x >= 10).length, tags = [];
+            if (P >= 30) tags.push(Math.round(P) + " pts"); if (R >= 14) tags.push(Math.round(R) + " reb"); if (A >= 11) tags.push(Math.round(A) + " ast"); if (S + B >= 6) tags.push(Math.round(S + B) + " stocks");
+            if (cats >= 3) tags.push("triple-double"); else if (cats === 2) tags.push("double-double");
+            const big = P >= 30 || R >= 14 || A >= 11 || S + B >= 6 || cats >= 3 || (cats === 2 && (P >= 24 || R >= 12 || A >= 9));
+            if (true) cands.push({ nm: a.athlete.displayName, sn: a.athlete.shortName || a.athlete.displayName, ab: (tt.team || {}).abbreviation || "", line: `${pts} pts · ${reb} reb · ${ast} ast${stl ? " · " + stl + " stl" : ""}${blk ? " · " + blk + " blk" : ""}`, mn, tags: tags.slice(0, 3), sc: P + 1.2 * R + 1.5 * A + 3 * (S + B) - to * k });
+          }); });
+      }
+  } catch (e) {}
+  out.cands.sort((a, b) => b.sc - a.sc);
+  return out;
+}
+async function scWatch(evs) {
+  const el = $("scWatch"); if (!el) return;
+  const live = (evs || []).filter(ev => ((ev.status || {}).type || {}).state === "in");
+  if (!live.length) { el.innerHTML = ""; return; }
+  try {
+    const all = (await Promise.all(live.map(async ev => { try { const r = await fetch(ESPN + "/summary?event=" + ev.id); if (!r.ok) return []; const j = await r.json(); const comp = (((j.header || {}).competitions || [])[0]) || {}; return gwCands((j.boxscore || {}).players || [], comp).cands; } catch (e) { return []; } }))).flat().sort((a, b) => b.sc - a.sc);
+    const row = (c, i) => `<div class="bx-gwr"><span class="bx-gwn">${i + 1}</span><div class="bx-gwm"><b>${plA(c.nm, c.sn)}</b> <small>${esc(c.ab)} · ${Math.round(c.mn)} min</small><span>${esc(c.line)}</span></div><em>${c.tags.map(esc).join(" · ")}</em></div>`;
+    el.innerHTML = all.length ? `<div class="bx-gw"><h3>🔥 Good game watch</h3><p class="rk-note">Every player in the live games, ranked by how big a night they're having. Projected to a full 48 minutes. Updates every 30 seconds.</p>${all.slice(0, 10).map(row).join("")}${all.length > 10 ? `<details><summary class="btn sm" style="margin-top:8px">Show all ${all.length} players</summary>${all.slice(10).map((c, i) => row(c, i + 10)).join("")}</details>` : ""}</div>` : "";
+  } catch (e) {}
+}
 async function scBox(id, quiet, cached) {
   SC.openId = id; const box = $("scBox"); box.hidden = false; if (!quiet) { SC.bxTab = SC.bxTab || "box"; bxSet(box, "<p class=\"rk-note\">Loading game…</p>"); }
   const btn = document.querySelector(`#scList [data-ev="${id}"]`); if (btn && box.previousElementSibling !== btn) btn.after(box);
@@ -2410,30 +2448,6 @@ async function scBox(id, quiet, cached) {
     if (live) { ath.filter(a => a.starter).forEach(a => onct.add(a.athlete.displayName)); (j.plays || []).forEach(p => { const m = / enters the game for /.exec(p.text || ""); if (m) { onct.delete(p.text.slice(m.index + m[0].length).trim()); onct.add(p.text.slice(0, m.index).trim()); } }); }
     if (live && onct.size) { st = ath.filter(a => onct.has(a.athlete.displayName)); bn = ath.filter(a => !onct.has(a.athlete.displayName)); stLbl = "On the floor"; }
     const sep = t => `<div class="pr-sep">${t}</div>`;
-    let watchHtml = "";
-    try {
-      const stt = comp.status || {}, stype = (stt.type || {}), per = +stt.period || 0, ck = String(stt.displayClock || "0:00"), cm = /^(\d+):(\d+)/.exec(ck), cmin = cm ? (+cm[1] + (+cm[2]) / 60) : (parseFloat(ck) || 0) / 60;
-      const isLive = stype.state === "in", isDone = stype.state === "post" || !!stype.completed;
-      let per2 = per, cmin2 = cmin;
-      if (!per2) { const dt = String(stype.detail || stype.shortDetail || ""), m1 = /(\d+:\d+|\d+(?:\.\d+)?)\s*-\s*(\d)(?:st|nd|rd|th)/i.exec(dt), m2 = /End of (\d)(?:st|nd|rd|th)/i.exec(dt), ot = /(\d*)OT/.exec(dt);
-        if (m1) { per2 = +m1[2]; const c = m1[1].split(":"); cmin2 = c.length > 1 ? +c[0] + (+c[1]) / 60 : (+c[0]) / 60; } else if (m2) { per2 = +m2[1]; cmin2 = 0; } else if (/half/i.test(dt)) { per2 = 2; cmin2 = 0; } else if (ot) { per2 = 4 + (+ot[1] || 1); cmin2 = 2.5; } }
-      let el = per2 <= 0 ? 0 : per2 <= 4 ? (per2 - 1) * 12 + (12 - cmin2) : 48 + (per2 - 5) * 5 + (5 - cmin2), k = 1;
-      if (isLive) k = el >= 10 && el < 48 ? 48 / el : 1;
-      if (isLive || isDone) {
-        const cands = [];
-        teams.forEach(tt => { const bk = (tt.statistics || [])[0] || {}, lb = bk.labels || [], ixx = x => lb.indexOf(x);
-          (bk.athletes || []).forEach(a => { if (!a.stats || !a.stats.length) return; const n = x => parseFloat(a.stats[ixx(x)]) || 0, mn = n("MIN"); if (mn < 8) return;
-            const pts = n("PTS"), reb = n("REB"), ast = n("AST"), stl = n("STL"), blk = n("BLK"), to = n("TO"), P = pts * k, R = reb * k, A = ast * k, S = stl * k, B = blk * k;
-            const cats = [P, R, A, S, B].filter(x => x >= 10).length, tags = [];
-            if (P >= 30) tags.push(Math.round(P) + " pts"); if (R >= 14) tags.push(Math.round(R) + " reb"); if (A >= 11) tags.push(Math.round(A) + " ast"); if (S + B >= 6) tags.push(Math.round(S + B) + " stocks");
-            if (cats >= 3) tags.push("triple-double"); else if (cats === 2) tags.push("double-double");
-            const big = P >= 30 || R >= 14 || A >= 11 || S + B >= 6 || cats >= 3 || (cats === 2 && (P >= 24 || R >= 12 || A >= 9));
-            if (big) cands.push({ nm: a.athlete.displayName, sn: a.athlete.shortName || a.athlete.displayName, ab: (tt.team || {}).abbreviation || "", line: `${pts} pts · ${reb} reb · ${ast} ast${stl ? " · " + stl + " stl" : ""}${blk ? " · " + blk + " blk" : ""}`, mn, tags: tags.slice(0, 3), sc: P + 1.2 * R + 1.5 * A + 3 * (S + B) - to * k });
-          }); });
-        cands.sort((a, b) => b.sc - a.sc);
-        if (cands.length) watchHtml = `<div class="bx-gw"><h3>${isLive ? "🔥 Good game watch" : "Big games"}</h3><p class="rk-note">${isLive ? "Players on pace for a huge night, projected to 48 minutes of game time." : "Players who had a big night."}</p>${cands.slice(0, 6).map(c => `<div class="bx-gwr"><div><b>${plA(c.nm, c.sn)}</b> <small>${esc(c.ab)} · ${Math.round(c.mn)} min</small><span>${esc(c.line)}</span></div><em>${c.tags.map(esc).join(" · ")}</em></div>`).join("")}</div>`;
-      }
-    } catch (e) {}
     const tot = blk.totals && blk.totals.length ? `<div class="pr tot"><div class="pr-id"><b>Team</b></div>${shown.filter(has).map(k => k === "+/-" ? '<div class="pr-c"><b></b></div>' : cellOf(q => blk.totals[ix(q)], k)).join("")}</div>` : "";
     const tab = SC.bxTab === "pbp" ? "pbp" : "box", plays = j.plays || [];
     const tabs = `<div class="bx-tabs"><button type="button" data-bx="box" class="${tab === "box" ? "on" : ""}">Box score</button><button type="button" data-bx="pbp" class="${tab === "pbp" ? "on" : ""}">Play-by-play</button></div>`;
@@ -2466,7 +2480,7 @@ async function scBox(id, quiet, cached) {
     }
     bxSet(box, '<div class="bx-top"><h2>' + (tab === "pbp" ? "Play-by-play" : "Box score") + '</h2><span><button class="btn sm" id="bxCfg" type="button">⚙ Stats</button> <button class="btn sm" id="scClose" type="button">Close</button></span></div>' + score + tabs + (tab === "pbp" ? pbp : "") + (tab === "pbp" ? "" : (SC.bxCfg ? `<div class="bx-cfg"><div class="bx-cfg-h"><b>Choose your box score stats</b><button class="btn sm" id="bxReset" type="button">Reset</button></div>${ALLC.filter(has).map(k => `<label><input type="checkbox" data-bxc="${esc(k)}"${shown.includes(k) ? " checked" : ""}> ${esc(k)}</label>`).join("")}<p class="rk-note">FPTS is a fantasy score: PTS + 1.2 REB + 1.5 AST + 3 STL + 3 BLK − TO. NS PER is New-Stat's one-game estimate of player efficiency rating, based on Hollinger\'s PER (15 is about average; needs 5+ minutes). Your picks are saved on this device.</p></div>` : "") +
       `<div class="bx-leads">${lead("PTS", "POINTS")}${lead("REB", "REBOUNDS")}${lead("AST", "ASSISTS")}</div>` +
-      `<div class="sc-tw"><div class="pr-wrap">${st.length ? sep(stLbl) + st.map(rowOf).join("") : ""}${bn.length ? sep("Bench") + bn.map(rowOf).join("") : ""}${!st.length && !bn.length ? "" : tot}</div></div>` + watchHtml));
+      `<div class="sc-tw"><div class="pr-wrap">${st.length ? sep(stLbl) + st.map(rowOf).join("") : ""}${bn.length ? sep("Bench") + bn.map(rowOf).join("") : ""}${!st.length && !bn.length ? "" : tot}</div></div>`));
     $("scClose").onclick = bxShut;
     $("bxCfg").onclick = () => { SC.bxCfg = !SC.bxCfg; scBox(id, true, true); };
     box.querySelectorAll("[data-bxc]").forEach(c => c.onchange = () => { const on = [...box.querySelectorAll("[data-bxc]")].filter(x => x.checked).map(x => x.dataset.bxc), keepOff = ALLC.filter(k => !has(k) && shown.includes(k)); try { localStorage.setItem("ns_bxcols", JSON.stringify(on.concat(keepOff))); } catch (e) {} scBox(id, true, true); });
