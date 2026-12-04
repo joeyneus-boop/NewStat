@@ -22,8 +22,8 @@ def load():
 
 def main():
     d = load()
-    if "list" not in d:                      # first run with per-dunk records: start over
-        d = {"games": [], "players": {}, "heights": d.get("heights", {}), "list": []}
+    if "vid" not in d:                       # first run with highlight links: start over
+        d = {"games": [], "players": {}, "heights": d.get("heights", {}), "list": [], "vid": {}}
     done = set(d["games"])
     day, end = date.fromisoformat(START), date.today()
     todo = []
@@ -57,6 +57,10 @@ def main():
                                   "tm": (p.get("team") or {}).get("id", "")})
                 if pid in names:
                     r["name"], r["team"] = names[pid]
+        for v in s.get("videos", []) or []:
+            if "highlight" in (v.get("headline") or "").lower():
+                d["vid"][gid] = v.get("id")
+                break
         d["games"].append(gid)
     # heights (inches) from rosters, once
     teams = fs.get_json(f"{SITE}/teams", tries=2)

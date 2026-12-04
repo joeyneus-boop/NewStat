@@ -4817,15 +4817,15 @@ async function renderDunks() {
         const hb = !h ? 0 : h <= 75 ? 30 : h <= 76 ? 25 : h <= 77 ? 20 : h <= 78 ? 14 : h <= 79 ? 9 : h <= 80 ? 5 : h <= 81 ? 2 : 0;
         const cl = x.q >= 4 && x.mg <= 5 ? 15 + (sec < 120 && x.mg <= 3 ? 10 : 0) : 0;
         const sc = (TB[x.t] || 6) + hb + cl + (ft >= 5 ? 8 : 0);
-        return { nm: p.name || "?", id: x.id, sc: Math.min(100, Math.round(sc * 100 / 90)), txt: x.x, d: x.d, m: x.m, q: x.q, c: x.c, h };
+        return { vid: (d.vid || {})[x.g], nm: p.name || "?", id: x.id, sc: Math.min(100, Math.round(sc * 100 / 90)), txt: x.x, d: x.d, m: x.m, q: x.q, c: x.c, h };
       }).filter(x => x.nm !== "?");
     } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load the data right now.</p>'; return; }
   }
   const days = DK.dd, cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   $("dkDunkB").innerHTML = [[7, "Last 7 days"], [30, "Last 30 days"], [999, "Season"]].map(m => `<button type="button" class="btn sm${m[0] === days ? " primary" : ""}" data-dd="${m[0]}">${m[1]}</button>`).join("");
   const bd = DK.dunks.filter(x => x.d >= cut).sort((a, b) => b.sc - a.sc).slice(0, 25);
-  const yt = x => "https://www.youtube.com/results?search_query=" + encodeURIComponent(x.nm + " dunk " + x.m.replace("@", "vs") + " " + x.d);
-  out.innerHTML = bd.length ? '<div class="at-list">' + bd.map((x, i) => `<a class="plink" target="_blank" rel="noopener" href="${esc(yt(x))}"><div class="at-row"><span class="at-rk">${i + 1}</span><div class="at-av sm"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(x.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="at-nm"><b>${esc(x.nm)}</b><small>${esc(x.txt.replace(/^.*? makes /, ""))}</small><small>${esc(x.m)} · ${x.d.slice(5)} · Q${x.q} ${esc(x.c)}${x.h ? " · " + Math.floor(x.h / 12) + "'" + (x.h % 12) + '"' : ""} · ▶ highlight</small></div><em>${x.sc}</em></div></a>`).join("") + "</div>" : '<p class="rk-note">No dunks in that window yet.</p>';
+  const yt = x => x.vid ? "https://www.espn.com/video/clip/_/id/" + x.vid : "https://www.youtube.com/results?search_query=" + encodeURIComponent(x.nm + " dunk " + x.m.replace("@", "vs") + " " + x.d);
+  out.innerHTML = bd.length ? '<div class="at-list">' + bd.map((x, i) => `<a class="plink" target="_blank" rel="noopener" href="${esc(yt(x))}"><div class="at-row"><span class="at-rk">${i + 1}</span><div class="at-av sm"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(x.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="at-nm"><b>${esc(x.nm)}</b><small>${esc(x.txt.replace(/^.*? makes /, ""))}</small><small>${esc(x.m)} · ${x.d.slice(5)} · Q${x.q} ${esc(x.c)}${x.h ? " · " + Math.floor(x.h / 12) + "'" + (x.h % 12) + '"' : ""} · ▶ game highlights</small></div><em>${x.sc}</em></div></a>`).join("") + "</div>" : '<p class="rk-note">No dunks in that window yet.</p>';
 }
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-dd]"); if (!a) return; DK.dd = +a.dataset.dd; renderDunks(); });
 let AT = { st: "PTS", mode: "tot", d: null };
