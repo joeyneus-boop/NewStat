@@ -1,0 +1,33 @@
+name: Build player accolades
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Players per batch"
+        default: "250"
+  schedule:
+    - cron: "41 7 1 * *"   # monthly: fills in players without a file yet
+
+permissions:
+  contents: write
+
+jobs:
+  awards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install nba_api pandas
+      - name: Fetch and commit in chunks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+            LIMIT=${{ github.event.inputs.limit || '250' }} python fetch_awards.py | tail -4
+            git add data/awards
+            git diff --staged --quiet || { git commit -q -m "Player accolades (batch $i)"; git pull -q --rebase origin main || true; git push -q origin HEAD:main || true; }
+          done
