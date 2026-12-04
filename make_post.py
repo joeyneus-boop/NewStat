@@ -1,6 +1,6 @@
 """Makes today's Instagram/X picture + caption from the freshest data.
 Writes posts/latest.png, posts/latest.json and posts/YYYY-MM-DD.png. Theme rotates daily."""
-import html, json, os, sys
+import html, json, os, re, sys
 from datetime import datetime, timezone, timedelta
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -649,6 +649,19 @@ def caption(title, rows, key, sub, take="", is_chart=False):
     return long, short
 
 
+def recent_posts(days=30):
+    """Titles and keys of the last few weeks of posts, so the same idea is not posted again too soon."""
+    t, k = set(), set()
+    try:
+        for p in json.load(open("posts/index.json"))[:days]:
+            t.add(re.sub(r"\W+", " ", (p.get("title") or "").lower()).strip())
+            if p.get("key"):
+                k.add(p["key"])
+    except Exception:
+        pass
+    return t, k
+
+
 def main():
     day = datetime.now(timezone.utc).date()
     ordn = day.toordinal()
@@ -666,15 +679,27 @@ def main():
         kind = ("list", "fun", "chart", "list", "fun", "chart")[ordn % 6]
         pool = {"chart": CHARTS, "fun": FUN, "list": THEMES}[kind]
         base = ordn // 3
-        order = [(base + i) % len(pool) for i in range(len(pool))]
-        for idx in order:
-            try:
-                r = pool[idx]()
-                if kind != "list" or (r[2] and len(r[2]) >= 3):
+        rt, rk = recent_posts()
+        seen = lambda r: re.sub(r"\W+", " ", r[0].replace("<br>", " ").lower()).strip() in rt or r[5] in rk
+        fallback = None
+        for kd in (kind, "list", "fun", "chart"):
+            pl = {"chart": CHARTS, "fun": FUN, "list": THEMES}[kd]
+            for i in range(len(pl)):
+                idx = (base + i) % len(pl)
+                try:
+                    r = pl[idx]()
+                    if kd == "list" and not (r[2] and len(r[2]) >= 3):
+                        continue
+                    if seen(r):
+                        fallback = fallback or r
+                        continue
                     res = r
                     break
-            except Exception as e:
-                print("theme", idx, "failed:", e)
+                except Exception as e:
+                    print("theme", idx, "failed:", e)
+            if res:
+                break
+        res = res or fallback
         if not res:
             res = THEMES[ordn % len(THEMES)]()
     if not res:
@@ -721,7 +746,7 @@ def main():
         long, short, answer = FUN_CAP[key]
     else:
         long, short = caption(title, rows, key, sub, take, is_chart)
-    meta = {"date": ds, "title": title.replace("<br>", " "), "long": long, "short": short}
+    meta = {"date": ds, "title": title.replace("<br>", " "), "key": key, "long": long, "short": short}
     if answer:
         meta["answer"] = answer
     hist = []
