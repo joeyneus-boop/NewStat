@@ -657,6 +657,7 @@
       <button class="tab" data-view="form">Hot &amp; Cold</button>
       <button class="tab" data-view="teams">Teams</button>
       <button class="tab" data-view="alltime">All-Time</button>
+      <button class="tab" data-view="dunks">Dunks</button>
       <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
       <button class="tab" data-view="archive">Archive</button>
@@ -761,6 +762,18 @@
   </section>
 
   <!-- ================= ALL-TIME ================= -->
+  <section class="view" id="view-dunks">
+    <h1>Dunks</h1>
+    <p class="lead">Made dunks this season, per 100 possessions, by height and by team pace. Tap a name for a profile.</p>
+    <div class="at-chips" id="dkModeB"></div>
+    <div id="dkOut"></div>
+    <h2 style="margin:22px 0 6px">By height</h2>
+    <div id="dkHt"></div>
+    <h2 style="margin:22px 0 6px">By team pace</h2>
+    <p class="rk-note" id="dkPaceNote"></p>
+    <div id="dkPace"></div>
+    <p class="rk-note" style="margin-top:14px">Counted from ESPN play-by-play, so a few oddly labeled dunks may be missed. Possessions are estimated as minutes played × team pace ÷ 48. Players with 300+ minutes.</p>
+  </section>
   <section class="view" id="view-alltime">
     <h1>All-Time Leaders</h1>
     <p class="lead">Pick any stat and see the greatest players since 1985. Tap a name for a career page.</p>
@@ -2817,7 +2830,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime", "dunks"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -2827,6 +2840,7 @@ function setView(v) {
   if (view !== "scores" && SC.openId) bxShut();
   if (view === "player") renderPlayer();
   if (view === "alltime") renderAllTime();
+  if (view === "dunks") renderDunks();
   window.scrollTo(0, 0);
   if (view === "finder") runFinder();
   if (view === "graph") renderGraph();
@@ -4796,6 +4810,43 @@ $("hmGrid").addEventListener("click", e => {
     setTimeout(() => { try { $("cGLoad").click(); } catch (x) {} }, 400);
   } else setView(g);
 });
+let DK = { mode: "per", rows: null };
+async function renderDunks() {
+  const out = $("dkOut");
+  if (!DK.rows) {
+    out.innerHTML = '<p class="rk-note">Loading…</p>';
+    try {
+      const [d, st, tm] = await Promise.all([fetchCached("data/dunks.json"), fetchCached("stats.json"), fetchCached("data/teams/2027.json")]);
+      const pace = {}; tm.teams.forEach(t => pace[t.TEAM] = t.PACE);
+      DK.pace = pace; DK.rows = [];
+      st.players.forEach(p => {
+        const r = d.players[p.ID], n = r ? r.n : 0, h = d.heights[p.ID], mins = p.GP * p.MIN;
+        if (mins >= 300 && h) DK.rows.push({ id: p.ID, nm: p.PLAYER, tm: p.TEAM, h, n, poss: mins * (pace[p.TEAM] || 98) / 48 });
+      });
+      DK.upd = d.updated;
+    } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load the data right now.</p>'; return; }
+  }
+  const M = [["per", "Per 100 possessions"], ["tot", "Total dunks"]];
+  $("dkModeB").innerHTML = M.map(m => `<button type="button" class="btn sm${m[0] === DK.mode ? " primary" : ""}" data-dk="${m[0]}">${m[1]}</button>`).join("");
+  const val = r => DK.mode === "per" ? r.n / r.poss * 100 : r.n, fmt = v => DK.mode === "per" ? v.toFixed(1) : String(v);
+  const hf = h => Math.floor(h / 12) + "'" + (h % 12) + '"';
+  const top = DK.rows.slice().sort((a, b) => val(b) - val(a)).slice(0, 25).map(r => ({ id: r.id, nm: r.nm, val: val(r), sub: r.tm + " · " + r.n + " dunks · " + hf(r.h) })), mx = top[0].val;
+  const hs = r => `<img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(r.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  const lnk = r => `<a class="plink" data-pl="${esc(r.nm)}" href="#player=${encodeURIComponent(r.nm)}">`;
+  const pod = top.slice(0, 3).map((r, i) => `${lnk(r)}<div class="at-pod p${i + 1}"><div class="at-av">${hs(r)}<span>${i + 1}</span></div><b>${esc(r.nm)}</b><em>${fmt(r.val)}</em><small>${esc(r.sub)}</small></div></a>`).join("");
+  const list = top.slice(3).map((r, i) => `${lnk(r)}<div class="at-row"><span class="at-rk">${i + 4}</span><div class="at-av sm">${hs(r)}</div><div class="at-nm"><b>${esc(r.nm)}</b><small>${esc(r.sub)}</small><i style="width:${Math.max(4, r.val / mx * 100).toFixed(1)}%"></i></div><em>${fmt(r.val)}</em></div></a>`).join("");
+  out.innerHTML = `<div class="at-podium">${pod}</div><div class="at-list">${list}</div>`;
+  const B = [["Under 6'3\"", 0, 75], ["6'3\"–6'5\"", 75, 78], ["6'6\"–6'8\"", 78, 81], ["6'9\"–6'11\"", 81, 84], ["7'0\" and up", 84, 99]];
+  const bars = (items, unit) => { const m = Math.max(...items.map(x => x.v)); return items.map(x => `<div class="at-row" style="cursor:default"><div class="at-nm" style="margin-left:6px"><b>${esc(x.l)}</b><small>${esc(x.s)}</small><i style="width:${Math.max(3, x.v / m * 100).toFixed(1)}%"></i></div><em>${x.v.toFixed(2)}</em></div>`).join(""); };
+  $("dkHt").innerHTML = '<div class="at-list">' + bars(B.map(b => { const g = DK.rows.filter(r => r.h >= b[1] && r.h < b[2]), n = g.reduce((a, r) => a + r.n, 0), p = g.reduce((a, r) => a + r.poss, 0); return { l: b[0], s: g.length + " players · " + Math.round(g.filter(r => r.n).length / (g.length || 1) * 100) + "% have dunked", v: p ? n / p * 100 : 0 }; })) + "</div>";
+  const T = {}; DK.rows.forEach(r => { const t = T[r.tm] || (T[r.tm] = { n: 0, p: 0 }); t.n += r.n; t.p += r.poss; });
+  const tl = Object.keys(T).map(k => ({ l: k, s: "pace " + (DK.pace[k] || 0).toFixed(1) + " · " + T[k].n + " dunks", v: T[k].n / T[k].p * 100, pace: DK.pace[k] })).sort((a, b) => b.v - a.v);
+  const xs = tl.map(t => t.pace), ys = tl.map(t => t.v), mean = a => a.reduce((s, x) => s + x, 0) / a.length, mx_ = mean(xs), my = mean(ys);
+  const c = xs.reduce((s, x, i) => s + (x - mx_) * (ys[i] - my), 0) / Math.sqrt(xs.reduce((s, x) => s + (x - mx_) ** 2, 0) * ys.reduce((s, y) => s + (y - my) ** 2, 0));
+  $("dkPaceNote").textContent = "Team dunks per 100 possessions. Correlation with pace: " + c.toFixed(2) + (Math.abs(c) < .3 ? " — playing faster doesn't mean more dunks." : ".");
+  $("dkPace").innerHTML = '<div class="at-list">' + bars(tl) + "</div>";
+}
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-dk]"); if (!a) return; DK.mode = a.dataset.dk; renderDunks(); });
 let AT = { st: "PTS", mode: "tot", d: null };
 async function renderAllTime() {
   const out = $("atOut");
