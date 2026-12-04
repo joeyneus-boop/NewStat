@@ -628,6 +628,7 @@
       <button class="tab" data-view="leaders">Leaders</button>
       <button class="tab" data-view="form">Hot &amp; Cold</button>
       <button class="tab" data-view="teams">Teams</button>
+      <button class="tab" data-view="alltime">All-Time</button>
       <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
       <button class="tab" data-view="archive">Archive</button>
@@ -729,6 +730,18 @@
       </div>
       <div class="scroller"><table id="tbl"></table></div>
     </div>
+  </section>
+
+  <!-- ================= ALL-TIME ================= -->
+  <section class="view" id="view-alltime">
+    <h1>All-Time Leaders</h1>
+    <p class="lead">Pick a stat to see the greatest players since 1985. Tap a name for a career page.</p>
+    <div class="sc-date" style="gap:8px;flex-wrap:wrap">
+      <select id="atStat" class="btn sm"><option value="PTS">Points</option><option value="REB">Rebounds</option><option value="AST">Assists</option><option value="STL">Steals</option><option value="BLK">Blocks</option><option value="GP">Games played</option><option value="MIN">Minutes</option></select>
+      <select id="atMode" class="btn sm"><option value="tot">Career total</option><option value="avg">Career average (400+ games)</option><option value="best">Best single season (50+ games)</option></select>
+    </div>
+    <div id="atOut"></div>
+    <p class="rk-note" style="margin-top:14px">Covers the 1984-85 season to today. Career totals are built from each season's per-game averages and games played, so they can be off by a small amount. Stats from ESPN and NBA.com.</p>
   </section>
 
   <!-- ================= TEAMS ================= -->
@@ -2715,7 +2728,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -2724,6 +2737,7 @@ function setView(v) {
   gcView(view);
   if (view !== "scores" && SC.openId) bxShut();
   if (view === "player") renderPlayer();
+  if (view === "alltime") renderAllTime();
   window.scrollTo(0, 0);
   if (view === "finder") runFinder();
   if (view === "graph") renderGraph();
@@ -4683,6 +4697,30 @@ $("hmGrid").addEventListener("click", e => {
     setTimeout(() => { try { $("cGLoad").click(); } catch (x) {} }, 400);
   } else setView(g);
 });
+async function renderAllTime() {
+  const out = $("atOut"), st = $("atStat").value, mode = $("atMode").value;
+  if (!psData) { out.innerHTML = '<p class="rk-note">Loading…</p>'; await psLoad(); }
+  if (!psData) { out.innerHTML = '<p class="rk-note">Couldn\'t load the data right now.</p>'; return; }
+  const cols = psData.cols, ix = k => cols.indexOf(k), iy = ix("YEAR"), ig = ix("GP"), im = ix("MIN"), iv = ix(st), it = ix("TEAM");
+  const rows = [];
+  for (const id in psData.players) {
+    const p = psData.players[id], ss = p[3] || [];
+    let gp = 0, tot = 0, best = null;
+    for (const r of ss) {
+      const g = +r[ig] || 0, v = st === "GP" ? g : st === "MIN" ? g * (+r[im] || 0) : g * (+r[iv] || 0);
+      gp += g; tot += v;
+      if (g >= 50 && (st === "GP" ? false : (+r[iv] || 0) > 0) && (!best || +r[iv] > +best[iv])) best = r;
+    }
+    if (mode === "tot") { if (tot > 0) rows.push({ nm: p[0], val: Math.round(tot), sub: gp.toLocaleString() + " games · " + ss.length + " seasons", id }); }
+    else if (mode === "avg") { if (gp >= 400 && st !== "GP") rows.push({ nm: p[0], val: tot / gp, sub: gp.toLocaleString() + " games", id }); }
+    else if (best && st !== "GP") rows.push({ nm: p[0], val: +best[iv], sub: (best[iy] - 1) + "-" + String(best[iy]).slice(2) + " · " + best[it] + " · " + best[ig] + " games", id });
+  }
+  rows.sort((a, b) => b.val - a.val);
+  const top = rows.slice(0, 25), unit = { PTS: "pts", REB: "reb", AST: "ast", STL: "stl", BLK: "blk", GP: "games", MIN: "min" }[st];
+  const fmt = v => mode === "tot" ? v.toLocaleString() : v.toFixed(1);
+  out.innerHTML = top.length ? '<div class="sc-tw"><table class="sc-tbl sc-st2"><thead><tr><th>#</th><th>Player</th><th>' + (mode === "tot" ? "Total" : "Per game") + "</th></tr></thead><tbody>" + top.map((r, i) => `<tr><td>${i + 1}</td><td><a class="plink" data-pl="${esc(r.nm)}" href="#player=${encodeURIComponent(r.nm)}"><b>${esc(r.nm)}</b></a><br><small style="opacity:.65">${esc(r.sub)}</small></td><td><b>${fmt(r.val)}</b> <small style="opacity:.65">${unit}</small></td></tr>`).join("") + "</tbody></table></div>" : '<p class="rk-note">Nothing to show for that choice.</p>';
+}
+$("atStat").onchange = renderAllTime; $("atMode").onchange = renderAllTime;
 function gcView(h) { try { if (window.__gcLast === h) return; window.__gcLast = h; const go = () => window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "/" + h, title: h }); if (window.goatcounter && window.goatcounter.count) go(); else setTimeout(go, 1500); } catch (e) {} }
 function gcEvent(n) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} }
 window.addEventListener("hashchange", () => { parseShared(); if (rkReady) rkFillWhich(rkShared ? "shared" : undefined); setView(location.hash.replace("#", "").split("=")[0]); });
