@@ -763,21 +763,10 @@
 
   <!-- ================= ALL-TIME ================= -->
   <section class="view" id="view-dunks">
-    <h1>Dunks</h1>
-    <p class="lead">Made dunks this season, per 100 possessions, by height and by team pace. Tap a name for a profile.</p>
-    <p class="rk-note" id="dkRateNote"></p>
-    <div class="at-chips" id="dkModeB"></div>
-    <div id="dkOut"></div>
-    <h2 style="margin:22px 0 2px">Best dunks</h2>
-    <p class="rk-note">Each dunk is scored 0–100 for the type (reverse, alley-oop, driving…), how big a stretch it was for the player's height, how far out they took off, and how late and close the game was.</p>
+    <h1>Best Dunks</h1>
+    <p class="rk-note">Each dunk is scored 0–100 for the type (reverse, alley-oop, driving…), how big a stretch it was for the player's height, how far out they took off, and how late and close the game was. Tap a dunk to find the highlight.</p>
     <div class="at-chips" id="dkDunkB"></div>
     <div id="dkDunks"></div>
-    <h2 style="margin:22px 0 6px">By height</h2>
-    <div id="dkHt"></div>
-    <h2 style="margin:22px 0 6px">By team pace</h2>
-    <p class="rk-note" id="dkPaceNote"></p>
-    <div id="dkPace"></div>
-    <p class="rk-note" style="margin-top:14px">Counted from ESPN play-by-play, so a few oddly labeled dunks may be missed. Possessions are estimated as minutes played × team pace ÷ 48. Players with 300+ minutes.</p>
   </section>
   <section class="view" id="view-alltime">
     <h1>All-Time Leaders</h1>
@@ -4815,62 +4804,30 @@ $("hmGrid").addEventListener("click", e => {
     setTimeout(() => { try { $("cGLoad").click(); } catch (x) {} }, 400);
   } else setView(g);
 });
-let DK = { mode: "rate", rows: null };
+let DK = { dunks: null, dd: 7 };
 async function renderDunks() {
-  const out = $("dkOut");
-  if (!DK.rows) {
+  const out = $("dkDunks");
+  if (!DK.dunks) {
     out.innerHTML = '<p class="rk-note">Loading…</p>';
     try {
-      const [d, st, tm] = await Promise.all([fetchCached("data/dunks.json"), fetchCached("stats.json"), fetchCached("data/teams/2027.json")]);
-      const pace = {}; tm.teams.forEach(t => pace[t.TEAM] = t.PACE);
-      DK.pace = pace; DK.rows = [];
-      st.players.forEach(p => {
-        const r = d.players[p.ID], n = r ? r.n : 0, h = d.heights[p.ID], mins = p.GP * p.MIN;
-        if (mins >= 300 && h) DK.rows.push({ id: p.ID, nm: p.PLAYER, tm: p.TEAM, h, n, poss: mins * (pace[p.TEAM] || 98) / 48 });
-      });
-      const R = DK.rows, w = R.map(r => Math.sqrt(r.poss)), y = R.map(r => Math.log(r.n / r.poss * 100 + 0.05)), sw = w.reduce((a, b) => a + b, 0);
-      const mx = R.reduce((a, r, i) => a + w[i] * r.h, 0) / sw, my = y.reduce((a, v, i) => a + w[i] * v, 0) / sw;
-      const bs = R.reduce((a, r, i) => a + w[i] * (r.h - mx) * (y[i] - my), 0) / R.reduce((a, r, i) => a + w[i] * (r.h - mx) ** 2, 0);
-      R.forEach(r => { r.per = r.n / r.poss * 100; r.exp = Math.max(0.02, Math.exp(my + bs * (r.h - mx)) - 0.05); r.dae = r.n - r.exp * r.poss / 100; });
-      const pct = k => { const o = R.slice().sort((a, b) => a[k] - b[k]); o.forEach((r, i) => r["p_" + k] = i / (o.length - 1)); };
-      pct("per"); pct("dae"); R.forEach(r => r.rate = Math.round(100 * (0.6 * r.p_per + 0.4 * r.p_dae)));
+      const d = await fetchCached("data/dunks.json");
       const TB = { "Running Alley Oop Dunk Shot": 28, "Running Reverse Dunk Shot": 30, "Driving Reverse Dunk Shot": 30, "Reverse Dunk Shot": 26, "Alley Oop Dunk Shot": 22, "Driving Dunk Shot": 16, "Cutting Dunk Shot": 12, "Running Dunk Shot": 12, "Putback Dunk Shot": 9, "Tip Dunk Shot": 7, "Dunk Shot": 6 };
       DK.dunks = (d.list || []).map(x => {
         const h = d.heights[x.id], p = d.players[x.id] || {}, ft = +((/(\d+)-foot/.exec(x.x) || [])[1] || 0), sec = (() => { const m = /^(\d+):(\d+)$/.exec(x.c); return m ? +m[1] * 60 + +m[2] : (parseFloat(x.c) || 0); })();
         const hb = !h ? 0 : h <= 75 ? 30 : h <= 76 ? 25 : h <= 77 ? 20 : h <= 78 ? 14 : h <= 79 ? 9 : h <= 80 ? 5 : h <= 81 ? 2 : 0;
         const cl = x.q >= 4 && x.mg <= 5 ? 15 + (sec < 120 && x.mg <= 3 ? 10 : 0) : 0;
         const sc = (TB[x.t] || 6) + hb + cl + (ft >= 5 ? 8 : 0);
-        return { nm: p.name || "?", id: x.id, tm: p.team, sc: Math.min(100, Math.round(sc * 100 / 90)), txt: x.x.replace(/ \(.*assists\)/, m => m), d: x.d, m: x.m, q: x.q, c: x.c, h };
+        return { nm: p.name || "?", id: x.id, sc: Math.min(100, Math.round(sc * 100 / 90)), txt: x.x, d: x.d, m: x.m, q: x.q, c: x.c, h };
       }).filter(x => x.nm !== "?");
-      DK.upd = d.updated;
     } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load the data right now.</p>'; return; }
   }
-  const M = [["rate", "Dunk Rating"], ["per", "Per 100 poss."], ["dae", "Above expected"], ["tot", "Total"]];
-  $("dkModeB").innerHTML = M.map(m => `<button type="button" class="btn sm${m[0] === DK.mode ? " primary" : ""}" data-dk="${m[0]}">${m[1]}</button>`).join("");
-  const val = r => DK.mode === "tot" ? r.n : r[DK.mode], fmt = v => DK.mode === "rate" || DK.mode === "tot" ? String(Math.round(v)) : DK.mode === "dae" ? (v > 0 ? "+" : "") + v.toFixed(0) : v.toFixed(1);
-  $("dkRateNote").textContent = { rate: "Dunk Rating (0–100): 60% how often you dunk per 100 possessions, 40% how many more dunks than a typical player your height. Each part is ranked against all players with 300+ minutes.", per: "Made dunks per 100 possessions.", dae: "Dunks above (or below) what's typical for a player's height.", tot: "Total made dunks this season." }[DK.mode];
-  const hf = h => Math.floor(h / 12) + "'" + (h % 12) + '"';
-  const top = DK.rows.slice().sort((a, b) => val(b) - val(a)).slice(0, 25).map(r => ({ id: r.id, nm: r.nm, val: val(r), sub: r.tm + " · " + r.n + " dunks · " + hf(r.h) + (DK.mode === "rate" ? " · " + r.per.toFixed(1) + "/100" : "") })), mx = top[0].val;
-  const hs = r => `<img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(r.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
-  const lnk = r => `<a class="plink" data-pl="${esc(r.nm)}" href="#player=${encodeURIComponent(r.nm)}">`;
-  const pod = top.slice(0, 3).map((r, i) => `${lnk(r)}<div class="at-pod p${i + 1}"><div class="at-av">${hs(r)}<span>${i + 1}</span></div><b>${esc(r.nm)}</b><em>${fmt(r.val)}</em><small>${esc(r.sub)}</small></div></a>`).join("");
-  const list = top.slice(3).map((r, i) => `${lnk(r)}<div class="at-row"><span class="at-rk">${i + 4}</span><div class="at-av sm">${hs(r)}</div><div class="at-nm"><b>${esc(r.nm)}</b><small>${esc(r.sub)}</small><i style="width:${Math.max(4, r.val / mx * 100).toFixed(1)}%"></i></div><em>${fmt(r.val)}</em></div></a>`).join("");
-  out.innerHTML = `<div class="at-podium">${pod}</div><div class="at-list">${list}</div>`;
-  const days = DK.dd || 7, cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  const days = DK.dd, cut = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
   $("dkDunkB").innerHTML = [[7, "Last 7 days"], [30, "Last 30 days"], [999, "Season"]].map(m => `<button type="button" class="btn sm${m[0] === days ? " primary" : ""}" data-dd="${m[0]}">${m[1]}</button>`).join("");
-  const bd = (DK.dunks || []).filter(x => x.d >= cut).sort((a, b) => b.sc - a.sc).slice(0, 15);
-  $("dkDunks").innerHTML = bd.length ? '<div class="at-list">' + bd.map((x, i) => `<a class="plink" data-pl="${esc(x.nm)}" href="#player=${encodeURIComponent(x.nm)}"><div class="at-row"><span class="at-rk">${i + 1}</span><div class="at-av sm"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(x.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="at-nm"><b>${esc(x.nm)}</b><small>${esc(x.txt.replace(/^.*? makes /, ""))}</small><small>${esc(x.m)} · ${x.d.slice(5)} · Q${x.q} ${esc(x.c)}${x.h ? " · " + Math.floor(x.h / 12) + "'" + (x.h % 12) + '"' : ""}</small></div><em>${x.sc}</em></div></a>`).join("") + "</div>" : '<p class="rk-note">No dunks in that window yet.</p>';
-  const B = [["Under 6'3\"", 0, 75], ["6'3\"–6'5\"", 75, 78], ["6'6\"–6'8\"", 78, 81], ["6'9\"–6'11\"", 81, 84], ["7'0\" and up", 84, 99]];
-  const bars = (items, unit) => { const m = Math.max(...items.map(x => x.v)); return items.map(x => `<div class="at-row" style="cursor:default"><div class="at-nm" style="margin-left:6px"><b>${esc(x.l)}</b><small>${esc(x.s)}</small><i style="width:${Math.max(3, x.v / m * 100).toFixed(1)}%"></i></div><em>${x.v.toFixed(2)}</em></div>`).join(""); };
-  $("dkHt").innerHTML = '<div class="at-list">' + bars(B.map(b => { const g = DK.rows.filter(r => r.h >= b[1] && r.h < b[2]), n = g.reduce((a, r) => a + r.n, 0), p = g.reduce((a, r) => a + r.poss, 0); return { l: b[0], s: g.length + " players · " + Math.round(g.filter(r => r.n).length / (g.length || 1) * 100) + "% have dunked", v: p ? n / p * 100 : 0 }; })) + "</div>";
-  const T = {}; DK.rows.forEach(r => { const t = T[r.tm] || (T[r.tm] = { n: 0, p: 0 }); t.n += r.n; t.p += r.poss; });
-  const tl = Object.keys(T).map(k => ({ l: k, s: "pace " + (DK.pace[k] || 0).toFixed(1) + " · " + T[k].n + " dunks", v: T[k].n / T[k].p * 100, pace: DK.pace[k] })).sort((a, b) => b.v - a.v);
-  const xs = tl.map(t => t.pace), ys = tl.map(t => t.v), mean = a => a.reduce((s, x) => s + x, 0) / a.length, mx_ = mean(xs), my = mean(ys);
-  const c = xs.reduce((s, x, i) => s + (x - mx_) * (ys[i] - my), 0) / Math.sqrt(xs.reduce((s, x) => s + (x - mx_) ** 2, 0) * ys.reduce((s, y) => s + (y - my) ** 2, 0));
-  $("dkPaceNote").textContent = "Team dunks per 100 possessions. Correlation with pace: " + c.toFixed(2) + (Math.abs(c) < .3 ? " — playing faster doesn't mean more dunks." : ".");
-  $("dkPace").innerHTML = '<div class="at-list">' + bars(tl) + "</div>";
+  const bd = DK.dunks.filter(x => x.d >= cut).sort((a, b) => b.sc - a.sc).slice(0, 25);
+  const yt = x => "https://www.youtube.com/results?search_query=" + encodeURIComponent(x.nm + " dunk " + x.m.replace("@", "vs") + " " + x.d);
+  out.innerHTML = bd.length ? '<div class="at-list">' + bd.map((x, i) => `<a class="plink" target="_blank" rel="noopener" href="${esc(yt(x))}"><div class="at-row"><span class="at-rk">${i + 1}</span><div class="at-av sm"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(x.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="at-nm"><b>${esc(x.nm)}</b><small>${esc(x.txt.replace(/^.*? makes /, ""))}</small><small>${esc(x.m)} · ${x.d.slice(5)} · Q${x.q} ${esc(x.c)}${x.h ? " · " + Math.floor(x.h / 12) + "'" + (x.h % 12) + '"' : ""} · ▶ highlight</small></div><em>${x.sc}</em></div></a>`).join("") + "</div>" : '<p class="rk-note">No dunks in that window yet.</p>';
 }
-document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-dk],[data-dd]"); if (!a) return; if (a.dataset.dk) DK.mode = a.dataset.dk; if (a.dataset.dd) DK.dd = +a.dataset.dd; renderDunks(); });
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-dd]"); if (!a) return; DK.dd = +a.dataset.dd; renderDunks(); });
 let AT = { st: "PTS", mode: "tot", d: null };
 async function renderAllTime() {
   const out = $("atOut");
