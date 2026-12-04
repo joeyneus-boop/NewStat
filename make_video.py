@@ -37,7 +37,7 @@ __CSS__
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const eo=x=>1-Math.pow(1-clamp(x),3),eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},eb=x=>{x=clamp(x);const c=2.70158;return 1+c*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2)};
 const post=document.getElementById('post'),card=document.getElementById('card');
-const TAKE=post.querySelector('.take'),CH=post.querySelector('.chart'),LIST=post.querySelector('.list');
+const TAKE=post.querySelector('.take');let CH=post.querySelector('.chart'),LIST=post.querySelector('.list');if(CH&&!CH.querySelector('svg')){LIST=LIST||CH;CH=null}
 const takeTxt=TAKE?TAKE.innerText.replace(/^\s*TAKEAWAY\s*/i,'').trim():'';
 const rectIn=el=>{const a=el.getBoundingClientRect(),b=card.getBoundingClientRect(),k=1/.8;return {x:(a.left-b.left+a.width/2)*k,y:(a.top-b.top+a.height/2)*k,w:a.width*k,h:a.height*k}};
 const T={intro:1.3,reveal:2.8};
@@ -55,7 +55,7 @@ if(CH){const svg=CH.querySelector('svg');
     const t2=[];C.forEach(c=>{const g=byLabel[c.label];if(g){g.name=c.name;g.stat=c.stat;g.why=c.why;t2.push(g)}});if(t2.length)targets=t2}
   else{targets.sort((a,b)=>(b.stat?1:0)-(a.stat?1:0))}
   targets=targets.slice(0,3);
-}else if(LIST){rows=[...LIST.children];
+}else if(LIST){rows=[...(LIST.querySelectorAll('.row').length?LIST.querySelectorAll('.row'):LIST.children)];
   targets=rows.slice(0,3).map(r=>{const nm=r.querySelector('.nm b'),sp=r.querySelector('.nm span'),v=r.querySelector('.v');return {row:r,name:nm?nm.textContent:'',stat:(v?v.innerText.replace(/\s+/g,' ').trim():''),sub:sp?sp.textContent:'',p:rectIn(r)}});
   const num=r=>parseFloat((r.querySelector('.v')||{innerText:''}).innerText),nmOf=r=>(r.querySelector('.nm b')||{textContent:''}).textContent;
   if(rows.length>3){const v=rows.map(num),f=x=>(Math.abs(x)<10?x.toFixed(1):x.toFixed(0));
@@ -63,7 +63,7 @@ if(CH){const svg=CH.querySelector('svg');
     targets[1].why=`${f(v[0]-v[1])} behind #1, but ${f(v[1]-v[2])} clear of #3 ${nmOf(rows[2])}.`;
     targets[2].why=`The gap from #3 to #10 is ${f(v[2]-v[Math.min(9,rows.length-1)])}. The top of this list is tight.`;
     targets[0].sub=targets[0].sub;}}
-const ZS=CH?2.7:1.55,SEG=3.3;
+const ZS=CH?2.7:Math.min(1.55,Math.max(1,900/((rows[0]&&rectIn(rows[0]).w)||600))),SEG=3.3;
 const camKeys=[{t:0,s:1,x:0,y:0}];
 const tz=T.intro+T.reveal;
 targets.forEach((g,i)=>{const s=ZS,cx=540,cy=CH?560:675;let tx=cx-g.p.x*s,ty=cy-g.p.y*s;tx=clamp(tx,1080-1080*s,0);ty=clamp(ty,1350-1350*s,0);if(!CH){tx=0;ty=clamp(ty,1350-1350*s,0)}
