@@ -2367,17 +2367,17 @@ function gwCands(teams, comp) {
       if (!per2) { const dt = String(stype.detail || stype.shortDetail || ""), m1 = /(\d+:\d+|\d+(?:\.\d+)?)\s*-\s*(\d)(?:st|nd|rd|th)/i.exec(dt), m2 = /End of (\d)(?:st|nd|rd|th)/i.exec(dt), ot = /(\d*)OT/.exec(dt);
         if (m1) { per2 = +m1[2]; const c = m1[1].split(":"); cmin2 = c.length > 1 ? +c[0] + (+c[1]) / 60 : (+c[0]) / 60; } else if (m2) { per2 = +m2[1]; cmin2 = 0; } else if (/half/i.test(dt)) { per2 = 2; cmin2 = 0; } else if (ot) { per2 = 4 + (+ot[1] || 1); cmin2 = 2.5; } }
       let el = per2 <= 0 ? 0 : per2 <= 4 ? (per2 - 1) * 12 + (12 - cmin2) : 48 + (per2 - 5) * 5 + (5 - cmin2), k = 1;
-      if (isLive) k = el >= 10 && el < 48 ? 48 / el : 1;
+      k = 1;
       if (isLive || isDone) {
         const cands = out.cands; out.live = isLive;
         teams.forEach(tt => { const bk = (tt.statistics || [])[0] || {}, lb = bk.labels || [], ixx = x => lb.indexOf(x);
           (bk.athletes || []).forEach(a => { if (!a.stats || !a.stats.length) return; const n = x => parseFloat(a.stats[ixx(x)]) || 0, mn = n("MIN"); if (mn < 1) return;
             const pts = n("PTS"), reb = n("REB"), ast = n("AST"), stl = n("STL"), blk = n("BLK"), to = n("TO"), P = pts * k, R = reb * k, A = ast * k, S = stl * k, B = blk * k;
-            const cats = [P, R, A, S, B].filter(x => x >= 10).length, tags = [];
-            if (P >= 30) tags.push(Math.round(P) + " pts"); if (R >= 14) tags.push(Math.round(R) + " reb"); if (A >= 11) tags.push(Math.round(A) + " ast"); if (S + B >= 6) tags.push(Math.round(S + B) + " stocks");
+            const t3 = parseFloat(String(a.stats[ixx("3PT")] || "").split("-")[0]) || 0, cats = [pts, reb, ast, stl, blk].filter(x => x >= 10).length, tags = [];
             if (cats >= 3) tags.push("triple-double"); else if (cats === 2) tags.push("double-double");
-            const big = P >= 30 || R >= 14 || A >= 11 || S + B >= 6 || cats >= 3 || (cats === 2 && (P >= 24 || R >= 12 || A >= 9));
-            if (true) cands.push({ hs: (a.athlete.headshot || {}).href || "", nm: a.athlete.displayName, sn: a.athlete.shortName || a.athlete.displayName, ab: (tt.team || {}).abbreviation || "", line: `${pts} pts · ${reb} reb · ${ast} ast${stl ? " · " + stl + " stl" : ""}${blk ? " · " + blk + " blk" : ""}`, mn, tags: tags.slice(0, 3), sc: P + 1.2 * R + 1.5 * A + 3 * (S + B) - to * k });
+            if (pts >= 20) tags.push(pts + " pts"); if (reb >= 10) tags.push(reb + " reb"); if (ast >= 8) tags.push(ast + " ast"); if (stl + blk >= 5) tags.push((stl + blk) + " stocks"); if (t3 >= 5) tags.push(t3 + " threes");
+            const big = tags.length > 0;
+            if (big) cands.push({ hs: (a.athlete.headshot || {}).href || "", nm: a.athlete.displayName, sn: a.athlete.shortName || a.athlete.displayName, ab: (tt.team || {}).abbreviation || "", line: `${pts} pts · ${reb} reb · ${ast} ast${stl ? " · " + stl + " stl" : ""}${blk ? " · " + blk + " blk" : ""}`, mn, tags: tags.slice(0, 3), sc: pts + 1.2 * reb + 1.5 * ast + 3 * (stl + blk) - to });
           }); });
       }
   } catch (e) {}
@@ -2391,7 +2391,7 @@ async function scWatch(evs) {
   try {
     const all = (await Promise.all(live.map(async ev => { try { const r = await fetch(ESPN + "/summary?event=" + ev.id); if (!r.ok) return []; const j = await r.json(); const comp = (((j.header || {}).competitions || [])[0]) || {}; return gwCands((j.boxscore || {}).players || [], comp).cands.map(c => (c.gid = ev.id, c)); } catch (e) { return []; } }))).flat().sort((a, b) => b.sc - a.sc);
     const item = (c, i) => { const last = c.nm.split(" ").slice(1).join(" ") || c.nm, m = /(\d+) pts \/ /.exec(""), q = /^(\d+) pts/.exec(c.line); return `<a class="gw2-i" data-gid="${esc(c.gid)}" href="#scores" role="button"><div class="gw2-av${i < 3 ? " top" : ""}"><span class="gw2-rk">${i + 1}</span>${c.hs ? `<img src="${esc(c.hs)}" alt="" loading="lazy">` : `<u>${esc(c.nm.split(" ").map(x => x[0]).slice(0, 2).join(""))}</u>`}<i>${esc(c.ab)}</i></div><b>${esc(last)}</b><small>${esc(c.line.split(" · ").slice(0, 3).map(x => x.split(" ")[0]).join("/"))}</small><em>${esc(c.tags[0] || Math.round(c.mn) + " min")}</em></a>`; };
-    el.innerHTML = all.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>PTS/REB/AST · projected to 48 min</span></div><div class="gw2-row">${all.slice(0, 30).map(item).join("")}</div></div>` : "";
+    el.innerHTML = all.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>PTS/REB/AST so far</span></div><div class="gw2-row">${all.slice(0, 30).map(item).join("")}</div></div>` : '<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3></div><p class="rk-note" style="margin:0">Nobody has a good game going yet: 20+ points, 10+ rebounds, 8+ assists, a double-double or 5+ threes. Check back as the games go on.</p></div>';
   } catch (e) {}
 }
 document.addEventListener("click", e => { const g = e.target.closest && e.target.closest("#scWatch [data-gid]"); if (!g) return; e.preventDefault(); scBox(g.dataset.gid); });
