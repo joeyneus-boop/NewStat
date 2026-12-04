@@ -10,7 +10,7 @@ import fetch_stats as fs
 SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba"
 OUT = os.path.join("data", "dunks.json")
 START = os.environ.get("DUNK_START", "2026-10-20")   # season opener window
-LIMIT = int(os.environ.get("LIMIT", "400"))
+LIMIT = int(os.environ.get("LIMIT", "2000"))
 
 
 def load():
@@ -22,6 +22,8 @@ def load():
 
 def main():
     d = load()
+    if "list" not in d:                      # first run with per-dunk records: start over
+        d = {"games": [], "players": {}, "heights": d.get("heights", {}), "list": []}
     done = set(d["games"])
     day, end = date.fromisoformat(START), date.today()
     todo = []
@@ -29,10 +31,10 @@ def main():
         sb = fs.get_json(f"{SITE}/scoreboard?dates={day:%Y%m%d}", tries=2)
         for e in (sb or {}).get("events", []):
             if e.get("status", {}).get("type", {}).get("completed") and e["id"] not in done:
-                todo.append(e["id"])
+                todo.append((e["id"], day.isoformat(), e.get("shortName", "")))
         day += timedelta(days=1)
     print("games to do:", len(todo))
-    for gid in todo[:LIMIT]:
+    for gid, gdate, gname in todo[:LIMIT]:
         s = fs.get_json(f"{SITE}/summary?event={gid}", tries=2)
         if not s:
             continue
@@ -48,6 +50,11 @@ def main():
                 pid = p["participants"][0]["athlete"]["id"]
                 r = d["players"].setdefault(pid, {"n": 0, "name": None, "team": None})
                 r["n"] += 1
+                per = (p.get("period") or {}).get("number", 0)
+                d["list"].append({"g": gid, "d": gdate, "m": gname, "id": pid, "t": (p.get("type") or {}).get("text", ""),
+                                  "x": p.get("text", ""), "q": per, "c": (p.get("clock") or {}).get("displayValue", ""),
+                                  "mg": abs((p.get("homeScore") or 0) - (p.get("awayScore") or 0)),
+                                  "tm": (p.get("team") or {}).get("id", "")})
                 if pid in names:
                     r["name"], r["team"] = names[pid]
         d["games"].append(gid)
