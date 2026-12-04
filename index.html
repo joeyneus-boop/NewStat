@@ -2490,7 +2490,13 @@ async function scInjuries() {
   try {
     const r = await fetch(ESPN + "/injuries"); if (!r.ok) throw new Error(); const j = await r.json();
     const cls = s => /out/i.test(s) ? "o" : /day|question|doubt|prob/i.test(s) ? "q" : "x";
-    const teams = (j.injuries || []).slice().sort((a, b) => a.displayName.localeCompare(b.displayName));
+    let all = [];
+    try { const r2 = await fetch(ESPN + "/teams?limit=40"); if (r2.ok) { const j2 = await r2.json(); all = (((j2.sports || [])[0] || {}).leagues || [{}])[0].teams.map(x => x.team); } } catch (e) {}
+    if (!all.length) { try { await scStandings(); all = (SC.stand || []).flatMap(c => c.rows.map(x => x.t)); } catch (e) {} }
+    const have = j.injuries || [], byId = {}; have.forEach(t => { byId[String(t.id)] = t; byId[(t.displayName || "").toLowerCase()] = t; });
+    const teams = have.slice();
+    all.forEach(t => { if (!byId[String(t.id)] && !byId[(t.displayName || "").toLowerCase()]) teams.push({ id: t.id, displayName: t.displayName, injuries: [] }); });
+    teams.sort((a, b) => a.displayName.localeCompare(b.displayName));
     el.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input class="control" id="scInjQ" placeholder="Search a player or team…" style="max-width:300px"><button class="btn sm" id="scInjAll" type="button">Expand all</button></div>' + teams.map(t => {
       const L = t.injuries || [], out = L.filter(i => /out/i.test(i.status || "")).length;
       return `<details class="sc-inj"><summary><b>${esc(t.displayName)}</b><span>${L.length ? L.length + " listed" + (out ? " · " + out + " out" : "") : "None listed"}</span></summary>${L.length ? `<div class="sc-il">${L.map(i => `<div class="sc-ir"><div><b>${esc((i.athlete || {}).displayName || "")}</b><em class="sc-p ${cls(i.status || "")}">${esc(i.status || "")}</em></div><p>${esc(i.shortComment || "")}</p></div>`).join("")}</div>` : '<p class="rk-note" style="padding:0 14px 12px">No injuries listed.</p>'}</details>`;
