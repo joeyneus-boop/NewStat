@@ -38,6 +38,7 @@ jobs:
         if: steps.chk.outputs.done != 'true'
         run: |
           python fetch_stats.py
+          python apply_overrides.py
           python build_teams.py current
       - run: python make_post.py ${{ github.event.inputs.theme }}
         if: steps.chk.outputs.done != 'true'

@@ -1,0 +1,7 @@
+{"trades":[
+ {"date":"2026-12-02","note":"Suns trade Jalen Green to the Pelicans for Dejounte Murray, a future second-round pick and a second-round swap",
+  "players":[
+   {"id":"4437244","name":"Jalen Green","from":"PHX","to":"NO","salFrom":"PHO","salTo":"NOP"},
+   {"id":"3907497","name":"Dejounte Murray","from":"NO","to":"PHX","salFrom":"NOP","salTo":"PHO"}
+  ]}
+]}
