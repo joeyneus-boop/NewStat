@@ -453,6 +453,7 @@
   .at-rk { width: 24px; text-align: center; font-weight: 800; opacity: .6; } .at-av.sm { width: 44px; height: 44px; flex: none; margin: 0; } .at-nm { flex: 1; min-width: 0; position: relative; } .at-nm b { display: block; font-size: 15px; } .at-nm small { display: block; font-size: 11px; opacity: .65; margin-bottom: 4px; }
   .at-nm i { display: block; height: 4px; border-radius: 2px; background: var(--accent, #ff7a2f); opacity: .85; } .at-row em { font-style: normal; font-weight: 900; font-size: 18px; flex: none; }
   .pl-accs { display: flex; flex-wrap: wrap; gap: 8px; } .pl-acc { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent, #ff7a2f); background: rgba(255,122,47,.1); font-size: 13px; font-weight: 600; } .pl-acc b { color: var(--accent, #ff7a2f); }
+  .pb-flt { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .pb-flt select { max-width: 180px; }
   a.plink { color:inherit; text-decoration:none; } a.plink:hover { color:var(--accent); text-decoration:underline; }
 
   .cv-wrap { position:relative; }
@@ -2487,7 +2488,8 @@ async function scBox(id, quiet, cached) {
     if (tab === "pbp") {
       const awy = cps.find(c => c.homeAway === "away") || {}, hom = cps.find(c => c.homeAway === "home") || {};
       const ab = c => ((c.team || {}).abbreviation) || "", only = !!SC.pbScore, tmap = {}; cps.forEach(c => { if (c.team) tmap[String(c.team.id)] = lg(c.team); });
-      const list = plays.filter(p => p.text && !/ enters the game for /.test(p.text) && (!only || p.scoringPlay)).slice().reverse();
+      let list = plays.filter(p => p.text && !/ enters the game for /.test(p.text) && (!only || p.scoringPlay)).slice().reverse();
+      const extra = new Map();
       const tl = {}, bump = (n, k) => { if (!n) return null; const o = tl[n] || (tl[n] = { PTS: 0, REB: 0, AST: 0, STL: 0, BLK: 0 }); return o; }, tags = new Map(), actor = new Map();
       for (const p of plays) {
         const t = p.text || "", tg = []; let m;
@@ -2496,10 +2498,16 @@ async function scBox(id, quiet, cached) {
           const pts = p.scoreValue || (/free throw/i.test(t) ? 1 : /three point/i.test(t) ? 3 : 2), o = bump(m[1]); o.PTS += pts; tg.push([m[1], "PTS", o.PTS]); actor.set(p, m[1]);
           const a = /\((.+?) assists\)/.exec(t); if (a) { const q = bump(a[1]); q.AST++; tg.push([a[1], "AST", q.AST]); }
         } else if ((m = /^(.+?) blocks /i.exec(t))) { const o = bump(m[1]); o.BLK++; tg.push([m[1], "BLK", o.BLK]); actor.set(p, m[1]); }
-        else if ((m = /^(.+?) (?:misses|bad pass|lost ball|traveling|turnover|offensive foul|personal foul|shooting foul|loose ball foul)/i.exec(t))) actor.set(p, m[1]);
+        else if ((m = /^(.+?) (?:misses|bad pass|lost ball|traveling|turnover|offensive foul|personal foul|shooting foul|loose ball foul)/i.exec(t))) { actor.set(p, m[1]); const ex = []; if (/ (?:bad pass|lost ball|traveling|turnover|offensive foul)/i.test(t)) ex.push([m[1], "TO"]); if (/ foul/i.test(t)) ex.push([m[1], "PF"]); if (ex.length) extra.set(p, ex); }
         const sl = /\((.+?) steals\)/.exec(t); if (sl) { const o = bump(sl[1]); o.STL++; tg.push([sl[1], "STL", o.STL]); }
         if (tg.length) tags.set(p, tg);
       }
+      const invOf = p => (tags.get(p) || []).map(x => [x[0], x[1]]).concat(extra.get(p) || []);
+      const names = new Set(); plays.forEach(p => { invOf(p).forEach(x => names.add(x[0])); if (actor.get(p)) names.add(actor.get(p)); });
+      const fs = SC.pbStat || "", fp = SC.pbPl && names.has(SC.pbPl) ? SC.pbPl : "";
+      if (fs || fp) list = list.filter(p => { const iv = invOf(p); return fs ? iv.some(x => x[1] === fs && (!fp || x[0] === fp)) : (iv.some(x => x[0] === fp) || actor.get(p) === fp); });
+      const STF = [["", "All"], ["PTS", "Points"], ["REB", "Rebounds"], ["AST", "Assists"], ["STL", "Steals"], ["BLK", "Blocks"], ["TO", "Turnovers"], ["PF", "Fouls"]];
+      const flt = `<div class="pb-flt">${STF.map(x => `<button type="button" class="btn sm${x[0] === fs ? " primary" : ""}" data-pbs="${x[0]}">${x[1]}</button>`).join("")}<select id="pbPl" class="btn sm"><option value="">All players</option>${[...names].sort().map(n => `<option value="${esc(n)}"${n === fp ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></div>`;
       let last = null, h = "";
       for (const p of list) {
         const per = (p.period || {}).number, pl = per > 4 ? "OT" + (per > 5 ? per - 4 : "") : "Q" + per;
@@ -2508,7 +2516,7 @@ async function scBox(id, quiet, cached) {
         h += `<div class="pb${p.scoringPlay ? " sc" : ""}"><span class="pb-c">${esc((p.clock || {}).displayValue || "")}</span>${lo ? `<img src="${esc(lo)}" alt="" loading="lazy">` : "<i></i>"}<span class="pb-x${/ misses /.test(p.text) ? " miss" : ""}">${(() => { const a = actor.get(p), t = p.text; return a && t.startsWith(a) ? `<b>${plA(a, a)}</b>${esc(t.slice(a.length))}` : esc(t); })()}${(tags.get(p) || []).map(x => ` <span class="pb-tag">(${x[0] === actor.get(p) ? "" : esc(x[0].split(" ").slice(-1)[0]) + ": "}${x[2]} ${x[1].toLowerCase()})</span>`).join("")}</span><span class="pb-s">${p.awayScore != null ? esc(p.awayScore + "-" + p.homeScore) : ""}</span></div>`;
       }
       pbp = `<div class="pb-bar"><span>Newest first · subs are marked in the box score · score shown ${esc(ab(awy))}–${esc(ab(hom))}</span><span class="pb-r"><button type="button" class="btn sm" id="pbRef">↻ Refresh</button><label><input type="checkbox" id="pbOnly"${only ? " checked" : ""}> Scoring plays only</label></span></div>` +
-        (plays.length ? h || '<p class="rk-note">No plays to show.</p>' : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
+        (plays.length ? flt + (h || '<p class="rk-note">No plays match that filter.</p>') : '<p class="rk-note">No play-by-play yet. It appears when the game starts.</p>');
     }
     bxSet(box, '<div class="bx-top"><h2>' + (tab === "pbp" ? "Play-by-play" : "Box score") + '</h2><span><button class="btn sm" id="bxCfg" type="button">⚙ Stats</button> <button class="btn sm" id="scClose" type="button">Close</button></span></div>' + score + tabs + (tab === "pbp" ? pbp : "") + (tab === "pbp" ? "" : (SC.bxCfg ? `<div class="bx-cfg"><div class="bx-cfg-h"><b>Choose your box score stats</b><button class="btn sm" id="bxReset" type="button">Reset</button></div>${ALLC.filter(has).map(k => `<label><input type="checkbox" data-bxc="${esc(k)}"${shown.includes(k) ? " checked" : ""}> ${esc(k)}</label>`).join("")}<p class="rk-note">FPTS is a fantasy score: PTS + 1.2 REB + 1.5 AST + 3 STL + 3 BLK − TO. NS PER is New-Stat's one-game estimate of player efficiency rating, based on Hollinger\'s PER (15 is about average; needs 5+ minutes). Your picks are saved on this device.</p></div>` : "") +
       `<div class="bx-leads">${lead("PTS", "POINTS")}${lead("REB", "REBOUNDS")}${lead("AST", "ASSISTS")}</div>` +
@@ -2520,6 +2528,8 @@ async function scBox(id, quiet, cached) {
     box.querySelectorAll("[data-bt]").forEach(b => b.onclick = () => { SC.bxTeam = +b.dataset.bt; scBox(id, true, true); });
     box.querySelectorAll("[data-bx]").forEach(b => b.onclick = () => { SC.bxTab = b.dataset.bx; scBox(id, true, true); });
     const pr = $("pbRef"); if (pr) pr.onclick = () => { pr.textContent = "Refreshing…"; scBox(id, true); };
+    box.querySelectorAll("[data-pbs]").forEach(b => b.onclick = () => { SC.pbStat = b.dataset.pbs; scBox(id, true, true); });
+    const pp = $("pbPl"); if (pp) pp.onchange = () => { SC.pbPl = pp.value; scBox(id, true, true); };
     const po = $("pbOnly"); if (po) po.onchange = () => { SC.pbScore = po.checked; scBox(id, true, true); };
   } catch (e) { bxSet(box, "<div class=\"bx-top\"><h2>Game</h2><button class=\"btn sm\" id=\"scClose\" type=\"button\">Close</button></div><p class=\"rk-note\">Couldn't load this game right now.</p>"); $("scClose").onclick = bxShut; }
 }
