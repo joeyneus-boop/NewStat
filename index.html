@@ -452,6 +452,7 @@
   .at-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.05); } .at-row:hover { background: rgba(255,122,47,.12); }
   .at-rk { width: 24px; text-align: center; font-weight: 800; opacity: .6; } .at-av.sm { width: 44px; height: 44px; flex: none; margin: 0; } .at-nm { flex: 1; min-width: 0; position: relative; } .at-nm b { display: block; font-size: 15px; } .at-nm small { display: block; font-size: 11px; opacity: .65; margin-bottom: 4px; }
   .at-nm i { display: block; height: 4px; border-radius: 2px; background: var(--accent, #ff7a2f); opacity: .85; } .at-row em { font-style: normal; font-weight: 900; font-size: 18px; flex: none; }
+  .pl-accs { display: flex; flex-wrap: wrap; gap: 8px; } .pl-acc { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent, #ff7a2f); background: rgba(255,122,47,.1); font-size: 13px; font-weight: 600; } .pl-acc b { color: var(--accent, #ff7a2f); }
   a.plink { color:inherit; text-decoration:none; } a.plink:hover { color:var(--accent); text-decoration:underline; }
 
   .cv-wrap { position:relative; }
@@ -4349,11 +4350,21 @@ async function plAdvDraw(pl, group, box) {
   const head = keys.map(k => `<th title="${esc((LABELS[k] || [k, k])[1])}">${esc((LABELS[k] || [k])[0])}</th>`).join("");
   box.innerHTML = `<div class="pl-tblw"><table class="pl-tbl"><thead><tr><th>Season</th>${head}</tr></thead><tbody>${rows.join("")}</tbody></table></div><p class="rk-note" style="margin-top:8px">Per-game numbers and percentages from NBA.com. Hover a column name for what it means. Lower is better for opponent FG% and defensive rating.</p>`;
 }
+const PL_ACC = [["NBA Champion", "NBA Champion", "🏆"], ["NBA Finals Most Valuable Player", "Finals MVP", "🏆"], ["NBA Most Valuable Player", "MVP", "⭐"], ["NBA Defensive Player of the Year", "Defensive Player of the Year", "🛡️"], ["NBA Rookie of the Year", "Rookie of the Year", "🌱"], ["NBA Sixth Man of the Year", "Sixth Man of the Year", "🔥"], ["NBA Most Improved Player", "Most Improved Player", "📈"], ["NBA Clutch Player of the Year", "Clutch Player of the Year", "⏱️"], ["NBA Scoring Champion", "Scoring Champion", "🎯"], ["All-NBA", "All-NBA", "⭐"], ["All-Defensive Team", "All-Defensive Team", "🛡️"], ["NBA All-Star", "All-Star", "⭐"], ["NBA All-Rookie Team", "All-Rookie Team", "🌱"], ["NBA All-Star Most Valuable Player", "All-Star Game MVP", "⭐"], ["NBA Cup Most Valuable Player", "NBA Cup MVP", "🏆"], ["NBA In-Season Tournament Most Valuable Player", "NBA Cup MVP", "🏆"]];
+function plAccHtml(aw) {
+  const A = (aw && aw.a) || []; if (!A.length) return "";
+  const used = new Set(), main = [];
+  PL_ACC.forEach(([k, lab, ic]) => { const hit = A.filter(x => x[0] === k); if (!hit.length) return; hit.forEach(h => used.add(h)); const yrs = hit.flatMap(h => h[1]).sort(); const prev = main.find(m => m.lab === lab); if (prev) { prev.yrs = prev.yrs.concat(yrs).sort(); } else main.push({ lab, ic, yrs }); });
+  const rest = A.filter(x => !used.has(x) && !/Player of the (Week|Month)|Statistical|Rookie of the (Week|Month)|Conference Finals|Western|Eastern/.test(x[0]));
+  const chip = (lab, ic, yrs) => `<span class="pl-acc" title="${esc(yrs.join(", "))}">${ic ? ic + " " : ""}${yrs.length > 1 ? `<b>${yrs.length}×</b> ` : ""}${esc(lab)}</span>`;
+  if (!main.length && !rest.length) return "";
+  return `<div class="panel pl-card" style="margin-top:12px"><h3>Accolades</h3><div class="pl-accs">${main.map(m => chip(m.lab, m.ic, m.yrs)).join("")}</div>${rest.length ? `<details style="margin-top:8px"><summary class="rk-note" style="cursor:pointer">More honors (${rest.length})</summary><div class="pl-accs" style="margin-top:6px">${rest.map(x => chip(x[0].replace(/^NBA /, ""), "", x[1])).join("")}</div></details>` : ""}<p class="rk-note" style="margin-top:8px">Honors from NBA.com. Hover or tap a badge for the seasons.</p></div>`;
+}
 async function plSections(pl) {
-  const mv0 = await psMovesLoad(), hs = await fetchCached("data/history/" + pl.id + ".json").catch(() => null);
+  const mv0 = await psMovesLoad(), hs = await fetchCached("data/history/" + pl.id + ".json").catch(() => null), aw = await fetchCached("data/awards/" + pl.id + ".json").catch(() => null);
   const merged = ((mv0[pl.id] || []).concat((hs && hs.m) || [])).filter((m, i, a) => a.findIndex(x => x.k === m.k && x.d === m.d) === i), mv = { [pl.id]: merged };
   const adv = pl.y2 >= 1997 ? `<div class="panel pl-card" style="margin-top:12px"><h3>Defense, tracking and advanced</h3><div class="pl-advtabs" style="display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap">${Object.keys(PL_ADV_SETS).map((g, i) => `<button class="btn sm${i ? "" : " on"}" data-pladv="${g}">${g}</button>`).join("")}</div><div class="plAdvBox" data-id="${esc(pl.id)}"><p class="rk-note">Loading…</p></div></div>` : "";
-  return `${plCareerTiles(pl)}<div class="pl-grid"><div class="panel pl-card"><h3>Career path</h3>${plPathHtml(pl, mv, hs && hs.u)}</div></div><div class="panel pl-card" style="margin-top:12px"><h3>Season by season</h3>${plTableHtml(pl)}</div>${adv}`;
+  return `${plCareerTiles(pl)}${plAccHtml(aw)}<div class="pl-grid"><div class="panel pl-card"><h3>Career path</h3>${plPathHtml(pl, mv, hs && hs.u)}</div></div><div class="panel pl-card" style="margin-top:12px"><h3>Season by season</h3>${plTableHtml(pl)}</div>${adv}`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-pladv]"); if (!b) return;
