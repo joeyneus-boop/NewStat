@@ -484,7 +484,8 @@ except Exception:
 def rows_html(rows):
     out = []
     for i, r in enumerate(rows):
-        out.append(f'<div class=row><div class=rk>{i+1}</div><div class=nm><b>{html.escape(r[0])}</b><span>{html.escape(r[1])}</span></div>'
+        hl = ' style="background:rgba(255,122,47,.22);outline:3px solid #ff7a2f"' if len(r) > 4 and r[4] else ""
+        out.append(f'<div class=row{hl}><div class=rk>{r[5] if len(r) > 5 else i+1}</div><div class=nm><b>{html.escape(r[0])}</b><span>{html.escape(r[1])}</span></div>'
                    f'<div class=v>{r[2]}<small>{html.escape(r[3])}</small></div></div>')
     return '<div style="width:960px">' + "".join(out) + "</div>"
 
@@ -602,8 +603,54 @@ def fn_team(k):
     return (f"The {nm} All-Stat<br>Team so far", "Best PER at each spot · min 25 MPG · 2 guards, 2 forwards, 1 center", f'<div style="width:960px;padding-top:4px">{cards}</div>', take, f"Stats: ESPN · through {upd}", f"team{k}")
 
 
-FUN = [fn_risers, fn_twins, fn_mystery, fn_five]
-FUN_KEYS = ("risers", "twins", "mystery", "five", "team0", "team1", "team2")
+def fn_lebron():
+    """LeBron's current shooting stretch vs every same-season stretch of his career (from data/glog)."""
+    d = json.load(open("data/glog/1966.json")); K = d["keys"]; ix = {k: i for i, k in enumerate(K)}
+    g = [x for x in d["g"] if x[2] == "R"]
+    def ts(w): return sum(x[ix["PTS"]] for x in w) / (2 * (sum(x[ix["FGA"]] for x in w) + .44 * sum(x[ix["FTA"]] for x in w))) * 100
+    def fg(w): return sum(x[ix["FGM"]] for x in w) / sum(x[ix["FGA"]] for x in w) * 100
+    career = ts(g)
+    def ordn_(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+    best = None
+    for N in (5, 7, 10):
+        cur = ts(g[-N:])
+        wins = sorted(((ts(g[a:a + N]), a) for a in range(len(g) - N) if g[a][1] == g[a + N - 1][1]), reverse=True)
+        picks = []
+        for v, a in wins:
+            if a + N > len(g) - N and a > len(g) - 2 * N:      # overlaps the current stretch
+                continue
+            if all(abs(a - b) >= N for _, b in picks):
+                picks.append((v, a))
+        rank = 1 + sum(1 for v, _ in picks if v > cur)
+        if best is None or rank / (len(picks) or 1) < best[0] or (rank == best[1]["rank"] and N > best[1]["N"] and False):
+            best = (rank / (len(picks) or 1), dict(N=N, cur=cur, rank=rank, picks=picks))
+    b = best[1]; N, cur, rank, picks = b["N"], b["cur"], b["rank"], b["picks"]
+    fgp = fg(g[-N:])
+    def rng(a, n):
+        import datetime as _d
+        f = lambda x: _d.date.fromisoformat(x).strftime("%b %-d, %Y")
+        return f"{f(g[a][0])} – {f(g[a + n - 1][0])}"
+    above = [p for p in picks if p[0] > cur][:4]
+    sl = lambda a: f"{g[a][1] - 1}-{str(g[a][1])[2:]} season"
+    rows = [(sl(a), rng(a, N), f"{v:.1f}%", f"true shooting · {N} games") for v, a in above]
+    rows.append((f"NOW · {sl(len(g) - N)}", rng(len(g) - N, N), f"{cur:.1f}%", f"true shooting · {N} games", True))
+    for v, a in [p for p in picks if p[0] <= cur][:max(0, 5 - len(rows))]:
+        rows.append((sl(a), rng(a, N), f"{v:.1f}%", f"true shooting · {N} games"))
+    rows = [(r + (False,))[:5] + (i + 1 if i < len(above) else rank + (i - len(above)),) for i, r in enumerate(rows)]
+    take = (f"Over his last {N} games LeBron is shooting {cur:.1f}% true shooting ({fgp:.1f}% from the field), versus {career:.1f}% for his career. "
+            f"That's the {ordn_(rank)}-best {N}-game stretch of his {len({x[1] for x in g})}-season career.") if rank > 1 else (
+            f"Over his last {N} games LeBron is shooting {cur:.1f}% true shooting, the best {N}-game stretch of his entire career (career: {career:.1f}%).")
+    FUN_CAP["lebron"] = (
+        f"Is this LeBron's greatest shooting stretch? \U0001F525\n\nLast {N} games: {cur:.1f}% true shooting ({fgp:.1f}% FG), against {career:.1f}% for his career.\n\n"
+        f"That's the {ordn_(rank)}-best {N}-game stretch of his career. Top stretches, same-season windows:\n\n" +
+        "\n".join(f"{i + 1}. {r[1]} {r[2]}" + (" (NOW)" if len(r) > 4 and r[4] else "") for i, r in enumerate(rows)) +
+        f"\n\nIs it the best he's ever looked? Tell us below. Stats through {upd}, ESPN. Build your own at newstat.app (Stretches tab, link in bio).",
+        f"LeBron's last {N} games: {cur:.1f}% true shooting \U0001F525 {ordn_(rank)}-best {N}-game stretch of his career.\n\nnewstat.app", "")
+    return (f"LeBron's greatest<br>shooting stretch?", f"True shooting % · best {N}-game stretches of his career, regular season", rows_html(rows), take, f"Stats: ESPN · through {upd}", "lebron")
+
+
+FUN = [fn_risers, fn_twins, fn_mystery, fn_five, fn_lebron]
+FUN_KEYS = ("risers", "twins", "mystery", "five", "lebron", "team0", "team1", "team2")
 
 PALETTES = [
     ("#ff7a2f", "255,122,47", "#0b1220", "#142241"),
@@ -666,6 +713,7 @@ def main():
     day = datetime.now(timezone.utc).date()
     ordn = day.toordinal()
     forced = sys.argv[1] if len(sys.argv) > 1 else None
+    forced = forced or {"2026-12-05": "f4"}.get(day.isoformat())      # one-off topics picked by the editor
     res = None
     if forced is not None and forced.startswith("c"):
         res = CHARTS[int(forced[1:])]()

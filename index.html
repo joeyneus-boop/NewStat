@@ -4851,7 +4851,7 @@ async function renderStretch() {
   const f = v => v == null || isNaN(v) ? "–" : isPct ? v.toFixed(1) + "%" : v.toFixed(1), sc = isPct ? 100 : 1;
   const win = (a, n) => { const dn = D[a + n] - D[a]; return dn > 0 ? (P[a + n] - P[a]) / dn * sc : null; };
   const minDen = isPct ? def[5] * N : 0;
-  const all = []; for (let a = 0; a + N <= gm.length; a++) { const dn = D[a + N] - D[a]; if (dn >= minDen) { const v = win(a, N); if (v != null) all.push({ a, v }); } }
+  const all = []; for (let a = 0; a + N <= gm.length; a++) { if (gm[a][1] !== gm[a + N - 1][1] && a !== gm.length - N) continue; const dn = D[a + N] - D[a]; if (dn >= minDen) { const v = win(a, N); if (v != null) all.push({ a, v }); } }
   const last = gm.length - N, cur = win(last, N), career = D[gm.length] ? P[gm.length] / D[gm.length] * sc : null;
   const lowGood = SR.stat === "TOV";
   const better = all.filter(w => lowGood ? w.v > cur : w.v < cur).length, pct = all.length ? Math.round(better / all.length * 100) : 0;
@@ -4881,7 +4881,7 @@ async function renderStretch() {
   <div class="sr-row cur"><span>Last ${N}</span><div class="bar"><i style="width:${((cur || 0) / mx * 100).toFixed(1)}%"></i><u style="left:${(career / mx * 100).toFixed(1)}%"></u></div><b>${f(cur)}</b></div>
   <h3 class="sr-h">Best ${N}-game stretches of their career</h3>
   ${picks.map((w, i) => `<div class="sr-best"><b>${i + 1}</b><div>${esc(rng(w.a))}<small>${esc(sl(gm[w.a][1]))}${gm[w.a][1] !== gm[w.a + N - 1][1] ? " – " + esc(sl(gm[w.a + N - 1][1])) : ""}${gm.slice(w.a, w.a + N).some(g => g[2] === "P") ? " · includes playoffs" : ""}</small></div><em>${f(w.v)}</em></div>`).join("")}
-  <p class="rk-note" style="margin-top:12px">Stretches are consecutive games played, even across seasons${SR.po ? "" : ", regular season only"}. ${isPct ? "Shooting stretches need a minimum number of attempts to count." : ""}</p>`;
+  <p class="rk-note" style="margin-top:12px">Best stretches stay inside one season; the current stretch can run back into last season${SR.po ? "" : ", regular season only"}. ${isPct ? "Shooting stretches need a minimum number of attempts to count." : ""}</p>`;
 }
 let AT = { st: "PTS", mode: "tot", d: null };
 async function renderAllTime() {
