@@ -1,0 +1,31 @@
+name: Game logs (stretches)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Players per run"
+        default: "120"
+  schedule:
+    - cron: "40 8 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  glogs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python fetch_glogs.py
+        env:
+          LIMIT: ${{ github.event.inputs.limit || '120' }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/glog
+          git diff --staged --quiet || { git commit -q -m "Game logs"; git pull -q --rebase origin main || true; git push -q origin HEAD:main; }
