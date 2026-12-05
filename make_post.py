@@ -646,7 +646,32 @@ def fn_lebron():
         "\n".join(f"{i + 1}. {r[1]} {r[2]}" + (" (NOW)" if len(r) > 4 and r[4] else "") for i, r in enumerate(rows)) +
         f"\n\nIs it the best he's ever looked? Tell us below. Stats through {upd}, ESPN. Build your own at newstat.app (Stretches tab, link in bio).",
         f"LeBron's last {N} games: {cur:.1f}% true shooting \U0001F525 {ordn_(rank)}-best {N}-game stretch of his career.\n\nnewstat.app", "")
-    return (f"LeBron's greatest<br>shooting stretch?", f"True shooting % · best {N}-game stretches of his career, regular season", rows_html(rows), take, f"Stats: ESPN · through {upd}", "lebron")
+    import datetime as _d
+    gl = g[-N:]
+    def card(x):
+        m, at = x[ix["FGM"]], x[ix["FGA"]]
+        return (f'<div style="flex:1;min-width:0;border-radius:18px;background:rgba(255,255,255,.07);padding:14px 6px;text-align:center">'
+                f'<div style="font-size:19px;color:#8995ad;font-weight:700">{_d.date.fromisoformat(x[0]).strftime("%b %-d")}</div>'
+                f'<div style="font-size:19px;color:#8995ad;font-weight:700">{x[ix["HA"]] if False else x[4]} {html.escape(str(x[3]))}</div>'
+                f'<div style="font-size:{44 if N <= 7 else 32}px;font-weight:900;color:#fff;margin-top:6px">{m:.0f}-{at:.0f}</div>'
+                f'<div style="font-size:19px;color:#8995ad;font-weight:700">FG</div>'
+                f'<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin:8px 14px 0"><div style="height:8px;border-radius:4px;background:#34d399;width:{m / at * 100 if at else 0:.0f}%"></div></div>'
+                f'<div style="font-size:{34 if N <= 7 else 26}px;font-weight:900;color:#ff7a2f;margin-top:8px">{x[ix["PTS"]]:.0f}</div><div style="font-size:17px;color:#8995ad;font-weight:700">PTS</div></div>')
+    hero = (f'<div style="display:flex;align-items:center;height:170px;gap:36px">'
+            f'<div><div style="font-size:130px;font-weight:900;line-height:1;color:#34d399">{cur:.1f}<span style="font-size:70px">%</span></div></div>'
+            f'<div style="font-size:30px;line-height:1.3;font-weight:700;color:#d6deee">true shooting over his<br>last {N} games<div style="margin-top:10px;font-size:26px;color:#8995ad">career: {career:.1f}% &nbsp;·&nbsp; <span style="color:#ff7a2f">{cur - career:+.1f} pts</span></div></div></div>')
+    strip = f'<div style="display:flex;gap:10px;margin:4px 0 16px">{"".join(card(x) for x in gl)}</div>'
+    head2 = f'<div style="font-size:24px;font-weight:800;color:#8995ad;letter-spacing:1px;margin:0 0 8px">BEST {N}-GAME STRETCHES OF HIS CAREER</div>'
+    lst = ""
+    for r in rows:
+        now = len(r) > 4 and r[4]
+        lst += (f'<div style="display:flex;align-items:center;height:56px;margin-bottom:6px;border-radius:16px;padding:0 20px;'
+                f'background:{"rgba(255,122,47,.22)" if now else "rgba(255,255,255,.06)"};{"outline:3px solid #ff7a2f;" if now else ""}">'
+                f'<div style="width:44px;font-size:28px;font-weight:900;color:{"#ff7a2f" if now else "#8995ad"}">{r[5]}</div>'
+                f'<div style="flex:1;font-size:26px;font-weight:800;color:#fff">{html.escape(r[0])}<span style="font-size:20px;color:#8995ad;font-weight:700;margin-left:14px">{html.escape(r[1])}</span></div>'
+                f'<div style="font-size:34px;font-weight:900;color:#34d399">{r[2]}</div></div>')
+    body = '<div style="width:960px">' + hero + strip + head2 + lst + "</div>"
+    return ("LeBron's greatest<br>shooting stretch?", f"Is this his best {N}-game run ever? Regular season, true shooting %", body, take, f"Stats: ESPN · through {upd}", "lebron")
 
 
 FUN = [fn_risers, fn_twins, fn_mystery, fn_five, fn_lebron]
