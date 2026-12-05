@@ -107,6 +107,9 @@
   #scBox .bx-card { max-width: 900px; margin: 0 auto; background: var(--panel); border: 2px solid var(--accent); border-radius: 18px; padding: 16px; animation: bxin .18s ease-out; }
   @keyframes bxin { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
   .tm-head { display: flex; justify-content: space-between; font-weight: 900; font-size: 18px; margin: 14px 4px 4px; } .tm-r { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid var(--line); } .tm-r > b { font-size: 16px; text-align: center; opacity: .75; } .tm-r > b.w { opacity: 1; color: var(--accent); } .tm-m { text-align: center; } .tm-m small { display: block; color: var(--muted, #9aa4b2); font-size: 12px; margin-bottom: 3px; } .tm-bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.08); gap: 2px; } .tm-bar i { background: var(--accent); } .tm-bar u { background: #8da2c0; text-decoration: none; }
+  .sr-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; } .sr-in, .sr-n input { background: transparent; color: var(--text); border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; font: inherit; } .sr-in { flex: 1 1 220px; min-width: 0; } .sr-n input { width: 68px; text-align: center; } .sr-n, .sr-po { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .sr-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; } .sr-c { background: rgba(255,255,255,.05); border-radius: 16px; padding: 12px 14px; } .sr-c.hot { background: rgba(255,122,47,.16); outline: 2px solid var(--accent); } .sr-c small { display: block; color: var(--muted, #9aa4b2); font-size: 12px; } .sr-c b { display: block; font-size: 28px; font-weight: 900; line-height: 1.15; } .sr-c em { font-style: normal; font-size: 12px; opacity: .8; }
+  .sr-h { margin: 22px 0 6px; } .sr-row { display: grid; grid-template-columns: 58px 1fr 60px; align-items: center; gap: 8px; padding: 3px 0; font-size: 14px; } .sr-row .bar { position: relative; height: 14px; border-radius: 7px; background: rgba(255,255,255,.07); overflow: visible; } .sr-row .bar i { display: block; height: 100%; border-radius: 7px; background: #8da2c0; } .sr-row.cur .bar i { background: var(--accent); } .sr-row .bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; opacity: .8; text-decoration: none; } .sr-row b { text-align: right; } .sr-best { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 12px; margin: 4px 0; border-radius: 14px; background: rgba(255,255,255,.05); } .sr-best small { display: block; color: var(--muted, #9aa4b2); } .sr-best em { font-style: normal; font-weight: 900; font-size: 18px; } .sr-g { display: flex; align-items: flex-end; gap: 4px; height: 90px; margin: 8px 0; } .sr-g div { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; } .sr-g i { display: block; background: var(--accent); border-radius: 4px 4px 0 0; } .sr-g span { font-size: 10px; opacity: .8; }
   .bx-tabs { display: flex; gap: 8px; margin: 12px 0 4px; } .bx-tabs button { flex: 1; padding: 6px 12px; border-radius: 12px; border: 2px solid var(--line); background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; } .bx-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .pb-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0 6px; font-size: 13px; color: var(--muted); } .pb-bar label { display: flex; gap: 6px; align-items: center; cursor: pointer; color: var(--text); font-weight: 600; }
   .pb-r { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
@@ -658,6 +661,7 @@
       <button class="tab" data-view="form">Hot &amp; Cold</button>
       <button class="tab" data-view="teams">Teams</button>
       <button class="tab" data-view="alltime">All-Time</button>
+      <button class="tab" data-view="stretch">Stretches</button>
       <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
       <button class="tab" data-view="archive">Archive</button>
@@ -762,6 +766,18 @@
   </section>
 
   <!-- ================= ALL-TIME ================= -->
+  <section class="view" id="view-stretch">
+    <h1>Stretches</h1>
+    <p class="lead">Pick a player, how many games, and a stat. See how that stretch compares to their career, every other season, and their best stretches ever.</p>
+    <div class="sr-ctl">
+      <input id="srPl" list="srPlList" placeholder="Player (try LeBron James)" autocomplete="off" class="sr-in"><datalist id="srPlList"></datalist>
+      <label class="sr-n">Last <input id="srN" type="number" min="2" max="82" value="10"> games</label>
+      <label class="sr-po"><input type="checkbox" id="srPo"> Include playoffs</label>
+    </div>
+    <div class="at-chips" id="srNB"></div>
+    <div class="at-chips" id="srStB"></div>
+    <div id="srOut"></div>
+  </section>
   <section class="view" id="view-alltime">
     <h1>All-Time Leaders</h1>
     <p class="lead">Pick any stat and see the greatest players since 1985. Tap a name for a career page.</p>
@@ -2828,7 +2844,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime", "stretch"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -2838,6 +2854,7 @@ function setView(v) {
   if (view !== "scores" && SC.openId) bxShut();
   if (view === "player") renderPlayer();
   if (view === "alltime") renderAllTime();
+  if (view === "stretch") renderStretch();
   window.scrollTo(0, 0);
   if (view === "finder") runFinder();
   if (view === "graph") renderGraph();
@@ -4807,6 +4824,65 @@ $("hmGrid").addEventListener("click", e => {
     setTimeout(() => { try { $("cGLoad").click(); } catch (x) {} }, 400);
   } else setView(g);
 });
+let SR = { id: "1966", n: 10, stat: "PTS", po: false, cache: {}, list: null };
+const SR_STATS = [["PTS", "Points", "PTS"], ["REB", "Rebounds", "REB"], ["AST", "Assists", "AST"], ["STL", "Steals", "STL"], ["BLK", "Blocks", "BLK"], ["TOV", "Turnovers", "TOV"], ["MIN", "Minutes", "MIN"], ["FG3M", "3-pointers made", "FG3M"], ["FG%", "FG%", null, "FGM", "FGA", 4], ["3P%", "3P%", null, "FG3M", "FG3A", 2], ["FT%", "FT%", null, "FTM", "FTA", 2], ["TS%", "TS%", null, "PTS", "TS", 5], ["EFG%", "eFG%", null, "EF", "FGA", 4]];
+async function renderStretch() {
+  if (!SR.list) {
+    try { const st = await fetchCached("stats.json"); SR.list = st.players.map(p => [p.PLAYER, p.ID]); $("srPlList").innerHTML = SR.list.map(p => `<option value="${esc(p[0])}">`).join(""); } catch (e) { SR.list = []; }
+    const pl = $("srPl"), nn = $("srN"), po = $("srPo");
+    pl.onchange = () => { const q = normName(pl.value), m = SR.list.find(p => normName(p[0]) === q); if (m) { SR.id = m[1]; renderStretch(); } };
+    nn.onchange = () => { SR.n = Math.max(2, Math.min(82, +nn.value || 10)); renderStretch(); };
+    po.onchange = () => { SR.po = po.checked; renderStretch(); };
+    document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-srn],[data-srs]"); if (!a) return; if (a.dataset.srn) SR.n = +a.dataset.srn; if (a.dataset.srs) SR.stat = a.dataset.srs; renderStretch(); });
+    const me = SR.list.find(p => p[1] === SR.id); if (me) pl.value = me[0];
+  }
+  $("srN").value = SR.n; $("srPo").checked = SR.po;
+  $("srNB").innerHTML = [5, 10, 15, 20, 30].map(n => `<button type="button" class="btn sm${n === SR.n ? " primary" : ""}" data-srn="${n}">Last ${n}</button>`).join("");
+  $("srStB").innerHTML = SR_STATS.map(x => `<button type="button" class="btn sm${x[0] === SR.stat ? " primary" : ""}" data-srs="${x[0]}">${x[1]}</button>`).join("");
+  const out = $("srOut"); out.innerHTML = '<p class="rk-note">Loading game log…</p>';
+  let d = SR.cache[SR.id];
+  if (!d) { try { const r = await fetch("data/glog/" + SR.id + ".json"); if (!r.ok) throw 0; d = SR.cache[SR.id] = await r.json(); } catch (e) { out.innerHTML = '<p class="rk-note">That player\'s full game log isn\'t saved yet. It\'s being collected for every current player, so check back soon.</p>'; return; } }
+  const K = d.keys, ix = k => K.indexOf(k), def = SR_STATS.find(x => x[0] === SR.stat), N = SR.n;
+  const gm = d.g.filter(g => SR.po || g[2] === "R");
+  if (gm.length < N) { out.innerHTML = '<p class="rk-note">Not enough games.</p>'; return; }
+  const val = (g, k) => { if (k === "TS") return 2 * ((g[ix("FGA")] || 0) + .44 * (g[ix("FTA")] || 0)); if (k === "EF") return (g[ix("FGM")] || 0) + .5 * (g[ix("FG3M")] || 0); return g[ix(k)] || 0; };
+  const isPct = !def[2], num = g => isPct ? (def[3] === "EF" ? val(g, "EF") : val(g, def[3])) : val(g, def[2]), den = g => isPct ? val(g, def[4]) : 1;
+  const P = [0], D = [0]; gm.forEach(g => { P.push(P[P.length - 1] + num(g)); D.push(D[D.length - 1] + den(g)); });
+  const f = v => v == null || isNaN(v) ? "–" : isPct ? v.toFixed(1) + "%" : v.toFixed(1), sc = isPct ? 100 : 1;
+  const win = (a, n) => { const dn = D[a + n] - D[a]; return dn > 0 ? (P[a + n] - P[a]) / dn * sc : null; };
+  const minDen = isPct ? def[5] * N : 0;
+  const all = []; for (let a = 0; a + N <= gm.length; a++) { const dn = D[a + N] - D[a]; if (dn >= minDen) { const v = win(a, N); if (v != null) all.push({ a, v }); } }
+  const last = gm.length - N, cur = win(last, N), career = D[gm.length] ? P[gm.length] / D[gm.length] * sc : null;
+  const lowGood = SR.stat === "TOV";
+  const better = all.filter(w => lowGood ? w.v > cur : w.v < cur).length, pct = all.length ? Math.round(better / all.length * 100) : 0;
+  const yrs = [...new Set(gm.map(g => g[1]))].sort(); const byY = {};
+  gm.forEach((g, i) => { const y = g[1], o = byY[y] || (byY[y] = { p: 0, dn: 0, n: 0 }); o.p += num(g); o.dn += den(g); o.n++; });
+  const yv = y => byY[y].dn ? byY[y].p / byY[y].dn * sc : null, thisY = yrs[yrs.length - 1];
+  const sorted = all.slice().sort((x, y) => lowGood ? x.v - y.v : y.v - x.v), picks = [];
+  for (const w of sorted) { if (picks.length >= 5) break; if (picks.every(p => Math.abs(p.a - w.a) >= N)) picks.push(w); }
+  const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], dt = x => MO[+x.slice(5, 7) - 1] + " " + (+x.slice(8, 10)) + ", " + x.slice(0, 4);
+  const rng = a => dt(gm[a][0]) + " – " + dt(gm[a + N - 1][0]);
+  const bestV = picks.length ? picks[0].v : null, nm = d.name, lab = def[1];
+  const diff = cur != null && career != null ? cur - career : 0, sgn = diff >= 0 ? "+" : "", good = lowGood ? diff < 0 : diff > 0;
+  const mx = Math.max(...yrs.map(yv).filter(v => v != null), cur || 0, bestV || 0) * 1.05 || 1;
+  const sl = y => (String(y - 1).slice(2) + "-" + String(y).slice(2));
+  const gl = gm.slice(last), gmx = Math.max(...gl.map(g => { const dn = den(g); return dn ? num(g) / dn * sc : 0; }), 1);
+  out.innerHTML = `<h2 class="sr-h">${esc(nm)} · last ${N} games · ${esc(lab)}</h2>
+  <div class="sr-cards">
+    <div class="sr-c hot"><small>Last ${N} games</small><b>${f(cur)}</b><em>${esc(rng(last))}</em></div>
+    <div class="sr-c"><small>Career average</small><b>${f(career)}</b><em>${sgn}${isPct ? diff.toFixed(1) + " pts" : diff.toFixed(1)} ${good ? "above" : "below"} career${(good) ? " 🔥" : ""}</em></div>
+    <div class="sr-c"><small>${esc(sl(thisY))} season</small><b>${f(yv(thisY))}</b><em>${byY[thisY].n} games</em></div>
+    <div class="sr-c"><small>Best ${N}-game stretch ever</small><b>${f(bestV)}</b><em>${picks.length ? esc(rng(picks[0].a)) : ""}</em></div>
+    <div class="sr-c"><small>Rank of this stretch</small><b>${pct >= 50 ? "Top " + Math.max(1, 100 - pct) + "%" : "Bottom " + Math.max(1, pct) + "%"}</b><em>better than ${pct}% of their ${N}-game stretches</em></div>
+  </div>
+  <h3 class="sr-h">Game by game</h3><div class="sr-g">${gl.map(g => { const dn = den(g), v = dn ? num(g) / dn * sc : 0; return `<div title="${esc(g[0] + " " + g[4] + " " + g[3])}"><span>${isPct ? v.toFixed(0) : v}</span><i style="height:${Math.max(3, v / gmx * 66)}px"></i></div>`; }).join("")}</div>
+  <h3 class="sr-h">Every season <small class="rk-note">(white line = career · orange = this ${N}-game stretch)</small></h3>
+  ${yrs.map(y => { const v = yv(y); return v == null ? "" : `<div class="sr-row"><span>${sl(y)}</span><div class="bar"><i style="width:${(v / mx * 100).toFixed(1)}%"></i><u style="left:${(career / mx * 100).toFixed(1)}%"></u></div><b>${f(v)}</b></div>`; }).join("")}
+  <div class="sr-row cur"><span>Last ${N}</span><div class="bar"><i style="width:${((cur || 0) / mx * 100).toFixed(1)}%"></i><u style="left:${(career / mx * 100).toFixed(1)}%"></u></div><b>${f(cur)}</b></div>
+  <h3 class="sr-h">Best ${N}-game stretches of their career</h3>
+  ${picks.map((w, i) => `<div class="sr-best"><b>${i + 1}</b><div>${esc(rng(w.a))}<small>${esc(sl(gm[w.a][1]))}${gm[w.a][1] !== gm[w.a + N - 1][1] ? " – " + esc(sl(gm[w.a + N - 1][1])) : ""}${gm.slice(w.a, w.a + N).some(g => g[2] === "P") ? " · includes playoffs" : ""}</small></div><em>${f(w.v)}</em></div>`).join("")}
+  <p class="rk-note" style="margin-top:12px">Stretches are consecutive games played, even across seasons${SR.po ? "" : ", regular season only"}. ${isPct ? "Shooting stretches need a minimum number of attempts to count." : ""}</p>`;
+}
 let AT = { st: "PTS", mode: "tot", d: null };
 async function renderAllTime() {
   const out = $("atOut");
