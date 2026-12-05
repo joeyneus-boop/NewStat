@@ -604,75 +604,59 @@ def fn_team(k):
 
 
 def fn_lebron():
-    """LeBron's current shooting stretch vs every same-season stretch of his career (from data/glog)."""
+    """LeBron's current 3-point stretch vs his career (from data/glog)."""
+    import datetime as _d
     d = json.load(open("data/glog/1966.json")); K = d["keys"]; ix = {k: i for i, k in enumerate(K)}
     g = [x for x in d["g"] if x[2] == "R"]
-    def ts(w): return sum(x[ix["PTS"]] for x in w) / (2 * (sum(x[ix["FGA"]] for x in w) + .44 * sum(x[ix["FTA"]] for x in w))) * 100
-    def fg(w): return sum(x[ix["FGM"]] for x in w) / sum(x[ix["FGA"]] for x in w) * 100
-    career = ts(g)
-    def ordn_(n): return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
-    best = None
-    for N in (5, 7, 10):
-        cur = ts(g[-N:])
-        wins = sorted(((ts(g[a:a + N]), a) for a in range(len(g) - N) if g[a][1] == g[a + N - 1][1]), reverse=True)
-        picks = []
-        for v, a in wins:
-            if a + N > len(g) - N and a > len(g) - 2 * N:      # overlaps the current stretch
-                continue
-            if all(abs(a - b) >= N for _, b in picks):
-                picks.append((v, a))
-        rank = 1 + sum(1 for v, _ in picks if v > cur)
-        if best is None or rank / (len(picks) or 1) < best[0] or (rank == best[1]["rank"] and N > best[1]["N"] and False):
-            best = (rank / (len(picks) or 1), dict(N=N, cur=cur, rank=rank, picks=picks))
-    b = best[1]; N, cur, rank, picks = b["N"], b["cur"], b["rank"], b["picks"]
-    fgp = fg(g[-N:])
-    def rng(a, n):
-        import datetime as _d
-        f = lambda x: _d.date.fromisoformat(x).strftime("%b %-d, %Y")
-        return f"{f(g[a][0])} – {f(g[a + n - 1][0])}"
-    above = [p for p in picks if p[0] > cur][:4]
-    sl = lambda a: f"{g[a][1] - 1}-{str(g[a][1])[2:]} season"
-    rows = [(sl(a), rng(a, N), f"{v:.1f}%", f"true shooting · {N} games") for v, a in above]
-    rows.append((f"NOW · {sl(len(g) - N)}", rng(len(g) - N, N), f"{cur:.1f}%", f"true shooting · {N} games", True))
-    for v, a in [p for p in picks if p[0] <= cur][:max(0, 5 - len(rows))]:
-        rows.append((sl(a), rng(a, N), f"{v:.1f}%", f"true shooting · {N} games"))
-    rows = [(r + (False,))[:5] + (i + 1 if i < len(above) else rank + (i - len(above)),) for i, r in enumerate(rows)]
-    take = (f"Over his last {N} games LeBron is shooting {cur:.1f}% true shooting ({fgp:.1f}% from the field), versus {career:.1f}% for his career. "
-            f"That's the {ordn_(rank)}-best {N}-game stretch of his {len({x[1] for x in g})}-season career.") if rank > 1 else (
-            f"Over his last {N} games LeBron is shooting {cur:.1f}% true shooting, the best {N}-game stretch of his entire career (career: {career:.1f}%).")
+    N = 5
+    def pct(w):
+        a_ = sum(x[ix["FG3A"]] for x in w)
+        return sum(x[ix["FG3M"]] for x in w) / a_ * 100 if a_ else None
+    ordn_ = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+    fd = lambda x: _d.date.fromisoformat(x).strftime("%b %-d, %Y")
+    cur = pct(g[-N:]); career = pct(g); yr = g[-1][1]; season = pct([x for x in g if x[1] == yr])
+    wins = sorted(((pct(g[a:a + N]), a) for a in range(len(g) - N)
+                   if g[a][1] == g[a + N - 1][1] and sum(x[ix["FG3A"]] for x in g[a:a + N]) >= 2 * N), reverse=True)
+    picks = []
+    for v, a in wins:
+        if a > len(g) - 2 * N:
+            continue
+        if all(abs(a - b) >= N for _, b in picks):
+            picks.append((v, a))
+    rank = 1 + sum(1 for v, _ in picks if v > cur)
+    bv, ba = picks[0]
+    m3 = sum(x[ix["FG3M"]] for x in g[-N:]); a3 = sum(x[ix["FG3A"]] for x in g[-N:]); ts_ = None
+    through = fd(g[-1][0])
+    take = (f"LeBron has hit {m3:.0f} of his last {a3:.0f} threes ({cur:.1f}%), against {career:.1f}% for his career. "
+            f"That's the {ordn_(rank)}-best {N}-game 3-point stretch of his {len({x[1] for x in g})}-season career.") if rank > 1 else (
+            f"LeBron has hit {m3:.0f} of his last {a3:.0f} threes ({cur:.1f}%), the best {N}-game 3-point stretch of his career (career: {career:.1f}%).")
     FUN_CAP["lebron"] = (
-        f"Is this LeBron's greatest shooting stretch? \U0001F525\n\nLast {N} games: {cur:.1f}% true shooting ({fgp:.1f}% FG), against {career:.1f}% for his career.\n\n"
-        f"That's the {ordn_(rank)}-best {N}-game stretch of his career. Top stretches, same-season windows:\n\n" +
-        "\n".join(f"{i + 1}. {r[1]} {r[2]}" + (" (NOW)" if len(r) > 4 and r[4] else "") for i, r in enumerate(rows)) +
-        f"\n\nIs it the best he's ever looked? Tell us below. Stats through {upd}, ESPN. Build your own at newstat.app (Stretches tab, link in bio).",
-        f"LeBron's last {N} games: {cur:.1f}% true shooting \U0001F525 {ordn_(rank)}-best {N}-game stretch of his career.\n\nnewstat.app", "")
-    import datetime as _d
-    gl = g[-N:]
+        f"Is this LeBron's greatest shooting stretch? \U0001F525\n\nLast {N} games from three: {m3:.0f}-for-{a3:.0f} ({cur:.1f}%).\n\n"
+        f"Career: {career:.1f}%\nThis season: {season:.1f}%\nBest {N}-game stretch ever: {bv:.1f}% ({fd(g[ba][0])} – {fd(g[ba + N - 1][0])})\n\n"
+        f"That's the {ordn_(rank)}-best {N}-game 3-point stretch of his career.\n\nIs it the best he's ever looked? Tell us below. Stats through {through}, ESPN. Build your own at newstat.app (Stretches tab, link in bio).",
+        f"LeBron's last {N} games from three: {m3:.0f}-for-{a3:.0f} ({cur:.1f}%) \U0001F525 {ordn_(rank)}-best {N}-game 3-point stretch of his career.\n\nnewstat.app", "")
     def card(x):
-        m, at = x[ix["FGM"]], x[ix["FGA"]]
+        m, at = x[ix["FG3M"]], x[ix["FG3A"]]
         return (f'<div style="flex:1;min-width:0;border-radius:18px;background:rgba(255,255,255,.07);padding:14px 6px;text-align:center">'
                 f'<div style="font-size:19px;color:#8995ad;font-weight:700">{_d.date.fromisoformat(x[0]).strftime("%b %-d")}</div>'
-                f'<div style="font-size:19px;color:#8995ad;font-weight:700">{x[ix["HA"]] if False else x[4]} {html.escape(str(x[3]))}</div>'
-                f'<div style="font-size:{44 if N <= 7 else 32}px;font-weight:900;color:#fff;margin-top:6px">{m:.0f}-{at:.0f}</div>'
-                f'<div style="font-size:19px;color:#8995ad;font-weight:700">FG</div>'
+                f'<div style="font-size:19px;color:#8995ad;font-weight:700">{x[4]} {html.escape(str(x[3]))}</div>'
+                f'<div style="font-size:48px;font-weight:900;color:#fff;margin-top:6px">{m:.0f}-{at:.0f}</div>'
+                f'<div style="font-size:19px;color:#8995ad;font-weight:700">3PT</div>'
                 f'<div style="height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin:8px 14px 0"><div style="height:8px;border-radius:4px;background:#34d399;width:{m / at * 100 if at else 0:.0f}%"></div></div>'
-                f'<div style="font-size:{34 if N <= 7 else 26}px;font-weight:900;color:#ff7a2f;margin-top:8px">{x[ix["PTS"]]:.0f}</div><div style="font-size:17px;color:#8995ad;font-weight:700">PTS</div></div>')
-    hero = (f'<div style="display:flex;align-items:center;height:170px;gap:36px">'
-            f'<div><div style="font-size:130px;font-weight:900;line-height:1;color:#34d399">{cur:.1f}<span style="font-size:70px">%</span></div></div>'
-            f'<div style="font-size:30px;line-height:1.3;font-weight:700;color:#d6deee">true shooting over his<br>last {N} games<div style="margin-top:10px;font-size:26px;color:#8995ad">career: {career:.1f}% &nbsp;·&nbsp; <span style="color:#ff7a2f">{cur - career:+.1f} pts</span></div></div></div>')
-    strip = f'<div style="display:flex;gap:10px;margin:4px 0 16px">{"".join(card(x) for x in gl)}</div>'
-    head2 = f'<div style="font-size:24px;font-weight:800;color:#8995ad;letter-spacing:1px;margin:0 0 8px">BEST {N}-GAME STRETCHES OF HIS CAREER</div>'
-    lst = ""
-    for r in rows:
-        now = len(r) > 4 and r[4]
-        lst += (f'<div style="display:flex;align-items:center;height:56px;margin-bottom:6px;border-radius:16px;padding:0 20px;'
-                f'background:{"rgba(255,122,47,.22)" if now else "rgba(255,255,255,.06)"};{"outline:3px solid #ff7a2f;" if now else ""}">'
-                f'<div style="width:44px;font-size:28px;font-weight:900;color:{"#ff7a2f" if now else "#8995ad"}">{r[5]}</div>'
-                f'<div style="flex:1;font-size:26px;font-weight:800;color:#fff">{html.escape(r[0])}<span style="font-size:20px;color:#8995ad;font-weight:700;margin-left:14px">{html.escape(r[1])}</span></div>'
-                f'<div style="font-size:34px;font-weight:900;color:#34d399">{r[2]}</div></div>')
-    body = '<div style="width:960px">' + hero + strip + head2 + lst + "</div>"
-    return ("LeBron's greatest<br>shooting stretch?", f"Is this his best {N}-game run ever? Regular season, true shooting %", body, take, f"Stats: ESPN · through {upd}", "lebron")
-
+                f'<div style="font-size:34px;font-weight:900;color:#ff7a2f;margin-top:8px">{x[ix["PTS"]]:.0f}</div><div style="font-size:17px;color:#8995ad;font-weight:700">PTS</div></div>')
+    hero = (f'<div style="display:flex;align-items:center;height:180px;gap:36px">'
+            f'<div style="font-size:140px;font-weight:900;line-height:1;color:#34d399">{cur:.1f}<span style="font-size:70px">%</span></div>'
+            f'<div style="font-size:30px;line-height:1.3;font-weight:700;color:#d6deee">from three over his<br>last {N} games<div style="margin-top:10px;font-size:26px;color:#8995ad">{m3:.0f}-for-{a3:.0f}</div></div></div>')
+    strip = f'<div style="display:flex;gap:10px;margin:4px 0 20px">{"".join(card(x) for x in g[-N:])}</div>'
+    def stat(lab, val, sub, hot=False):
+        return (f'<div style="flex:1;min-width:0;border-radius:18px;padding:16px 18px;background:{"rgba(255,122,47,.18)" if hot else "rgba(255,255,255,.07)"};{"outline:3px solid #ff7a2f;" if hot else ""}">'
+                f'<div style="font-size:21px;color:#8995ad;font-weight:700">{lab}</div><div style="font-size:50px;font-weight:900;color:#fff;line-height:1.15">{val}</div>'
+                f'<div style="font-size:19px;color:#8995ad;font-weight:600;line-height:1.25">{sub}</div></div>')
+    cards = ('<div style="display:flex;gap:10px">' + stat(f"Last {N} games", f"{cur:.1f}%", f"{fd(g[-N][0])} – {fd(g[-1][0])}", True) +
+             stat("Career average", f"{career:.1f}%", f"{cur - career:+.1f} pts vs career") + stat(f"{yr - 1}-{str(yr)[2:]} season", f"{season:.1f}%", f"{len([x for x in g if x[1] == yr])} games") +
+             stat(f"Best {N}-game stretch", f"{bv:.1f}%", f"{fd(g[ba][0])} – {fd(g[ba + N - 1][0])}") + "</div>")
+    body = '<div style="width:960px">' + hero + strip + cards + "</div>"
+    return ("LeBron's greatest<br>shooting stretch?", f"Is this his best {N}-game 3-point run ever? Regular season 3P%", body, take, f"Stats: ESPN · through {through}", "lebron")
 
 FUN = [fn_risers, fn_twins, fn_mystery, fn_five, fn_lebron]
 FUN_KEYS = ("risers", "twins", "mystery", "five", "lebron", "team0", "team1", "team2")
