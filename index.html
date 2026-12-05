@@ -4854,7 +4854,7 @@ async function renderStretch() {
   const all = []; for (let a = 0; a + N <= gm.length; a++) { if (gm[a][1] !== gm[a + N - 1][1] && a !== gm.length - N) continue; const dn = D[a + N] - D[a]; if (dn >= minDen) { const v = win(a, N); if (v != null) all.push({ a, v }); } }
   const last = gm.length - N, cur = win(last, N), career = D[gm.length] ? P[gm.length] / D[gm.length] * sc : null;
   const lowGood = SR.stat === "TOV";
-  const better = all.filter(w => lowGood ? w.v > cur : w.v < cur).length, pct = all.length ? Math.round(better / all.length * 100) : 0;
+  const better = all.filter(w => lowGood ? w.v > cur : w.v < cur).length, pctR = all.length ? better / all.length * 100 : 0, pct = pctR >= 99 ? Math.floor(pctR * 10) / 10 : Math.round(pctR);
   const yrs = [...new Set(gm.map(g => g[1]))].sort(); const byY = {};
   gm.forEach((g, i) => { const y = g[1], o = byY[y] || (byY[y] = { p: 0, dn: 0, n: 0 }); o.p += num(g); o.dn += den(g); o.n++; });
   const yv = y => byY[y].dn ? byY[y].p / byY[y].dn * sc : null, thisY = yrs[yrs.length - 1];
@@ -4866,16 +4866,16 @@ async function renderStretch() {
   const diff = cur != null && career != null ? cur - career : 0, sgn = diff >= 0 ? "+" : "", good = lowGood ? diff < 0 : diff > 0;
   const mx = Math.max(...yrs.map(yv).filter(v => v != null), cur || 0, bestV || 0) * 1.05 || 1;
   const sl = y => (String(y - 1).slice(2) + "-" + String(y).slice(2));
-  const gl = gm.slice(last), gmx = Math.max(...gl.map(g => { const dn = den(g); return dn ? num(g) / dn * sc : 0; }), 1);
+  const gl = gm.slice(last), gvals = gl.map(g => { const dn = den(g); return dn ? num(g) / dn * sc : 0; }), gmx = Math.max(...gvals, 1), glo = isPct ? Math.min(...gvals) * 0.8 : 0;
   out.innerHTML = `<h2 class="sr-h">${esc(nm)} · last ${N} games · ${esc(lab)}</h2>
   <div class="sr-cards">
     <div class="sr-c hot"><small>Last ${N} games</small><b>${f(cur)}</b><em>${esc(rng(last))}</em></div>
     <div class="sr-c"><small>Career average</small><b>${f(career)}</b><em>${sgn}${isPct ? diff.toFixed(1) + " pts" : diff.toFixed(1)} ${good ? "above" : "below"} career${(good) ? " 🔥" : ""}</em></div>
     <div class="sr-c"><small>${esc(sl(thisY))} season</small><b>${f(yv(thisY))}</b><em>${byY[thisY].n} games</em></div>
     <div class="sr-c"><small>Best ${N}-game stretch ever</small><b>${f(bestV)}</b><em>${picks.length ? esc(rng(picks[0].a)) : ""}</em></div>
-    <div class="sr-c"><small>Rank of this stretch</small><b>${pct >= 50 ? "Top " + Math.max(1, 100 - pct) + "%" : "Bottom " + Math.max(1, pct) + "%"}</b><em>better than ${pct}% of their ${N}-game stretches</em></div>
+    <div class="sr-c"><small>Rank of this stretch</small><b>${pct >= 50 ? "Top " + Math.max(1, Math.ceil(100 - pctR)) + "%" : "Bottom " + Math.max(1, Math.round(pctR)) + "%"}</b><em>better than ${pct}% of their ${N}-game stretches</em></div>
   </div>
-  <h3 class="sr-h">Game by game</h3><div class="sr-g">${gl.map(g => { const dn = den(g), v = dn ? num(g) / dn * sc : 0; return `<div title="${esc(g[0] + " " + g[4] + " " + g[3])}"><span>${isPct ? v.toFixed(0) : v}</span><i style="height:${Math.max(3, v / gmx * 66)}px"></i></div>`; }).join("")}</div>
+  <h3 class="sr-h">Game by game</h3><div class="sr-g">${gl.map(g => { const dn = den(g), v = dn ? num(g) / dn * sc : 0; return `<div title="${esc(g[0] + " " + g[4] + " " + g[3])}"><span>${isPct ? v.toFixed(0) : v}</span><i style="height:${Math.max(3, (v - glo) / ((gmx - glo) || 1) * 66)}px"></i></div>`; }).join("")}</div>
   <h3 class="sr-h">Every season <small class="rk-note">(white line = career · orange = this ${N}-game stretch)</small></h3>
   ${yrs.map(y => { const v = yv(y); return v == null ? "" : `<div class="sr-row"><span>${sl(y)}</span><div class="bar"><i style="width:${(v / mx * 100).toFixed(1)}%"></i><u style="left:${(career / mx * 100).toFixed(1)}%"></u></div><b>${f(v)}</b></div>`; }).join("")}
   <div class="sr-row cur"><span>Last ${N}</span><div class="bar"><i style="width:${((cur || 0) / mx * 100).toFixed(1)}%"></i><u style="left:${(career / mx * 100).toFixed(1)}%"></u></div><b>${f(cur)}</b></div>
