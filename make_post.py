@@ -649,13 +649,19 @@ def fn_lebron():
             f'<div style="font-size:30px;line-height:1.3;font-weight:700;color:#d6deee">from three over his<br>last {N} games<div style="margin-top:10px;font-size:26px;color:#8995ad">{m3:.0f}-for-{a3:.0f}</div></div></div>')
     strip = f'<div style="display:flex;gap:10px;margin:4px 0 20px">{"".join(card(x) for x in g[-N:])}</div>'
     def stat(lab, val, sub, hot=False):
-        return (f'<div style="flex:1;min-width:0;border-radius:18px;padding:16px 18px;background:{"rgba(255,122,47,.18)" if hot else "rgba(255,255,255,.07)"};{"outline:3px solid #ff7a2f;" if hot else ""}">'
-                f'<div style="font-size:21px;color:#8995ad;font-weight:700">{lab}</div><div style="font-size:50px;font-weight:900;color:#fff;line-height:1.15">{val}</div>'
+        return (f'<div style="flex:1;min-width:0;border-radius:18px;padding:22px 20px;background:{"rgba(255,122,47,.18)" if hot else "rgba(255,255,255,.07)"};{"outline:3px solid #ff7a2f;" if hot else ""}">'
+                f'<div style="font-size:21px;color:#8995ad;font-weight:700">{lab}</div><div style="font-size:60px;font-weight:900;color:#fff;line-height:1.15">{val}</div>'
                 f'<div style="font-size:19px;color:#8995ad;font-weight:600;line-height:1.25">{sub}</div></div>')
     cards = ('<div style="display:flex;gap:10px">' + stat(f"Last {N} games", f"{cur:.1f}%", f"{fd(g[-N][0])} – {fd(g[-1][0])}", True) +
              stat("Career average", f"{career:.1f}%", f"{cur - career:+.1f} pts vs career") + stat(f"{yr - 1}-{str(yr)[2:]} season", f"{season:.1f}%", f"{len([x for x in g if x[1] == yr])} games") +
              stat(f"Best {N}-game stretch", f"{bv:.1f}%", f"{fd(g[ba][0])} – {fd(g[ba + N - 1][0])}") + "</div>")
-    body = '<div style="width:960px">' + hero + strip + cards + "</div>"
+    def bar(lab, v, col, hot=False):
+        return (f'<div style="display:flex;align-items:center;height:64px;margin-bottom:10px"><div style="width:230px;font-size:26px;font-weight:800;color:{"#fff" if hot else "#8995ad"}">{lab}</div>'
+                f'<div style="flex:1;height:44px;border-radius:12px;background:rgba(255,255,255,.07);position:relative"><div style="height:44px;border-radius:12px;background:{col};width:{v / 80 * 100:.1f}%"></div></div>'
+                f'<div style="width:130px;text-align:right;font-size:36px;font-weight:900;color:{"#fff" if hot else "#8995ad"}">{v:.1f}%</div></div>')
+    bars = ('<div style="margin-top:34px">' + bar("Last 5 games", cur, "#34d399", True) + bar("Best ever", bv, "#8da2c0") +
+            bar(f"{yr - 1}-{str(yr)[2:]} season", season, "#8da2c0") + bar("Career", career, "#8da2c0") + "</div>")
+    body = '<div style="width:960px">' + hero + '<div style="height:26px"></div>' + cards + bars + "</div>"
     return ("LeBron's greatest<br>shooting stretch?", f"Is this his best {N}-game 3-point run ever? Regular season 3P%", body, take, f"Stats: ESPN · through {through}", "lebron")
 
 FUN = [fn_risers, fn_twins, fn_mystery, fn_five, fn_lebron]
