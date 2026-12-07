@@ -42,6 +42,12 @@ def age_ok(flt, g, dob, first_year):
     return age < dict((f[0], f[2]) for f in FILTERS)[flt]
 
 
+AVG = [("PTS", "Points", lambda g: v(g, "PTS")), ("REB", "Rebounds", lambda g: v(g, "REB")), ("AST", "Assists", lambda g: v(g, "AST")),
+       ("STL", "Steals", lambda g: v(g, "STL")), ("BLK", "Blocks", lambda g: v(g, "BLK")), ("FG3M", "Threes made", lambda g: v(g, "FG3M")),
+       ("PRA", "Points + rebounds + assists", lambda g: v(g, "PTS") + v(g, "REB") + v(g, "AST"))]
+WIN = (5, 10, 20, 0)                       # 0 = whole time in the age group (20+ games)
+
+
 def main():
     players = []
     for f in glob.glob("data/glog/*.json"):
@@ -52,7 +58,7 @@ def main():
     newest = max(p[3][-1][0] for p in players)
     cutoff = (dt.date.fromisoformat(newest) - dt.timedelta(days=10)).isoformat()
     out = {"updated": newest, "conds": [{"id": c[0], "group": c[1], "label": c[2]} for c in CONDS],
-           "filters": [{"id": f[0], "label": f[1]} for f in FILTERS], "d": {}}
+           "filters": [{"id": f[0], "label": f[1]} for f in FILTERS], "d": {}, "gm": {}, "av": {}, "avs": [{"id": a[0], "label": a[1]} for a in AVG], "win": list(WIN)}
     for cid, grp, lab, test in CONDS:
         for fid, flab, _ in FILTERS:
             best, act = [], []
@@ -73,7 +79,56 @@ def main():
                     if run == bl: best[-1][5] = 1
             best.sort(key=lambda r: (-r[2], r[3])); act.sort(key=lambda r: (-r[2], r[3]))
             if best: out["d"][f"{cid}|{fid}"] = {"top": best[:10], "act": act[:8]}
+    # total games hitting each line, per age group
+    for cid, grp, lab, test in CONDS:
+        for fid, flab, _ in FILTERS:
+            rows = []
+            for pid, name, dob, gm in players:
+                first = gm[0][1]; ok = [g for g in gm if age_ok(fid, g, dob, first)]
+                n = sum(1 for g in ok if test(g))
+                if n >= 2: rows.append([pid, name, n, len(ok)])
+            rows.sort(key=lambda r: (-r[2], r[3]))
+            if rows: out["gm"][f"{cid}|{fid}"] = rows[:10]
+    # best averages over a stretch (or the whole time) inside an age group
+    for aid, alab, fn in AVG:
+        for fid, flab, _ in FILTERS:
+            for w in WIN:
+                rows = []
+                for pid, name, dob, gm in players:
+                    first = gm[0][1]; run, runs = [], []
+                    for g in gm:
+                        if age_ok(fid, g, dob, first): run.append(g)
+                        else:
+                            if run: runs.append(run)
+                            run = []
+                    if run: runs.append(run)
+                    best = None
+                    if w == 0:
+                        allg = [g for r in runs for g in r]
+                        if len(allg) >= 20: best = [sum(fn(g) for g in allg) / len(allg), allg[0][0], allg[-1][0], len(allg)]
+                    else:
+                        for r in runs:
+                            vals = [fn(g) for g in r]
+                            if len(vals) < w: continue
+                            sm = sum(vals[:w])
+                            for i in range(len(vals) - w + 1):
+                                if i: sm += vals[i + w - 1] - vals[i - 1]
+                                if best is None or sm / w > best[0]: best = [sm / w, r[i][0], r[i + w - 1][0], w]
+                    if best: rows.append([pid, name, round(best[0], 2), best[1], best[2], best[3]])
+                rows.sort(key=lambda r: -r[2])
+                if rows: out["av"][f"{aid}|{fid}|{w}"] = rows[:10]
     json.dump(out, open("data/streaks.json", "w"), separators=(",", ":"))
+    # compact table of every game for the "type your own" builder (flat int arrays, one per player)
+    cols = ["PTS", "REB", "AST", "STL", "BLK", "FG3M", "TOV", "FGM", "FGA", "MIN"]
+    day = lambda x: (dt.date.fromisoformat(x) - dt.date(2000, 1, 1)).days
+    grid = {"cols": ["DAY"] + cols, "stride": len(cols) + 1, "p": []}
+    for pid, name, dob, gm in players:
+        flat = []
+        for g in gm:
+            flat.append(day(g[0])); flat += [int(round(v(g, c))) for c in cols]
+        grid["p"].append([pid, name, day(dob) if dob else None, gm[0][1], flat])
+    json.dump(grid, open("data/gamegrid.json", "w"), separators=(",", ":"))
+    print("grid KB:", os.path.getsize("data/gamegrid.json") // 1024)
     print("lists:", len(out["d"]), "size KB:", os.path.getsize("data/streaks.json") // 1024)
 
 
