@@ -11,6 +11,9 @@ on:
         default: ""
   schedule:
     - cron: "40 8 * * *"
+    - cron: "50 11 * * *"
+    - cron: "20 14 * * *"
+    - cron: "10 4 * * *"
 
 permissions:
   contents: write

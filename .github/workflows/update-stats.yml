@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 9 * * *"    # morning run, about 5 AM Eastern
     - cron: "0 18 * * *"   # afternoon run, about 2 PM Eastern
+    - cron: "30 6 * * *"   # backups: GitHub often skips or delays scheduled runs, so try again at other times
+    - cron: "40 11 * * *"
+    - cron: "30 3 * * *"
+    - cron: "30 21 * * *"
   workflow_dispatch:       # lets you also run it by hand with a button
 
 permissions:
