@@ -6,6 +6,9 @@ on:
       limit:
         description: "Players per run"
         default: "120"
+      only:
+        description: "Comma list of player ids to rebuild from scratch"
+        default: ""
   schedule:
     - cron: "40 8 * * *"
 
@@ -24,6 +27,7 @@ jobs:
       - run: python fetch_glogs.py
         env:
           LIMIT: ${{ github.event.inputs.limit || '120' }}
+          ONLY: ${{ github.event.inputs.only || '' }}
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

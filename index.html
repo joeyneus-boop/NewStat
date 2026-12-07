@@ -4843,7 +4843,9 @@ async function renderStretch() {
   let d = SR.cache[SR.id];
   if (!d) { try { const r = await fetch("data/glog/" + SR.id + ".json"); if (!r.ok) throw 0; d = SR.cache[SR.id] = await r.json(); } catch (e) { out.innerHTML = '<p class="rk-note">That player\'s full game log isn\'t saved yet. It\'s being collected for every current player, so check back soon.</p>'; return; } }
   const K = d.keys, ix = k => K.indexOf(k), def = SR_STATS.find(x => x[0] === SR.stat), N = SR.n;
-  const gm = d.g.filter(g => SR.po || g[2] === "R");
+  const rc = {}; d.g.forEach(g => { if (g[2] === "R") rc[g[1]] = (rc[g[1]] || 0) + 1; });
+  const lastY = Math.max(...d.g.map(g => g[1])), thin = y => y !== lastY && (d.gp && d.gp[y] ? (rc[y] || 0) < d.gp[y] * 0.8 : (rc[y] || 0) < 15), badY = Object.keys(rc).map(Number).filter(thin);
+  const gm = d.g.filter(g => (SR.po || g[2] === "R") && !(badY.includes(g[1]) || (d.gp && d.gp[g[1]] && g[1] !== lastY && (rc[g[1]] || 0) < d.gp[g[1]] * 0.8) || (g[1] !== lastY && !(d.gp && d.gp[g[1]]) && (rc[g[1]] || 0) < 15)));
   if (gm.length < N) { out.innerHTML = '<p class="rk-note">Not enough games.</p>'; return; }
   const val = (g, k) => { if (k === "TS") return 2 * ((g[ix("FGA")] || 0) + .44 * (g[ix("FTA")] || 0)); if (k === "EF") return (g[ix("FGM")] || 0) + .5 * (g[ix("FG3M")] || 0); return g[ix(k)] || 0; };
   const isPct = !def[2], num = g => isPct ? (def[3] === "EF" ? val(g, "EF") : val(g, def[3])) : val(g, def[2]), den = g => isPct ? val(g, def[4]) : 1;
@@ -4881,7 +4883,7 @@ async function renderStretch() {
   <div class="sr-row cur"><span>Last ${N}</span><div class="bar"><i style="width:${((cur || 0) / mx * 100).toFixed(1)}%"></i><u style="left:${(career / mx * 100).toFixed(1)}%"></u></div><b>${f(cur)}</b></div>
   <h3 class="sr-h">Best ${N}-game stretches of their career</h3>
   ${picks.map((w, i) => `<div class="sr-best"><b>${i + 1}</b><div>${esc(rng(w.a))}<small>${esc(sl(gm[w.a][1]))}${gm[w.a][1] !== gm[w.a + N - 1][1] ? " – " + esc(sl(gm[w.a + N - 1][1])) : ""}${gm.slice(w.a, w.a + N).some(g => g[2] === "P") ? " · includes playoffs" : ""}</small></div><em>${f(w.v)}</em></div>`).join("")}
-  <p class="rk-note" style="margin-top:12px">Best stretches stay inside one season; the current stretch can run back into last season${SR.po ? "" : ", regular season only"}. ${isPct ? "Shooting stretches need a minimum number of attempts to count." : ""}</p>`;
+  ${badY.length ? `<p class="rk-note">Left out because ESPN's game log is incomplete for ${badY.map(y => String(y - 1).slice(2) + "-" + String(y).slice(2)).join(", ")}.</p>` : ""}<p class="rk-note" style="margin-top:12px">Best stretches stay inside one season; the current stretch can run back into last season${SR.po ? "" : ", regular season only"}. ${isPct ? "Shooting stretches need a minimum number of attempts to count." : ""}</p>`;
 }
 let AT = { st: "PTS", mode: "tot", d: null };
 async function renderAllTime() {

@@ -11,15 +11,29 @@ KEYS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TOV", "FGM", "FGA", "FG3M", "
 FIRST = ["1966"]          # LeBron first
 
 
-def one(pid, years):
+def rows(pid, y):
+    best = None
+    for url in (fg.GAMELOG, fg.GAMELOG_ALT):
+        ok, data = fg.http_json(url.format(id=pid, year=y))
+        if ok and isinstance(data, dict):
+            got = fg.parse_gamelog(data) or []
+            if best is None or len(got) > len(best):
+                best = got
+    return best
+
+
+def one(pid, years, gp=None):
     games = []
     for y in years:
-        ok, data = fg.http_json(fg.GAMELOG.format(id=pid, year=y))
-        if not ok:
-            ok, data = fg.http_json(fg.GAMELOG_ALT.format(id=pid, year=y))
-        if not ok:
+        got = rows(pid, y)
+        if got is None:
             return None
-        for g in (fg.parse_gamelog(data) if isinstance(data, dict) else None) or []:
+        if gp and gp.get(y) and sum(1 for g in got if g["TYPE"] == "R") < 0.8 * gp[y]:
+            time.sleep(2)                       # ESPN sometimes returns a thin log; try once more
+            again = rows(pid, y)
+            if again and len(again) > len(got):
+                got = again
+        for g in got:
             games.append([g["DATE"], y, g["TYPE"], g["OPP"], g["HA"], g["RES"]] + [g.get(k) for k in KEYS])
     games.sort(key=lambda r: r[0])
     return games
@@ -48,6 +62,7 @@ def main():
         """Existing log: re-read only the newest season and keep the older ones."""
         fp = os.path.join(OUT, pid + ".json"); d = json.load(open(fp))
         cur = max(r[0] for r in ps[pid][3]); new = one(pid, [cur])
+        d["gp"] = {str(r[0]): r[2] for r in ps[pid][3]}
         if new is None:
             return pid, None
         d["g"] = [g for g in d["g"] if g[1] != cur] + new
@@ -56,7 +71,7 @@ def main():
 
     def work(pid):
         years = sorted({r[0] for r in ps[pid][3]})
-        return pid, one(pid, years)
+        return pid, one(pid, years, {r[0]: r[2] for r in ps[pid][3]})
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         for pid, d in pool.map(top_up, refresh):
@@ -66,7 +81,7 @@ def main():
             if games is None:
                 print("skip (ESPN error)", pid)
                 continue
-            json.dump({"id": pid, "name": ps[pid][0], "keys": ["DATE", "YEAR", "TYPE", "OPP", "HA", "RES"] + KEYS,
+            json.dump({"id": pid, "name": ps[pid][0], "gp": {str(r[0]): r[2] for r in ps[pid][3]}, "keys": ["DATE", "YEAR", "TYPE", "OPP", "HA", "RES"] + KEYS,
                        "g": games}, open(os.path.join(OUT, pid + ".json"), "w"), separators=(",", ":"))
             print(pid, ps[pid][0], len(games))
 
