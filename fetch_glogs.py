@@ -12,9 +12,23 @@ KEYS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TOV", "FGM", "FGA", "FG3M", "
 FIRST = ["1966"]          # LeBron first
 
 
+_dbg = [0]
+
+
 def dob_of(pid):
-    j = fs.get_json(f"https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/{pid}", tries=2)
-    return (((j or {}).get("athlete") or {}).get("dateOfBirth") or "")[:10]
+    """Birth date YYYY-MM-DD from ESPN (tries two endpoints; tolerant of date formats)."""
+    import re
+    for url in (f"https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/{pid}",
+                f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/{pid}?lang=en&region=us"):
+        j = fs.get_json(url, tries=2) or {}
+        raw = (j.get("athlete") or j).get("dateOfBirth") or ""
+        m = re.match(r"(\d{4})-(\d{1,2})-(\d{1,2})", str(raw))
+        if m:
+            return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        if _dbg[0] < 3:
+            _dbg[0] += 1
+            print("dob miss", pid, url.split("/")[2], list(j)[:8], str(raw)[:30])
+    return ""
 
 
 def rows(pid, y):
