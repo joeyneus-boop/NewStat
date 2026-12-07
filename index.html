@@ -769,11 +769,7 @@
   <!-- ================= ALL-TIME ================= -->
   <section class="view" id="view-streaks">
     <h1>Streaks</h1>
-    <p class="lead">The longest runs of consecutive games hitting a stat line, by age group. Pick who, what kind of line, and how big.</p>
-    <div class="at-chips" id="skMB"></div>
-    <div class="at-chips" id="skFB"></div>
-    <div class="at-chips" id="skGB"></div>
-    <div class="at-chips" id="skCB"></div>
+    <p class="lead">Type any stat line and age. Find the longest streak of games, the most games, or the best average. Results update as you type.</p>
     <div id="skOut"></div>
   </section>
   <section class="view" id="view-stretch">
@@ -4896,29 +4892,30 @@ async function renderStretch() {
   ${picks.map((w, i) => `<div class="sr-best"><b>${i + 1}</b><div>${esc(rng(w.a))}<small>${esc(sl(gm[w.a][1]))}${gm[w.a][1] !== gm[w.a + N - 1][1] ? " – " + esc(sl(gm[w.a + N - 1][1])) : ""}${gm.slice(w.a, w.a + N).some(g => g[2] === "P") ? " · includes playoffs" : ""}</small></div><em>${f(w.v)}</em></div>`).join("")}
   ${badY.length ? `<p class="rk-note">Left out because ESPN's game log is incomplete for ${badY.map(y => String(y - 1).slice(2) + "-" + String(y).slice(2)).join(", ")}.</p>` : ""}<p class="rk-note" style="margin-top:12px">Best stretches stay inside one season; the current stretch can run back into last season${SR.po ? "" : ", regular season only"}. ${isPct ? "Shooting stretches need a minimum number of attempts to count." : ""}</p>`;
 }
-let SK = { d: null, m: "streak", f: "teen", g: "Points + rebounds", c: "15+ points and 5+ rebounds", av: "PTS", w: 10, grid: null, cu: { mode: "streak", rows: [{ s: 1, op: ">=", v: 15 }, { s: 2, op: ">=", v: 5 }], age: "20", av: 0, n: 10 } };
+let SK = { d: { conds: [], filters: [], avs: [], win: [], d: {}, gm: {}, av: {}, updated: "" }, m: "custom", f: "teen", g: "Points + rebounds", c: "15+ points and 5+ rebounds", av: "PTS", w: 10, grid: null, cu: { mode: "streak", rows: [{ s: 1, op: ">=", v: 15 }, { s: 2, op: ">=", v: 5 }], age: "20", av: 0, n: 10 } };
 const SK_CS = [["PTS", "Points", 1], ["REB", "Rebounds", 2], ["AST", "Assists", 3], ["STL", "Steals", 4], ["BLK", "Blocks", 5], ["FG3M", "Threes made", 6], ["TOV", "Turnovers", 7], ["FGM", "Field goals made", 8], ["FGA", "Field goal attempts", 9], ["MIN", "Minutes", 10]];
 const skDay = n => new Date(Date.UTC(2000, 0, 1) + n * 864e5), skDt = n => { const d = skDay(n); return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear(); };
+function skRead() {
+  if (!$("cuMode")) return; const cu = SK.cu; cu.mode = $("cuMode").value; cu.age = $("cuAge").value.trim();
+  const rr = [...document.querySelectorAll(".cu-r")]; if (rr.length) cu.rows = rr.map(r => ({ s: +r.querySelector(".cu-s").value, op: r.querySelector(".cu-o").value, v: +r.querySelector(".cu-v").value }));
+  if ($("cuAv")) cu.av = +$("cuAv").value; if ($("cuN")) cu.n = +$("cuN").value;
+}
 async function renderStreaks() {
   const out = $("skOut");
-  if (!SK.d) {
-    out.innerHTML = '<p class="rk-note">Loading…</p>';
-    try { SK.d = await fetchCached("data/streaks.json"); } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load the streaks right now.</p>'; return; }
+  if (!SK.bound) {
+    SK.bound = true;
     document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-skm],[data-skf],[data-skg],[data-skc],[data-ska],[data-skw],[data-skadd],[data-skdel],[data-skgo]"); if (!a) return; const D = a.dataset;
       if (D.skm) SK.m = D.skm; if (D.skf) SK.f = D.skf; if (D.skg) { SK.g = D.skg; SK.c = SK.d.conds.find(c => c.group === SK.g).label; } if (D.skc) SK.c = D.skc; if (D.ska) SK.av = D.ska; if (D.skw) SK.w = +D.skw;
-      if (D.skadd && SK.cu.rows.length < 4) SK.cu.rows.push({ s: 1, op: ">=", v: 10 }); if (D.skdel) SK.cu.rows.splice(+D.skdel, 1);
-      if (D.skgo !== undefined) { const cu = SK.cu; cu.mode = $("cuMode").value; cu.age = $("cuAge").value.trim(); cu.rows = [...document.querySelectorAll(".cu-r")].map(r => ({ s: +r.querySelector(".cu-s").value, op: r.querySelector(".cu-o").value, v: +r.querySelector(".cu-v").value })); cu.av = +($("cuAv") || { value: 0 }).value; cu.n = +($("cuN") || { value: 10 }).value; }
+      if (D.skadd || D.skdel) skRead(); if (D.skadd && SK.cu.rows.length < 4) SK.cu.rows.push({ s: 1, op: ">=", v: 10 }); if (D.skdel) SK.cu.rows.splice(+D.skdel, 1);
+      if (D.skgo !== undefined) skRead();
       renderStreaks(); });
+    document.addEventListener("input", e => { const t = e.target; if (SK.m !== "custom" || !t.closest || !t.closest("#skOut")) return; skRead(); if (t.id === "cuMode") { renderStreaks(); return; } clearTimeout(SK.t); SK.t = setTimeout(() => SK.run && SK.run(), 250); });
   }
   const D = SK.d, M = [["streak", "Streaks"], ["games", "Total games"], ["avg", "Averages"], ["custom", "Build your own"]];
-  $("skMB").innerHTML = M.map(m => `<button type="button" class="btn sm${m[0] === SK.m ? " primary" : ""}" data-skm="${m[0]}">${m[1]}</button>`).join("");
-  const preset = SK.m === "streak" || SK.m === "games" || SK.m === "avg", groups = [...new Set(D.conds.map(c => c.group))], inG = D.conds.filter(c => c.group === SK.g);
-  $("skFB").innerHTML = SK.m === "custom" ? "" : D.filters.map(f => `<button type="button" class="btn sm${f.id === SK.f ? " primary" : ""}" data-skf="${f.id}">${esc(f.label)}</button>`).join("");
-  $("skGB").innerHTML = SK.m === "streak" || SK.m === "games" ? groups.map(g => `<button type="button" class="btn sm${g === SK.g ? " primary" : ""}" data-skg="${esc(g)}">${esc(g)}</button>`).join("") : SK.m === "avg" ? D.avs.map(a => `<button type="button" class="btn sm${a.id === SK.av ? " primary" : ""}" data-ska="${a.id}">${esc(a.label)}</button>`).join("") : "";
-  $("skCB").innerHTML = SK.m === "streak" || SK.m === "games" ? inG.map(c => `<button type="button" class="btn sm${c.label === SK.c ? " primary" : ""}" data-skc="${esc(c.label)}">${esc(c.label)}</button>`).join("") : SK.m === "avg" ? D.win.map(w => `<button type="button" class="btn sm${w === SK.w ? " primary" : ""}" data-skw="${w}">${w ? "Best " + w + "-game stretch" : "Whole time in group"}</button>`).join("") : "";
+  const groups = [], inG = [];
   const plRow = (id, nm, sub, big, lead) => `<a class="plink" href="#player=${encodeURIComponent(nm)}"><div class="at-row"><span class="at-rk">${lead}</span><div class="at-av sm"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="at-nm"><b>${esc(nm)}</b><small>${sub}</small></div><em>${big}</em></div></a>`;
   const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], dt = x => MO[+x.slice(5, 7) - 1] + " " + (+x.slice(8, 10)) + ", " + x.slice(0, 4);
-  const f = D.filters.find(x => x.id === SK.f), foot = `<p class="rk-note" style="margin-top:12px">Regular season only. Streaks are consecutive games the player played, even across seasons. Covers players on 2026-27 rosters. Updated ${esc(D.updated)}.</p>`;
+  const f = D.filters.find(x => x.id === SK.f), foot = `<p class="rk-note" style="margin-top:12px">Regular season only. Streaks are consecutive games the player played, even across seasons. Covers players on 2026-27 rosters. </p>`;
   if (SK.m === "streak") {
     const cond = D.conds.find(c => c.label === SK.c) || inG[0], L = D.d[cond.id + "|" + SK.f];
     out.innerHTML = `<h2 class="sr-h">${esc(cond.label)} · ${esc(f.label)}</h2>` + (!L ? `<p class="rk-note">Nobody has put together a 2-game streak like that in this group.</p>` :
@@ -4940,6 +4937,7 @@ async function renderStreaks() {
     cu.rows.map((r, i) => `<div class="cu-r sr-n"><select class="cu-s sr-in" style="flex:none">${opt(r.s)}</select><select class="cu-o sr-in" style="flex:none"><option value=">="${r.op === ">=" ? " selected" : ""}>at least</option><option value="<="${r.op === "<=" ? " selected" : ""}>at most</option></select><input class="cu-v" type="number" min="0" value="${r.v}"><button type="button" class="btn sm" data-skdel="${i}">✕</button></div>`).join("") + (cu.rows.length < 4 ? `<button type="button" class="btn sm" data-skadd="1" style="align-self:flex-start">+ Add a condition</button>` : "")) +
     `<label class="sr-n">Younger than <input id="cuAge" type="text" inputmode="numeric" value="${esc(cu.age)}" style="width:68px"> years old <small class="rk-note">(blank = any age)</small></label><button type="button" class="btn primary" data-skgo="1" style="align-self:flex-start">Find it</button></div>`;
   out.innerHTML = form + '<div id="cuRes"><p class="rk-note">Loading every game…</p></div>';
+  SK.run = async () => {
   if (!SK.grid) { try { SK.grid = await (await fetch("data/gamegrid.json")).json(); } catch (e) { $("cuRes").innerHTML = '<p class="rk-note">Couldn\'t load the game table.</p>'; return; } }
   const G = SK.grid, st = G.stride, ageN = parseFloat(cu.age), newest = Math.max(...G.p.map(p => p[4][p[4].length - st]));
   const lim = p => { if (!(ageN > 0)) return 1e9; if (p[2] == null) return -1; const d = skDay(p[2]); d.setUTCFullYear(d.getUTCFullYear() + Math.floor(ageN)); return Math.round((d - Date.UTC(2000, 0, 1)) / 864e5) + (ageN % 1 ? Math.round(365.25 * (ageN % 1)) : 0); };
@@ -4955,6 +4953,9 @@ async function renderStreaks() {
   res.sort((a, b) => b[2] - a[2]);
   const what = cu.mode === "avg" ? "Best " + (SK_CS.find(c => c[2] === (cu.av || 1)) || [])[1] + " average" : cu.rows.map(r => (SK_CS.find(c => c[2] === r.s) || [])[1] + (r.op === ">=" ? " ≥ " : " ≤ ") + r.v).join(" and "), who = ageN > 0 ? "younger than " + cu.age : "any age";
   $("cuRes").innerHTML = `<h2 class="sr-h">${esc(what)} · ${esc(who)}</h2>` + (res.length ? `<div class="at-list">${res.slice(0, 15).map((r, i) => cu.mode === "streak" ? plRow(r[0], r[1], skDt(r[3]) + " – " + skDt(r[4]) + (r[5] ? " · still going 🔥" : ""), r[2], i + 1) : cu.mode === "games" ? plRow(r[0], r[1], r[2] + " of " + r[3] + " games (" + Math.round(r[2] / r[3] * 100) + "%)", r[2], i + 1) : plRow(r[0], r[1], skDt(r[3]) + " – " + skDt(r[4]) + " · " + r[5] + " games", r[2].toFixed(1), i + 1)).join("")}</div>` : '<p class="rk-note">Nobody matches that yet.</p>') + foot;
+
+  };
+  await SK.run();
 }
 let AT = { st: "PTS", mode: "tot", d: null };
 async function renderAllTime() {

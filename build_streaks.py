@@ -59,7 +59,8 @@ def main():
     cutoff = (dt.date.fromisoformat(newest) - dt.timedelta(days=10)).isoformat()
     out = {"updated": newest, "conds": [{"id": c[0], "group": c[1], "label": c[2]} for c in CONDS],
            "filters": [{"id": f[0], "label": f[1]} for f in FILTERS], "d": {}, "gm": {}, "av": {}, "avs": [{"id": a[0], "label": a[1]} for a in AVG], "win": list(WIN)}
-    for cid, grp, lab, test in CONDS:
+    PRESETS = bool(os.environ.get("PRESETS"))
+    for cid, grp, lab, test in (CONDS if PRESETS else []):
         for fid, flab, _ in FILTERS:
             best, act = [], []
             for pid, name, dob, gm in players:
@@ -80,7 +81,7 @@ def main():
             best.sort(key=lambda r: (-r[2], r[3])); act.sort(key=lambda r: (-r[2], r[3]))
             if best: out["d"][f"{cid}|{fid}"] = {"top": best[:10], "act": act[:8]}
     # total games hitting each line, per age group
-    for cid, grp, lab, test in CONDS:
+    for cid, grp, lab, test in (CONDS if PRESETS else []):
         for fid, flab, _ in FILTERS:
             rows = []
             for pid, name, dob, gm in players:
@@ -90,7 +91,7 @@ def main():
             rows.sort(key=lambda r: (-r[2], r[3]))
             if rows: out["gm"][f"{cid}|{fid}"] = rows[:10]
     # best averages over a stretch (or the whole time) inside an age group
-    for aid, alab, fn in AVG:
+    for aid, alab, fn in (AVG if PRESETS else []):
         for fid, flab, _ in FILTERS:
             for w in WIN:
                 rows = []
@@ -117,7 +118,8 @@ def main():
                     if best: rows.append([pid, name, round(best[0], 2), best[1], best[2], best[3]])
                 rows.sort(key=lambda r: -r[2])
                 if rows: out["av"][f"{aid}|{fid}|{w}"] = rows[:10]
-    json.dump(out, open("data/streaks.json", "w"), separators=(",", ":"))
+    if PRESETS:
+        json.dump(out, open("data/streaks.json", "w"), separators=(",", ":"))
     # compact table of every game for the "type your own" builder (flat int arrays, one per player)
     cols = ["PTS", "REB", "AST", "STL", "BLK", "FG3M", "TOV", "FGM", "FGA", "MIN"]
     day = lambda x: (dt.date.fromisoformat(x) - dt.date(2000, 1, 1)).days
@@ -129,7 +131,7 @@ def main():
         grid["p"].append([pid, name, day(dob) if dob else None, gm[0][1], flat])
     json.dump(grid, open("data/gamegrid.json", "w"), separators=(",", ":"))
     print("grid KB:", os.path.getsize("data/gamegrid.json") // 1024)
-    print("lists:", len(out["d"]), "size KB:", os.path.getsize("data/streaks.json") // 1024)
+
 
 
 if __name__ == "__main__":
