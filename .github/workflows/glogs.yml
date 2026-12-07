@@ -28,8 +28,9 @@ jobs:
         env:
           LIMIT: ${{ github.event.inputs.limit || '120' }}
           ONLY: ${{ github.event.inputs.only || '' }}
+      - run: python build_streaks.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/glog
+          git add data/glog data/streaks.json
           git diff --staged --quiet || { git commit -q -m "Game logs"; git pull -q --rebase origin main || true; git push -q origin HEAD:main; }

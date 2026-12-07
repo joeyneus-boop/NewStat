@@ -4,11 +4,17 @@ Env: LIMIT = max players per run, ONLY = comma list of ids to do first."""
 import json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 import fetch_games as fg
+import fetch_stats as fs
 
 OUT = os.path.join("data", "glog")
 LIMIT = int(os.environ.get("LIMIT", "120"))
 KEYS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TOV", "FGM", "FGA", "FG3M", "FG3A", "FTM", "FTA", "PF"]
 FIRST = ["1966"]          # LeBron first
+
+
+def dob_of(pid):
+    j = fs.get_json(f"https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/{pid}", tries=2)
+    return (((j or {}).get("athlete") or {}).get("dateOfBirth") or "")[:10]
 
 
 def rows(pid, y):
@@ -63,6 +69,8 @@ def main():
         fp = os.path.join(OUT, pid + ".json"); d = json.load(open(fp))
         cur = max(r[0] for r in ps[pid][3]); new = one(pid, [cur])
         d["gp"] = {str(r[0]): r[2] for r in ps[pid][3]}
+        if not d.get("dob"):
+            d["dob"] = dob_of(pid)
         if new is None:
             return pid, None
         d["g"] = [g for g in d["g"] if g[1] != cur] + new
@@ -81,7 +89,7 @@ def main():
             if games is None:
                 print("skip (ESPN error)", pid)
                 continue
-            json.dump({"id": pid, "name": ps[pid][0], "gp": {str(r[0]): r[2] for r in ps[pid][3]}, "keys": ["DATE", "YEAR", "TYPE", "OPP", "HA", "RES"] + KEYS,
+            json.dump({"id": pid, "name": ps[pid][0], "gp": {str(r[0]): r[2] for r in ps[pid][3]}, "dob": dob_of(pid), "keys": ["DATE", "YEAR", "TYPE", "OPP", "HA", "RES"] + KEYS,
                        "g": games}, open(os.path.join(OUT, pid + ".json"), "w"), separators=(",", ":"))
             print(pid, ps[pid][0], len(games))
 
