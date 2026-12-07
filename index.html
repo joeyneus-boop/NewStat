@@ -662,6 +662,7 @@
       <button class="tab" data-view="teams">Teams</button>
       <button class="tab" data-view="alltime">All-Time</button>
       <button class="tab" data-view="stretch">Stretches</button>
+      <button class="tab" data-view="streaks">Streaks</button>
       <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
       <button class="tab" data-view="archive">Archive</button>
@@ -766,6 +767,14 @@
   </section>
 
   <!-- ================= ALL-TIME ================= -->
+  <section class="view" id="view-streaks">
+    <h1>Streaks</h1>
+    <p class="lead">The longest runs of consecutive games hitting a stat line, by age group. Pick who, what kind of line, and how big.</p>
+    <div class="at-chips" id="skFB"></div>
+    <div class="at-chips" id="skGB"></div>
+    <div class="at-chips" id="skCB"></div>
+    <div id="skOut"></div>
+  </section>
   <section class="view" id="view-stretch">
     <h1>Stretches</h1>
     <p class="lead">Pick a player, how many games, and a stat. See how that stretch compares to their career, every other season, and their best stretches ever.</p>
@@ -2844,7 +2853,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime", "stretch"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime", "stretch", "streaks"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -2855,6 +2864,7 @@ function setView(v) {
   if (view === "player") renderPlayer();
   if (view === "alltime") renderAllTime();
   if (view === "stretch") renderStretch();
+  if (view === "streaks") renderStreaks();
   window.scrollTo(0, 0);
   if (view === "finder") runFinder();
   if (view === "graph") renderGraph();
@@ -4884,6 +4894,27 @@ async function renderStretch() {
   <h3 class="sr-h">Best ${N}-game stretches of their career</h3>
   ${picks.map((w, i) => `<div class="sr-best"><b>${i + 1}</b><div>${esc(rng(w.a))}<small>${esc(sl(gm[w.a][1]))}${gm[w.a][1] !== gm[w.a + N - 1][1] ? " – " + esc(sl(gm[w.a + N - 1][1])) : ""}${gm.slice(w.a, w.a + N).some(g => g[2] === "P") ? " · includes playoffs" : ""}</small></div><em>${f(w.v)}</em></div>`).join("")}
   ${badY.length ? `<p class="rk-note">Left out because ESPN's game log is incomplete for ${badY.map(y => String(y - 1).slice(2) + "-" + String(y).slice(2)).join(", ")}.</p>` : ""}<p class="rk-note" style="margin-top:12px">Best stretches stay inside one season; the current stretch can run back into last season${SR.po ? "" : ", regular season only"}. ${isPct ? "Shooting stretches need a minimum number of attempts to count." : ""}</p>`;
+}
+let SK = { d: null, f: "teen", g: "Points + rebounds", c: "15+ points and 5+ rebounds" };
+async function renderStreaks() {
+  const out = $("skOut");
+  if (!SK.d) {
+    out.innerHTML = '<p class="rk-note">Loading…</p>';
+    try { SK.d = await fetchCached("data/streaks.json"); } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load the streaks right now.</p>'; return; }
+    document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-skf],[data-skg],[data-skc]"); if (!a) return; if (a.dataset.skf) SK.f = a.dataset.skf; if (a.dataset.skg) { SK.g = a.dataset.skg; SK.c = SK.d.conds.find(c => c.group === SK.g).label; } if (a.dataset.skc) SK.c = a.dataset.skc; renderStreaks(); });
+  }
+  const D = SK.d, groups = [...new Set(D.conds.map(c => c.group))], inG = D.conds.filter(c => c.group === SK.g);
+  $("skFB").innerHTML = D.filters.map(f => `<button type="button" class="btn sm${f.id === SK.f ? " primary" : ""}" data-skf="${f.id}">${esc(f.label)}</button>`).join("");
+  $("skGB").innerHTML = groups.map(g => `<button type="button" class="btn sm${g === SK.g ? " primary" : ""}" data-skg="${esc(g)}">${esc(g)}</button>`).join("");
+  $("skCB").innerHTML = inG.map(c => `<button type="button" class="btn sm${c.label === SK.c ? " primary" : ""}" data-skc="${esc(c.label)}">${esc(c.label)}</button>`).join("");
+  const cond = D.conds.find(c => c.label === SK.c) || inG[0], f = D.filters.find(x => x.id === SK.f), L = D.d[cond.id + "|" + SK.f];
+  const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], dt = x => MO[+x.slice(5, 7) - 1] + " " + (+x.slice(8, 10)) + ", " + x.slice(0, 4);
+  const row = (r, i, ac) => `<a class="plink" href="#player=${encodeURIComponent(r[1])}"><div class="at-row"><span class="at-rk">${ac ? "🔥" : i + 1}</span><div class="at-av sm"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${esc(r[0])}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"></div><div class="at-nm"><b>${esc(r[1])}</b><small>${dt(r[3])} – ${dt(r[4])}${r[5] && !ac ? " · still going 🔥" : ""}</small></div><em>${r[2]}</em></div></a>`;
+  if (!L) { out.innerHTML = `<h2 class="sr-h">${esc(cond.label)} · ${esc(f.label)}</h2><p class="rk-note">Nobody has put together a 2-game streak like that${SK.f !== "all" ? " in this group" : ""}. ${SK.f !== "all" && !D.d[cond.id + "|teen"] ? "Teenager and age lists may still be filling in." : ""}</p>`; return; }
+  out.innerHTML = `<h2 class="sr-h">${esc(cond.label)} · ${esc(f.label)}</h2>
+  ${L.act && L.act.length ? `<h3 class="sr-h">Active right now</h3><div class="at-list">${L.act.map((r, i) => row(r, i, true)).join("")}</div>` : ""}
+  <h3 class="sr-h">Longest streaks ever</h3><div class="at-list">${L.top.map((r, i) => row(r, i, false)).join("")}</div>
+  <p class="rk-note" style="margin-top:12px">A streak is consecutive regular-season games the player played, even across seasons. Covers players on 2026-27 rosters. Updated ${esc(D.updated)}.</p>`;
 }
 let AT = { st: "PTS", mode: "tot", d: null };
 async function renderAllTime() {
