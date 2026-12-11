@@ -583,8 +583,8 @@ def ch_pies():
         d_ = [r["sh"][i] - avg[i] for i in range(3)]
         r["st"] = max(range(3), key=lambda i: d_[i]); r["wk"] = min(range(3), key=lambda i: d_[i])
         o.append(f'<text x="{cx}" y="{cy+R+34}" fill="#fff" font-size="23" font-weight="800" text-anchor="middle">{r["ppg"]:.1f} PPG</text>')
-        o.append(f'<text x="{cx}" y="{cy+R+62}" fill="#34d399" font-size="20" font-weight="700" text-anchor="middle">Strength: {LAB[r["st"]].lower()}</text>')
-        o.append(f'<text x="{cx}" y="{cy+R+86}" fill="#fbbf24" font-size="20" font-weight="700" text-anchor="middle">Lighter on: {LAB[r["wk"]].lower()}</text>')
+        o.append(f'<text x="{cx}" y="{cy+R+62}" fill="{COL[r["st"]]}" font-size="20" font-weight="700" text-anchor="middle">Strength: {LAB[r["st"]].lower()}</text>')
+        o.append(f'<text x="{cx}" y="{cy+R+86}" fill="{COL[r["wk"]]}" font-size="20" font-weight="700" text-anchor="middle">Lighter on: {LAB[r["wk"]].lower()}</text>')
     o.append("</svg>")
     for r in top[:3]:
         st, wk = r["st"], r["wk"]
