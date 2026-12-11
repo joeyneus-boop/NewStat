@@ -469,7 +469,75 @@ def ch_defstyle():
     return ("Two ways to build<br>an elite defense", "Making shots hard vs forcing turnovers · dashed lines = league average", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "def style")
 
 
-CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle]
+def line_svg(series, xt, yt, W=960, H=790, ylo=None):
+    """series: list of dict(name,color,pts=[(x,y)...]). Lines with a dot + label at the end of each."""
+    L, R, T, B = 98, 150, 20, 66
+    xs = [x for s_ in series for x, _ in s_["pts"]]; ys = [y for s_ in series for _, y in s_["pts"]]
+    xl, xh = min(xs), max(xs); yl, yh = (min(ys) if ylo is None else ylo), max(ys)
+    yp = (yh - yl) * 0.08; yh += yp; yl = max(0, yl - yp) if ylo is None else ylo
+    sx = lambda v: L + (v - xl) / ((xh - xl) or 1) * (W - L - R); sy = lambda v: H - B - (v - yl) / ((yh - yl) or 1) * (H - T - B)
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter,Helvetica,Arial,sans-serif">']
+    for v in nice_ticks(yl, yh):
+        o.append(f'<line x1="{L}" y1="{sy(v):.1f}" x2="{W-R}" y2="{sy(v):.1f}" stroke="#ffffff" stroke-opacity=".08"/><text x="{L-12}" y="{sy(v)+7:.1f}" fill="#8995ad" font-size="22" font-weight="600" text-anchor="end">{v:g}</text>')
+    for v in nice_ticks(xl, xh):
+        o.append(f'<text x="{sx(v):.1f}" y="{H-B+30}" fill="#8995ad" font-size="22" font-weight="600" text-anchor="middle">{v:g}</text>')
+    o.append(f'<text x="{(L+W-R)/2:.0f}" y="{H-10}" fill="#8995ad" font-size="22" font-weight="700" text-anchor="middle">{html.escape(xt)}</text>')
+    o.append(f'<text transform="translate(26 {(T+H-B)/2:.0f}) rotate(-90)" fill="#8995ad" font-size="22" font-weight="700" text-anchor="middle">{html.escape(yt)}</text>')
+    ends = []
+    for s_ in series:
+        d = " ".join(f'{"M" if i == 0 else "L"}{sx(x):.1f},{sy(y):.1f}' for i, (x, y) in enumerate(s_["pts"]))
+        o.append(f'<path d="{d}" fill="none" stroke="{s_["color"]}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>')
+        ends.append([sx(s_["pts"][-1][0]), sy(s_["pts"][-1][1]), s_])
+    ly = None
+    for e in sorted(ends, key=lambda e: e[1]):               # keep end labels from overlapping
+        e.append(e[1] if ly is None or e[1] - ly >= 30 else ly + 30); ly = e[3]
+    for cx, cy, s_, ty in ends:
+        o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="12" fill="{s_["color"]}" stroke="#0b1220" stroke-width="3" data-t="{html.escape(s_["name"])}"/>')
+        o.append(f'<text x="{cx+22:.1f}" y="{ty+7:.1f}" fill="#fff" font-size="22" font-weight="800" text-anchor="start" stroke="#0b1220" stroke-width="5" paint-order="stroke">{html.escape(s_["name"])}</text>')
+    o.append("</svg>")
+    return "".join(o)
+
+
+def ch_rookies():
+    CALLS.clear()
+    ps = json.load(open("data/player_seasons.json"))["players"]
+    cur = max(int(y[0]) for v in ps.values() for y in v[3])
+    rows = []
+    for pid, v in ps.items():
+        if v[2] != cur - 1:
+            continue
+        try:
+            d = json.load(open(f"data/glog/{pid}.json"))
+        except OSError:
+            continue
+        g = [x for x in d["g"] if x[2] == "R" and x[1] == cur]
+        pts = [x[d["keys"].index("PTS")] or 0 for x in g]
+        if len(pts) >= 12:
+            rows.append((sum(pts) / len(pts), v[0], pts))
+    rows.sort(reverse=True)
+    top = rows[:4]
+    PAL = ["#ff7a2f", "#34d399", "#60a5fa", "#f472b6"]
+    series = []
+    for (avg, name, pts), col in zip(top, PAL):
+        roll = [(i + 1, sum(pts[i - 4:i + 1]) / 5) for i in range(4, len(pts))]
+        series.append(dict(name=name.split(" ", 1)[-1], color=col, pts=roll, full=name, avg=avg, n=len(pts), last=roll[-1][1], hi=max(r[1] for r in roll)))
+    lead = series[0]
+    take = (f'{join_names([f"{s_["name"]} ({s_["avg"]:.1f})" for s_ in series])} lead the rookie class in points per game. '
+            f'{max(series, key=lambda s_: s_["hi"])["name"]} has had the highest 5-game run at {max(s_["hi"] for s_ in series):.1f} points per game.')
+    best = max(series, key=lambda s_: s_["hi"])
+    call(lead["name"], lead["full"], f'{lead["avg"]:.1f} PPG', f'Leads all rookies in scoring over {lead["n"]} games. The line is his rolling 5-game average.')
+    for s_ in series[1:3]:
+        call(s_["name"], s_["full"], f'{s_["avg"]:.1f} PPG', f'{s_["avg"]:.1f} points per game over {s_["n"]} games, with a best 5-game run of {s_["hi"]:.1f}.')
+    FUN_CAP["rookies"] = (
+        f"The rookie scoring race \U0001F4C8\n\nRolling 5-game scoring average for the top rookies this season:\n\n" +
+        "\n".join(f"{i + 1}. {s_['full']}: {s_['avg']:.1f} PPG (best 5-game run {s_['hi']:.1f})" for i, s_ in enumerate(series)) +
+        f"\n\nWho wins Rookie of the Year? Tell us below. Stats through {upd}, ESPN. More at newstat.app (link in bio).",
+        f"The rookie scoring race \U0001F4C8 {lead['full']} leads at {lead['avg']:.1f} PPG.\n\nnewstat.app", "")
+    svg = line_svg(series, "Games played", "Points (5-game average)", ylo=int(min(min(y for _, y in s_["pts"]) for s_ in series) // 5 * 5))
+    return ("The rookie<br>scoring race", "Rolling 5-game points per game · top four rookies", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "rookies")
+
+
+CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies]
 
 
 # ---------------- fun / in-depth posts ----------------
@@ -665,7 +733,7 @@ def fn_lebron():
     return ("LeBron's greatest<br>shooting stretch?", f"Is this his best {N}-game 3-point run ever? Regular season 3P%", body, take, f"Stats: ESPN · through {through}", "lebron")
 
 FUN = [fn_risers, fn_twins, fn_mystery, fn_five, fn_lebron]
-FUN_KEYS = ("risers", "twins", "mystery", "five", "lebron", "team0", "team1", "team2")
+FUN_KEYS = ("risers", "twins", "mystery", "five", "lebron", "rookies", "team0", "team1", "team2")
 
 PALETTES = [
     ("#ff7a2f", "255,122,47", "#0b1220", "#142241"),
@@ -780,7 +848,7 @@ def main():
         take = list_takeaway(rows, key)
         doc = page(title, sub, rows[:8], foot, lineup, take)
     doc = recolor(doc, {"team0": 4, "team1": 1, "team2": 0}.get(key, ordn))
-    if is_chart and CALLS:
+    if (is_chart or key == "rookies") and CALLS:
         doc = doc.replace("<div class=bar>", '<script type="application/json" id=calls>' + json.dumps(CALLS).replace("</", "<\\/") + "</script><div class=bar>", 1)
     os.makedirs("posts", exist_ok=True)
     open("posts/_p.html", "w").write(doc)
