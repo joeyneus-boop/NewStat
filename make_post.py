@@ -577,9 +577,9 @@ def ch_pies():
                 m = (a + b) / 2; tx, ty = p(m, (R + r0) / 2)
                 o.append(f'<text x="{tx:.1f}" y="{ty+8:.1f}" fill="#0b1220" font-size="22" font-weight="800" text-anchor="middle">{f*100:.0f}%</text>')
             a = b
-        nm = r["name"].split(" ", 1)[-1]; r["short"] = nm
+        nm = {"Victor Wembanyama": "Wemby", "Shai Gilgeous-Alexander": "SGA"}.get(r["name"]) or r["name"].split(" ", 1)[-1]; r["short"] = nm
         o.append(f'<circle cx="{cx}" cy="{cy}" r="{r0-3}" fill="#0b1220" data-t="{html.escape(r["name"])}"/>')
-        o.append(f'<text x="{cx}" y="{cy+8}" fill="#fff" font-size="{24 if len(nm) <= 6 else 19 if len(nm) <= 9 else 14}" font-weight="800" text-anchor="middle" stroke="#0b1220" stroke-width="4" paint-order="stroke">{html.escape(nm)}</text>')
+        o.append(f'<text x="{cx}" y="{cy+8}" fill="#fff" font-size="{26 if len(nm) <= 6 else 22 if len(nm) <= 9 else 16}" font-weight="800" text-anchor="middle" stroke="#0b1220" stroke-width="4" paint-order="stroke">{html.escape(nm)}</text>')
         d_ = [r["sh"][i] - avg[i] for i in range(3)]
         r["st"] = max(range(3), key=lambda i: d_[i]); r["wk"] = min(range(3), key=lambda i: d_[i])
         o.append(f'<text x="{cx}" y="{cy+R+34}" fill="#fff" font-size="23" font-weight="800" text-anchor="middle">{r["ppg"]:.1f} PPG</text>')
