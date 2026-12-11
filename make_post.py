@@ -580,23 +580,24 @@ def ch_pies():
         nm = {"Victor Wembanyama": "Wemby", "Shai Gilgeous-Alexander": "SGA"}.get(r["name"]) or r["name"].split(" ", 1)[-1]; r["short"] = nm
         o.append(f'<circle cx="{cx}" cy="{cy}" r="{r0-3}" fill="#0b1220" data-t="{html.escape(r["name"])}"/>')
         o.append(f'<text x="{cx}" y="{cy+8}" fill="#fff" font-size="{26 if len(nm) <= 6 else 22 if len(nm) <= 9 else 16}" font-weight="800" text-anchor="middle" stroke="#0b1220" stroke-width="4" paint-order="stroke">{html.escape(nm)}</text>')
-        d_ = [r["sh"][i] - avg[i] for i in range(3)]
-        r["st"] = max(range(3), key=lambda i: d_[i]); r["wk"] = min(range(3), key=lambda i: d_[i])
+        o_ = sorted(range(3), key=lambda i: -r["sh"][i])
+        r["st"] = o_[0]; r["wk"] = o_[2]; r["both"] = (r["sh"][o_[0]] - r["sh"][o_[1]]) < .04
+        r["top"] = [o_[0], o_[1]] if r["both"] else [o_[0]]
         o.append(f'<text x="{cx}" y="{cy+R+34}" fill="#fff" font-size="23" font-weight="800" text-anchor="middle">{r["ppg"]:.1f} PPG</text>')
-        o.append(f'<text x="{cx}" y="{cy+R+62}" fill="{COL[r["st"]]}" font-size="20" font-weight="700" text-anchor="middle">Strength: {LAB[r["st"]].lower()}</text>')
-        o.append(f'<text x="{cx}" y="{cy+R+86}" fill="{COL[r["wk"]]}" font-size="20" font-weight="700" text-anchor="middle">Lighter on: {LAB[r["wk"]].lower()}</text>')
+        t1 = ' <tspan fill="#cbd5e1">+</tspan> '.join(f'<tspan fill="{COL[i]}">{LAB[i].lower()}</tspan>' for i in r["top"])
+        o.append(f'<text x="{cx}" y="{cy+R+62}" fill="#cbd5e1" font-size="20" font-weight="700" text-anchor="middle">{"Balanced" if r["both"] else "Mostly"}: {t1}</text>')
+        o.append(f'<text x="{cx}" y="{cy+R+86}" fill="#cbd5e1" font-size="20" font-weight="700" text-anchor="middle">Smallest share: <tspan fill="{COL[r["wk"]]}">{LAB[r["wk"]].lower()}</tspan></text>')
     o.append("</svg>")
+    def desc(r):
+        return " and ".join(f'{LAB[i].lower()} ({r["sh"][i]*100:.0f}%)' for i in r["top"])
     for r in top[:3]:
-        st, wk = r["st"], r["wk"]
-        call(r["short"], r["name"], f'{r["sh"][st]*100:.0f}% from {LAB[st].lower()}', f'League average is {avg[st]*100:.0f}%. Only {r["sh"][wk]*100:.0f}% of the points come from {LAB[wk].lower()} (league {avg[wk]*100:.0f}%).')
-    lead = top[0]
-    take = (f'Every scorer builds points differently. {lead["short"]} gets {lead["sh"][lead["st"]]*100:.0f}% of the points from {LAB[lead["st"]].lower()}, '
-            f'against a league average of {avg[lead["st"]]*100:.0f}%.')
+        call(r["short"], r["name"], ("Balanced scorer" if r["both"] else "Mostly " + LAB[r["st"]].lower()), f'{desc(r)} are the biggest sources of his points. League average: {avg[0]*100:.0f}% threes, {avg[1]*100:.0f}% twos, {avg[2]*100:.0f}% free throws.')
+    take = "Every scorer builds points differently: " + "; ".join(f'{r["short"]} gets most from {desc(r)}' for r in top[:3]) + "."
     FUN_CAP["pies"] = (
         "Where do the points come from? \U0001F967\n\nShare of points from threes, twos and free throws for the top scorers this season:\n\n" +
-        "\n".join(f"{r['name']} ({r['ppg']:.1f} PPG): strength is {LAB[r['st']].lower()} ({r['sh'][r['st']]*100:.0f}%), lighter on {LAB[r['wk']].lower()} ({r['sh'][r['wk']]*100:.0f}%)" for r in top) +
+        "\n".join(f"{r['name']} ({r['ppg']:.1f} PPG): {'balanced between' if r['both'] else 'mostly'} {desc(r)}" for r in top) +
         f"\n\nLeague average: {avg[0]*100:.0f}% threes, {avg[1]*100:.0f}% twos, {avg[2]*100:.0f}% free throws.\n\nWhose scoring recipe is your favorite? \U0001F447 Stats through {upd}, ESPN. More at newstat.app (link in bio).",
-        f"Where the points come from \U0001F967 {lead['name']} leans on {LAB[lead['st']].lower()} ({lead['sh'][lead['st']]*100:.0f}%).\n\nnewstat.app", "")
+        f"Where the points come from \U0001F967 Four top scorers, four different recipes.\n\nnewstat.app", "")
     return ("Where the points<br>come from", "Share of points: threes, twos, free throws · top 4 scorers", "".join(o), take, f"Stats: ESPN · 2026-27 regular season, through {upd}", "pies")
 
 
