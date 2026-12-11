@@ -537,7 +537,70 @@ def ch_rookies():
     return ("The rookie<br>scoring race", "Rolling 5-game points per game · top four rookies", svg, take, f"Stats: ESPN · 2026-27, through {upd}", "rookies")
 
 
-CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies]
+def ch_pies():
+    import math
+    CALLS.clear()
+    ps = json.load(open("data/player_seasons.json"))["players"]
+    cur = max(int(y[0]) for v in ps.values() for y in v[3])
+    rows = []
+    for pid, v in ps.items():
+        try:
+            d = json.load(open(f"data/glog/{pid}.json"))
+        except OSError:
+            continue
+        k = d["keys"]; ix = {n: k.index(n) for n in ("PTS", "FGM", "FG3M", "FTM")}
+        g = [x for x in d["g"] if x[2] == "R" and x[1] == cur]
+        if len(g) < 12:
+            continue
+        sm = lambda n: sum((x[ix[n]] or 0) for x in g)
+        t3 = 3 * sm("FG3M"); t2 = 2 * (sm("FGM") - sm("FG3M")); ft = sm("FTM"); tot = t3 + t2 + ft
+        if tot:
+            rows.append(dict(name=v[0], ppg=sm("PTS") / len(g), n=len(g), sh=[t3 / tot, t2 / tot, ft / tot]))
+    avg = [sum(r["sh"][i] for r in rows) / len(rows) for i in range(3)]
+    top = sorted(rows, key=lambda r: -r["ppg"])[:4]
+    LAB = ["Threes", "Twos", "Free throws"]; COL = ["#ff7a2f", "#60a5fa", "#34d399"]
+    W, H = 960, 790
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter,Helvetica,Arial,sans-serif">']
+    for i in range(3):
+        x = 120 + i * 270
+        o.append(f'<rect x="{x}" y="14" width="22" height="22" rx="5" fill="{COL[i]}"/><text x="{x+32}" y="32" fill="#cbd5e1" font-size="22" font-weight="700">{LAB[i]}</text>')
+    for n, r in enumerate(top):
+        cx = 240 + (n % 2) * 480; cy = 50 + (n // 2) * 370 + 150; R, r0 = 125, 60
+        a = -math.pi / 2
+        for i, f in enumerate(r["sh"]):
+            b = a + f * 2 * math.pi
+            big = 1 if f > .5 else 0
+            p = lambda ang, rad: (cx + rad * math.cos(ang), cy + rad * math.sin(ang))
+            x1, y1 = p(a, R); x2, y2 = p(b, R); x3, y3 = p(b, r0); x4, y4 = p(a, r0)
+            o.append(f'<path d="M{x1:.1f},{y1:.1f} A{R},{R} 0 {big} 1 {x2:.1f},{y2:.1f} L{x3:.1f},{y3:.1f} A{r0},{r0} 0 {big} 0 {x4:.1f},{y4:.1f} Z" fill="{COL[i]}" stroke="#0b1220" stroke-width="3"/>')
+            if f >= .08:
+                m = (a + b) / 2; tx, ty = p(m, (R + r0) / 2)
+                o.append(f'<text x="{tx:.1f}" y="{ty+8:.1f}" fill="#0b1220" font-size="22" font-weight="800" text-anchor="middle">{f*100:.0f}%</text>')
+            a = b
+        nm = r["name"].split(" ", 1)[-1]; r["short"] = nm
+        o.append(f'<circle cx="{cx}" cy="{cy}" r="{r0-3}" fill="#0b1220" data-t="{html.escape(r["name"])}"/>')
+        o.append(f'<text x="{cx}" y="{cy+8}" fill="#fff" font-size="{24 if len(nm) <= 6 else 19 if len(nm) <= 9 else 14}" font-weight="800" text-anchor="middle" stroke="#0b1220" stroke-width="4" paint-order="stroke">{html.escape(nm)}</text>')
+        d_ = [r["sh"][i] - avg[i] for i in range(3)]
+        r["st"] = max(range(3), key=lambda i: d_[i]); r["wk"] = min(range(3), key=lambda i: d_[i])
+        o.append(f'<text x="{cx}" y="{cy+R+34}" fill="#fff" font-size="23" font-weight="800" text-anchor="middle">{r["ppg"]:.1f} PPG</text>')
+        o.append(f'<text x="{cx}" y="{cy+R+62}" fill="#34d399" font-size="20" font-weight="700" text-anchor="middle">Strength: {LAB[r["st"]].lower()}</text>')
+        o.append(f'<text x="{cx}" y="{cy+R+86}" fill="#fbbf24" font-size="20" font-weight="700" text-anchor="middle">Lighter on: {LAB[r["wk"]].lower()}</text>')
+    o.append("</svg>")
+    for r in top[:3]:
+        st, wk = r["st"], r["wk"]
+        call(r["short"], r["name"], f'{r["sh"][st]*100:.0f}% from {LAB[st].lower()}', f'League average is {avg[st]*100:.0f}%. Only {r["sh"][wk]*100:.0f}% of the points come from {LAB[wk].lower()} (league {avg[wk]*100:.0f}%).')
+    lead = top[0]
+    take = (f'Every scorer builds points differently. {lead["short"]} gets {lead["sh"][lead["st"]]*100:.0f}% of the points from {LAB[lead["st"]].lower()}, '
+            f'against a league average of {avg[lead["st"]]*100:.0f}%.')
+    FUN_CAP["pies"] = (
+        "Where do the points come from? \U0001F967\n\nShare of points from threes, twos and free throws for the top scorers this season:\n\n" +
+        "\n".join(f"{r['name']} ({r['ppg']:.1f} PPG): strength is {LAB[r['st']].lower()} ({r['sh'][r['st']]*100:.0f}%), lighter on {LAB[r['wk']].lower()} ({r['sh'][r['wk']]*100:.0f}%)" for r in top) +
+        f"\n\nLeague average: {avg[0]*100:.0f}% threes, {avg[1]*100:.0f}% twos, {avg[2]*100:.0f}% free throws.\n\nWhose scoring recipe is your favorite? \U0001F447 Stats through {upd}, ESPN. More at newstat.app (link in bio).",
+        f"Where the points come from \U0001F967 {lead['name']} leans on {LAB[lead['st']].lower()} ({lead['sh'][lead['st']]*100:.0f}%).\n\nnewstat.app", "")
+    return ("Where the points<br>come from", "Share of points: threes, twos, free throws · top 4 scorers", "".join(o), take, f"Stats: ESPN · 2026-27 regular season, through {upd}", "pies")
+
+
+CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies, ch_pies]
 
 
 # ---------------- fun / in-depth posts ----------------
@@ -733,7 +796,7 @@ def fn_lebron():
     return ("LeBron's greatest<br>shooting stretch?", f"Is this his best {N}-game 3-point run ever? Regular season 3P%", body, take, f"Stats: ESPN · through {through}", "lebron")
 
 FUN = [fn_risers, fn_twins, fn_mystery, fn_five, fn_lebron]
-FUN_KEYS = ("risers", "twins", "mystery", "five", "lebron", "rookies", "team0", "team1", "team2")
+FUN_KEYS = ("risers", "twins", "mystery", "five", "lebron", "rookies", "pies", "team0", "team1", "team2")
 
 PALETTES = [
     ("#ff7a2f", "255,122,47", "#0b1220", "#142241"),
@@ -848,7 +911,7 @@ def main():
         take = list_takeaway(rows, key)
         doc = page(title, sub, rows[:8], foot, lineup, take)
     doc = recolor(doc, {"team0": 4, "team1": 1, "team2": 0}.get(key, ordn))
-    if (is_chart or key == "rookies") and CALLS:
+    if (is_chart or key in ("rookies", "pies")) and CALLS:
         doc = doc.replace("<div class=bar>", '<script type="application/json" id=calls>' + json.dumps(CALLS).replace("</", "<\\/") + "</script><div class=bar>", 1)
     os.makedirs("posts", exist_ok=True)
     open("posts/_p.html", "w").write(doc)
