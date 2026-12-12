@@ -111,6 +111,65 @@ function render(t){
   document.getElementById('end').style.opacity=clamp((t-tEndCard)/.35);
 }
 window.render=render;render(0);
+// ---- "whoosh" mode: long ranked list scrolled top to bottom
+const FW=document.getElementById('fullw');
+if(FW){
+  const ST=document.getElementById('st'),FIN=document.getElementById('fin'),VH=790;
+  FW.style.display='block';ST.style.display='none';
+  const maxS=FIN.scrollHeight-VH;
+  const hot=[...FIN.querySelectorAll('[data-hot]')].sort((a,b)=>a.offsetTop-b.offsetTop);
+  const mid=r=>clamp(r.offsetTop+r.offsetHeight/2-VH/2,0,maxS);
+  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('width','0');sv.setAttribute('height','0');sv.style.position='absolute';
+  sv.innerHTML='<filter id="mb" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur id="mbs" stdDeviation="0 0"/></filter>';document.body.appendChild(sv);
+  const mbs=document.getElementById('mbs');
+  const lines=document.createElement('div');lines.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 14px,rgba(255,255,255,.35) 14px 17px,rgba(255,255,255,0) 17px 41px,rgba(255,255,255,.2) 41px 42px)';FW.appendChild(lines);
+  const tW=3.6,dW=1.15,tB=tW+dW,tH1=tB+1.9,tH2=tH1+1.0+2.5,tS=tH2+1.0+2.5;
+  const e4=x=>{x=clamp(x);return x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2};
+  const pos=t=>{
+    if(t<tW)return 0;
+    if(t<tB){const k=clamp((t-tW)/dW);return maxS*e4(k)}
+    if(t<tH1)return maxS+(t<tB+.25?-18*Math.sin(Math.PI*(t-tB)/.25):0);
+    if(t<tH1+1.0){return maxS+(mid(hot[0])-maxS)*eio((t-tH1)/1.0)}
+    if(t<tH2)return mid(hot[0]);
+    if(t<tH2+1.0)return mid(hot[0])+(mid(hot[1])-mid(hot[0]))*eio((t-tH2)/1.0);
+    return mid(hot[1]);};
+  const tTake2=tS+.4,tTE=tTake2+.4+Math.max(3.2,takeTxt.length/30),tEnd2=tTE+2.6,TOT=tEnd2+1.7;
+  window.TOTAL=TOT;
+  window.EVENTS=[{t:tW-.1,k:'whoosh'},{t:tB,k:'zoom'},{t:tH1+1.0,k:'zoom'},{t:tH2+1.0,k:'zoom'},{t:tTake2,k:'take'},{t:T.intro+.1,k:'pop'},{t:tEnd2,k:'end'}];
+  function renderFull(t){
+    document.getElementById('g1').style.transform=`translate(${150+Math.sin(t*.8)*120}px,${200+Math.cos(t*.6)*80}px)`;
+    document.getElementById('g2').style.transform=`translate(${450+Math.cos(t*.5)*120}px,${1100+Math.sin(t*.7)*100}px)`;
+    document.querySelector('#prog i').style.width=(100*clamp(t/TOT))+'%';
+    fixed.forEach((e,i)=>{const k=eb((t-i*.12)/.5);e.style.opacity=clamp((t-i*.12)/.25);e.style.transform=`translateY(${(1-k)*40}px)`});
+    const showFull=t<tS;FW.style.display=showFull?'block':'none';ST.style.display=showFull?'none':'block';
+    CH0.style.opacity=clamp((t-T.intro)/.3);CH0.firstElementChild.style.opacity=1;CH0.firstElementChild.style.transform='none';
+    const p=pos(t),v=Math.abs(pos(t+.012)-pos(t-.012))/.024;
+    FIN.style.transform=`translateY(${-p}px)`;
+    const bl=clamp(v/190,0,34);mbs.setAttribute('stdDeviation','0 '+bl.toFixed(1));FIN.style.filter=bl>.8?'url(#mb)':'none';
+    lines.style.opacity=clamp(v/2600,0,.9);
+    [...FIN.children].forEach((r,i)=>{if(t<tW){const d=T.intro+i*.09,k=eb((t-d)/.45);r.style.opacity=clamp((t-d)/.2);r.style.transform=`translateX(${(1-k)*120}px)`}else{r.style.opacity=1;r.style.transform='none'}});
+    // camera shake while whooshing
+    const sh=clamp(v/1800,0,1)*7;
+    post.style.transform=`translate(${Math.sin(t*95)*sh}px,${Math.cos(t*83)*sh}px)`;
+    // highlight hot rows
+    hot.forEach((r,i)=>{const a=i?tH2+1.0:tH1+1.0,b=i?tS:tH2;r.style.boxShadow=(t>=a&&t<b)?'0 0 0 4px #ff7a2f,0 0 50px rgba(255,122,47,.7)':'none'});
+    let h='';
+    if(t<T.intro+T.reveal)h=`<div class="a">DAILY NEW-STAT</div><div class="b" style="font-size:60px;opacity:${clamp((t-.3)/.3)}">Best defense in the league</div>`;
+    else if(t<tW)h=`<div class="a">#1 DEFENSE</div><div class="b">${FW.dataset.top}</div><div class="c">Now watch how far down it goes</div>`;
+    else if(t<tB-.05){const z=Math.sin(Math.PI*clamp((t-tW)/dW));h=`<div class="b" style="font-size:${84+30*z}px;color:#ff7a2f;letter-spacing:.02em;transform:scaleX(${1+.15*z})">WHOOOOOOSH</div>`}
+    else if(t<tH1)h=`<div class="a">ALL THE WAY DOWN</div><div class="b">${FW.dataset.bot}</div><div class="c">${FW.dataset.bc}</div>`;
+    else if(t<tS){const i=t<tH2?0:1,r=hot[i],a=i?tH2+1.0:tH1+1.0;h=`<div class="a">${r.dataset.hot==='A'?'OFFENSE FIRST':'DEFENSE FIRST'}</div><div class="b" style="transform:scale(${.6+.4*eb((t-a)/.4)})">${r.dataset.name}</div><div class="c">${r.dataset.c}</div><div class="d">${r.dataset.d}</div>`}
+    else if(t>=tTake2-.2)h=`<div class="a">THE TAKEAWAY</div>`;
+    else h=`<div class="a">TWO PLAYERS, TWO WORLDS</div>`;
+    cap.innerHTML=h;
+    const k=eb((t-tTake2)/.55);TAKE.style.opacity=t>=tTake2-.05?clamp((t-tTake2)/.2):0;TAKE.style.transform=`translateY(${(1-k)*260}px)`;
+    const n=Math.floor(clamp((t-tTake2-.4)/(tTE-tTake2-.4))*takeTxt.length);TAKE.innerHTML='<div><i>TAKEAWAY</i>'+takeTxt.slice(0,n).replace(/</g,'&lt;')+'</div>';
+    document.getElementById('end').style.opacity=clamp((t-tEnd2)/.35);
+  }
+  const CH0=post.querySelector('.chart');
+  window.render=renderFull;renderFull(0);
+}
+
 </script></body></html>'''
 
 def build_stage():
@@ -173,6 +232,12 @@ def make_music(total, events, path):
         i0 = int(e["t"] * SR)
         if e["k"] in ("zoom", "pop"):
             tt = np.arange(int(SR*.18))/SR; s = np.sin(2*np.pi*(700+900*tt/.18)*tt)*np.exp(-tt*16)*.22
+        elif e["k"] == "whoosh":
+            tt = np.arange(int(SR*1.5))/SR; x = rng.standard_normal(len(tt)); env = np.sin(np.pi*np.clip(tt/1.3, 0, 1))**1.5
+            y = np.zeros_like(x); lp = 0.0
+            for i_ in range(len(x)):                       # swept one-pole filter: rising then falling
+                a_ = .03 + .6*env[i_]; lp += a_*(x[i_]-lp); y[i_] = x[i_]-lp if i_ > len(x)*.4 else lp
+            s = y*env*.55 + np.sin(2*np.pi*(120+500*env)*tt)*env*.12
         elif e["k"] == "take":
             tt = np.arange(int(SR*.45))/SR; s = rng.standard_normal(len(tt)) * np.sin(np.pi*tt/.45)**2 * .10; s = lowpass(s, 2500)
         else:
@@ -192,7 +257,7 @@ def main():
         b = pw.chromium.launch(); pg = b.new_page(viewport={"width": W, "height": Hh})
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto("file://" + os.path.abspath("_stage.html")); pg.wait_for_timeout(1500)
-        total = pg.evaluate("TOTAL"); events = pg.evaluate("EVENTS")
+        total = pg.evaluate("window.TOTAL"); events = pg.evaluate("window.EVENTS")
         print("video length", round(total, 1), "s, callouts:", sum(1 for e in events if e["k"] == "zoom"), errs)
         n = int(round(total * FPS))
         ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(FPS), "-c:v", "mjpeg", "-i", "-",

@@ -797,44 +797,58 @@ def fn_lebron():
     return ("LeBron's greatest<br>shooting stretch?", f"Is this his best {N}-game 3-point run ever? Regular season 3P%", body, take, f"Stats: ESPN · through {through}", "lebron")
 
 def fn_drop():
-    """Steals + blocks per game ranked top to bottom, with an offense-first and a defense-first player highlighted."""
-    pool = sorted([p for p in qual if p["GP"] >= 12], key=lambda p: -(p["STL"] + p["BLK"]))
-    n = len(pool); st = lambda p: p["STL"] + p["BLK"]
-    bot = pool[int(n * .75):]
-    A = max(bot, key=lambda p: p["PTS"])                       # big scorer, few stocks
-    half = sorted(p["PTS"] for p in pool)[n // 2]
-    B = max((p for p in pool if p["PTS"] <= half and p is not A), key=st)  # defense first, modest scoring
-    ia, ib = pool.index(A), pool.index(B)
-    keep = {0, 1, 2, n - 1, ia, ib}
-    k = 0
-    for f in (.1, .2, .35, .5, .65, .8, .9):
-        keep.add(int(n * f))
-    idx = sorted(keep)
-    while len(idx) > 11:
-        idx.pop(min((i for i in range(1, len(idx) - 1) if idx[i] not in (ia, ib)), key=lambda i: idx[i + 1] - idx[i - 1]))
-    mx = st(pool[0]); out = []
-    for pos, i in enumerate(idx):
-        p = pool[i]; hot = i in (ia, ib); f = pos / (len(idx) - 1)
-        r_, g_, b_ = int(52 + (248 - 52) * f), int(211 + (113 - 211) * f), int(153 + (113 - 153) * f)
-        col = f"#{r_:02x}{g_:02x}{b_:02x}"
-        w = max(st(p) / mx * 100, 3)
-        tag = f' · {p["PTS"]:.1f} PPG' if hot else ""
+    """Defensive rating ranked top to bottom (static: 8 rows + two-player panel; the video scrolls the full list)."""
+    pool = sorted([p for p in qual if p.get("DRTG") and p.get("ORTG") and p["GP"] >= 12 and p["MIN"] >= 20], key=lambda p: p["DRTG"])
+    n = len(pool)
+    drk = {id(p): i + 1 for i, p in enumerate(pool)}
+    ork = {id(p): i + 1 for i, p in enumerate(sorted(pool, key=lambda p: -p["ORTG"]))}
+    A = min((p for p in pool if drk[id(p)] > n * .7), key=lambda p: ork[id(p)])          # elite offense, weaker defense
+    B = min((p for p in pool if ork[id(p)] > n * .6 and p is not A), key=lambda p: drk[id(p)])   # elite defense, quieter offense
+    ia, ib = drk[id(A)] - 1, drk[id(B)] - 1
+    lo, hi = pool[0]["DRTG"], pool[-1]["DRTG"]
+    def col(i):
+        f = i / (n - 1)
+        return f"#{int(52 + 196 * f):02x}{int(211 - 98 * f):02x}{int(153 - 40 * f):02x}"
+    def row(i, h, fs, hot=False, full=False):
+        p = pool[i]; c = col(i); w = max((hi - p["DRTG"]) / (hi - lo) * 100, 3)
         bg = "background:rgba(255,122,47,.20);outline:3px solid #ff7a2f;" if hot else "background:rgba(255,255,255,.05);"
-        out.append(f'<div class=dr style="display:flex;align-items:center;height:64px;margin-bottom:6px;border-radius:14px;padding:0 14px;{bg}">'
-                   f'<div style="width:78px;font-size:24px;font-weight:800;color:#8995ad">#{i + 1}</div>'
-                   f'<div style="width:300px;min-width:0"><div style="font-size:25px;font-weight:800;color:#fff;white-space:nowrap">{html.escape(last(p))}</div>'
-                   f'<div style="font-size:16px;font-weight:600;color:#8995ad">{p["TEAM"]}{tag}</div></div>'
-                   f'<div style="flex:1;height:38px;border-radius:10px;background:rgba(255,255,255,.06)"><div style="height:38px;border-radius:10px;width:{w:.1f}%;background:linear-gradient(90deg,{col},{col}aa);box-shadow:0 0 18px {col}66"></div></div>'
-                   f'<div style="width:84px;text-align:right;font-size:30px;font-weight:900;color:{col}">{st(p):.1f}</div></div>')
-    take = (f'{last(A)} scores {A["PTS"]:.1f} a game but ranks #{ia + 1} of {n} in steals + blocks ({st(A):.1f}). '
-            f'{last(B)} is #{ib + 1} on that list ({st(B):.1f}) and averages {B["PTS"]:.1f} points. Two ends, two different games.')
+        who = "A" if p is A else "B" if p is B else ""
+        at = f' data-hot="{who}" data-name="{html.escape(last(p))}" data-c="Defense #{i + 1} · Offense #{ork[id(p)]}" data-d="{p["DRTG"]:.1f} defensive rating · {p["ORTG"]:.1f} offensive rating"' if (full and who) else ""
+        return (f'<div class=dr{at} style="display:flex;align-items:center;height:{h}px;margin-bottom:{6 if h > 56 else 4}px;border-radius:14px;padding:0 14px;{bg}">'
+                f'<div style="width:78px;font-size:{fs-4}px;font-weight:800;color:#8995ad">#{i + 1}</div>'
+                f'<div style="width:290px;min-width:0"><div style="font-size:{fs}px;font-weight:800;color:#fff;white-space:nowrap">{html.escape(last(p))}</div>'
+                f'<div style="font-size:15px;font-weight:600;color:#8995ad">{p["TEAM"]}</div></div>'
+                f'<div style="flex:1;height:{h - 26}px;border-radius:10px;background:rgba(255,255,255,.06)"><div style="height:100%;border-radius:10px;width:{w:.1f}%;background:linear-gradient(90deg,{c},{c}aa);box-shadow:0 0 14px {c}66"></div></div>'
+                f'<div style="width:96px;text-align:right;font-size:{fs + 2}px;font-weight:900;color:{c}">{p["DRTG"]:.1f}</div></div>')
+    keep = {0, 1, n - 1, ia, ib, int(n * .25), int(n * .5), int(n * .75)}
+    idx = sorted(keep)
+    while len(idx) > 8:
+        idx.pop(min((i for i in range(1, len(idx) - 1) if idx[i] not in (ia, ib)), key=lambda i: idx[i + 1] - idx[i - 1]))
+    st = "".join(row(i, 70, 26, i in (ia, ib)) for i in idx)
+    def card(p, tag):
+        o_, d_ = ork[id(p)], drk[id(p)]
+        def bar(lab, rk, c):
+            pc = (1 - (rk - 1) / (n - 1)) * 100
+            return (f'<div style="display:flex;align-items:center;margin-top:12px"><div style="width:96px;font-size:19px;font-weight:700;color:#8995ad">{lab}</div>'
+                    f'<div style="flex:1;height:22px;border-radius:7px;background:rgba(255,255,255,.07)"><div style="height:22px;border-radius:7px;width:{max(pc, 3):.0f}%;background:{c}"></div></div>'
+                    f'<div style="width:70px;text-align:right;font-size:21px;font-weight:900;color:{c}">#{rk}</div></div>')
+        return (f'<div style="flex:1;border-radius:18px;background:rgba(255,255,255,.07);padding:16px 20px 20px"><div style="display:flex;justify-content:space-between;align-items:baseline">'
+                f'<div style="font-size:30px;font-weight:900;color:#fff">{html.escape(last(p))}</div><div style="font-size:17px;font-weight:700;color:#8995ad">{p["TEAM"]} · {p["PTS"]:.1f} PPG</div></div>'
+                + bar("Offense", o_, "#ff7a2f") + bar("Defense", d_, "#34d399") + "</div>")
+    panel = ('<div style="margin-top:22px"><div style="font-size:21px;font-weight:800;color:#8995ad;margin-bottom:8px;letter-spacing:.04em">TWO PLAYERS, TWO WORLDS (RANK AMONG %d)</div>' % n +
+             f'<div style="display:flex;gap:12px">{card(A, "A")}{card(B, "B")}</div></div>')
+    full = "".join(row(i, 52, 22, i in (ia, ib), True) for i in range(n))
+    body = ('<div style="width:960px"><div id=st>' + st + panel + '</div>'
+            f'<div id=fullw data-top="{html.escape(last(pool[0]))}" data-bot="{html.escape(last(pool[-1]))}" data-bc="{pool[-1]["DRTG"]:.1f} defensive rating" style="display:none;width:960px;height:790px;overflow:hidden;position:relative">'
+            f'<div id=fin style="position:absolute;left:0;top:0;width:960px">{full}</div></div></div>')
+    take = (f'{last(A)} ranks #{ork[id(A)]} in offensive rating but #{ia + 1} in defensive rating. '
+            f'{last(B)} is the flip side: #{ib + 1} on defense, #{ork[id(B)]} on offense. Same league, opposite games.')
     top1 = pool[0]
     FUN_CAP["drop"] = (
-        f"Top to bottom on defense \U0001F4C9\n\nSteals + blocks per game, #1 all the way down to #{n}:\n\n#1 {top1['PLAYER']} ({st(top1):.1f})\n#{ib + 1} {B['PLAYER']} ({st(B):.1f}, {B['PTS']:.1f} PPG)\n#{ia + 1} {A['PLAYER']} ({st(A):.1f}, {A['PTS']:.1f} PPG)\n#{n} {pool[-1]['PLAYER']} ({st(pool[-1]):.1f})\n\n"
-        f"{last(A)} lives on offense. {last(B)} makes his mark on the other end. Which one would you rather have? \U0001F447 Stats through {upd}, ESPN. More at newstat.app (link in bio).",
-        f"From #1 all the way down \U0001F4C9 {last(A)} scores {A['PTS']:.1f} a night, {last(B)} wins on defense.\n\nnewstat.app", "")
-    return ("Defense: from the top<br>all the way down", f"Steals + blocks per game · {n} players · 2026-27", '<div style="width:960px">' + "".join(out) + "</div>", take, f"Stats: ESPN · through {upd}", "drop")
-
+        f"Defense, from the top all the way down \U0001F4C9\n\nDefensive rating (lower is better), #1 to #{n}:\n\n#1 {top1['PLAYER']} ({top1['DRTG']:.1f})\n#{ib + 1} {B['PLAYER']} ({B['DRTG']:.1f}, #{ork[id(B)]} on offense)\n#{ia + 1} {A['PLAYER']} ({A['DRTG']:.1f}, #{ork[id(A)]} on offense)\n#{n} {pool[-1]['PLAYER']} ({pool[-1]['DRTG']:.1f})\n\n"
+        f"{last(A)} is an offensive force. {last(B)} makes his mark on the other end. Which one would you rather have? \U0001F447 Stats through {upd}, ESPN ({n} players, 20+ MPG). More at newstat.app (link in bio).",
+        f"Defense, from #1 all the way down \U0001F4C9 {last(A)} is #{ork[id(A)]} on offense, {last(B)} is #{ib + 1} on defense.\n\nnewstat.app", "")
+    return ("Defense: from the top<br>all the way down", f"Defensive rating, lower is better · {n} players · 2026-27", body, take, f"Stats: ESPN · min 20 MPG · through {upd}", "drop")
 
 FUN = [fn_risers, fn_twins, fn_mystery, fn_five, fn_lebron, fn_drop]
 FUN_KEYS = ("risers", "twins", "mystery", "five", "lebron", "rookies", "pies", "drop", "team0", "team1", "team2")
