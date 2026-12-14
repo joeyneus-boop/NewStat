@@ -251,6 +251,14 @@ main,.wrap>.view{padding-top:22px}
 .tw table{border-collapse:separate;border-spacing:0}
 .tw th{font-weight:700;letter-spacing:.06em;padding:9px 12px}.tw td{padding:9px 12px}
 .muted.sub,p.muted{font-size:inherit}
+  .gw2 { margin: 6px 0 0; } .gw2-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; } .gw2-h h3 { margin: 0; font-size: 18px; } .gw2-h span { font-size: 12px; opacity: .65; }
+  .gw2-row { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: thin; } .gw2-i { flex: none; width: 82px; text-align: center; text-decoration: none !important; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .gw2-av { position: relative; width: 68px; height: 68px; border-radius: 50%; background: #26365a; border: 2px solid transparent; margin-bottom: 3px; } .gw2-av.top { border-color: var(--accent, var(--accent)); } .gw2-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; display: block; } .gw2-av u { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; }
+  .gw2-rk { position: absolute; left: -5px; top: -5px; z-index: 2; width: 22px; height: 22px; border-radius: 50%; background: var(--accent, var(--accent)); color: var(--accent-ink); font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; } .gw2-av i { position: absolute; right: 0; bottom: 0; font-style: normal; font-size: 9px; font-weight: 800; background: rgba(0,0,0,.7); color: #fff; padding: 1px 4px; border-radius: 6px; }
+  .gw2-i b { font-size: 13px; max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gw2-i small { font-size: 11px; opacity: .7; } .gw2-i em { font-style: normal; font-size: 11px; line-height: 1.2; font-weight: 800; color: var(--accent, var(--accent)); }
+.sc-w{color:#34d399}.sc-l{color:#f87171}.sc-tw{overflow-x:auto}.sc-tbl img{width:20px;height:20px;object-fit:contain}.sc-st2 tr.po td{box-shadow:inset 0 2px 0 var(--accent)}
+.sc-st2 td:first-child,.sc-st2 th:first-child{position:static}
+.sc-st2 td,.sc-st2 th{text-align:left!important}.sc-st2 td:first-child{display:table-cell!important;box-shadow:none}.sc-st2 tr.po td{box-shadow:inset 0 2px 0 var(--accent)}.sc-st2 td:last-child,.sc-st2 th:last-child{text-align:right!important}
 </style>
 </head>
 <body>
@@ -889,11 +897,11 @@ function scCard(g) {
 }
 async function scGames() {
   const body = $("scBody"), gs = () => GM.games.filter(g => g.wk === SC.wk).sort((a, b) => a.date.localeCompare(b.date));
-  const draw = () => { body.innerHTML = `<div class="sc-date"><button class="btn sm" id="scPrev" type="button">←</button><b>Week ${SC.wk}</b><button class="btn sm" id="scNext" type="button">→</button><button class="btn sm" id="scNow" type="button">This week</button></div><div id="scList" class="sc-list">${gs().map(scCard).join("") || '<p class="rk-note">No games.</p>'}</div><div id="scBox" ${SC.open ? "" : "hidden"}></div>`;
+  const draw = () => { body.innerHTML = `<div class="sc-date"><button class="btn sm" id="scPrev" type="button">←</button><b>Week ${SC.wk}</b><button class="btn sm" id="scNext" type="button">→</button><button class="btn sm" id="scNow" type="button">This week</button></div><div id="scList" class="sc-list">${gs().map(scCard).join("") || '<p class="rk-note">No games.</p>'}</div><div id="scBox" ${SC.open ? "" : "hidden"}></div><div id="scWatch" style="margin-top:18px"></div>`;
     $("scPrev").onclick = () => { SC.wk = Math.max(1, SC.wk - 1); SC.open = null; scGames(); }; $("scNext").onclick = () => { SC.wk = Math.min(18, SC.wk + 1); SC.open = null; scGames(); }; $("scNow").onclick = () => { SC.wk = curWeek(); SC.open = null; scGames(); };
     body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { SC.open = b.dataset.g; SC.bx = null; draw(); scBox(); window.scrollTo({ top: $("scBox").offsetTop - 70, behavior: "smooth" }); }); };
   draw(); if (SC.open) scBox();
-  await scLive(); if (SC.seg !== "games") return; const keep = SC.open; draw(); if (keep) scBox();
+  await scLive(); if (SC.seg !== "games") return; const keep = SC.open; draw(); if (keep) scBox(); scWatch(gs());
   if (gs().some(g => g.state === "in")) SC.poll = setInterval(async () => { if (SC.seg !== "games" || location.hash.replace("#", "").split("=")[0] !== "scores") return clearInterval(SC.poll); await scLive(); const l = $("scList"); if (l) l.innerHTML = gs().map(scCard).join(""), l.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { SC.open = b.dataset.g; scBox(); }); }, 30000);
 }
 async function scBox() {
@@ -922,10 +930,16 @@ async function scInj() {
   body.innerHTML = teams.map(t => `<details class="sc-inj"><summary><b>${esc(t.displayName)}</b><span>${t.injuries.length} listed</span></summary><div class="sc-il">${t.injuries.map(i => { const s = (i.status || "").toLowerCase(), cls = /out|injured reserve|ir/.test(s) ? "o" : /question|doubt/.test(s) ? "q" : ""; return `<div class="sc-ir"><div><b>${esc((i.athlete || {}).displayName)}</b><small class="dim">${esc(((i.athlete || {}).position || {}).abbreviation || "")}</small><i class="sc-p ${cls}">${esc(i.status || "")}</i></div><p>${esc(i.shortComment || (i.details || {}).type || "")}</p></div>`; }).join("")}</div></details>`).join("") || '<p class="rk-note">No injuries listed.</p>';
 }
 function scSched() {
-  const body = $("scBody"), teams = Object.keys(TM.teams).filter(k => k[0] !== "_").sort();
-  const draw = () => { const gs = GM.games.filter(g => SC.team === "ALL" || g.home.ab === SC.team || g.away.ab === SC.team).sort((a, b) => a.wk - b.wk || a.date.localeCompare(b.date));
-    $("scSchedT").innerHTML = `<table class="sc-tbl"><thead><tr><th>WK</th><th>Date</th><th>Away</th><th>Home</th><th>Result</th></tr></thead><tbody>${gs.map(g => `<tr><td>${g.wk}</td><td>${new Date(g.date).toLocaleDateString([], { month: "short", day: "numeric" })}</td><td>${tlg(g.away.ab)} ${esc(g.away.ab)}</td><td>${tlg(g.home.ab)} ${esc(g.home.ab)}</td><td>${g.state === "post" ? `${esc(g.away.score)}–${esc(g.home.score)}` : esc(g.detail || "")}</td></tr>`).join("")}</tbody></table>`; };
-  body.innerHTML = `<div class="sc-date"><div class="field"><label>Team</label><select class="control" id="scTm"><option value="ALL">All teams</option>${teams.map(t => `<option ${t === SC.team ? "selected" : ""}>${t}</option>`).join("")}</select></div></div><div class="scroller" style="max-height:none" id="scSchedT"></div>`; $("scTm").onchange = e => { SC.team = e.target.value; draw(); }; draw();
+  const body = $("scBody"), teams = Object.keys(TM.teams).filter(k => k[0] !== "_").sort(); if (!SC.team || SC.team === "ALL") SC.team = teams[0];
+  const draw = () => {
+    const t = SC.team, gs = GM.games.filter(g => g.home.ab === t || g.away.ab === t).sort((a, b) => a.wk - b.wk || a.date.localeCompare(b.date)); let w = 0, l = 0, ti = 0, next = -1;
+    const rows = gs.map((g, i) => { const home = g.home.ab === t, me = home ? g.home : g.away, op = home ? g.away : g.home, d = new Date(g.date); let res;
+      if (g.state === "post") { const win = me.win === true, tie = me.win == null && +me.score === +op.score; tie ? ti++ : win ? w++ : l++; res = `<b class="${tie ? "" : win ? "sc-w" : "sc-l"}">${tie ? "T" : win ? "W" : "L"}</b> ${esc(me.score)}–${esc(op.score)}`; } else { if (next < 0) next = i; res = g.state === "in" ? `<b>${esc(me.score)}–${esc(op.score)}</b> ${esc(g.detail || "")}` : esc(d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })); }
+      return `<tr data-g="${esc(g.id)}" data-wk="${g.wk}" style="cursor:pointer"${next === i ? ' class="po"' : ""}><td>${g.wk}</td><td>${esc(d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }))}</td><td>${home ? "vs" : "@"} ${tlg(op.ab).replace("<img", '<img style="width:20px;height:20px;vertical-align:middle;margin-right:4px"')}<b>${esc(op.ab)}</b></td><td>${res}</td></tr>`; }).join("");
+    $("scSchedT").innerHTML = `<div class="sc-date" style="margin:0 0 10px"><b>${w}–${l}${ti ? "–" + ti : ""}</b></div><div class="sc-tw"><table class="sc-tbl sc-st2"><thead><tr><th>Wk</th><th>Date</th><th>Opponent</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    $("scSchedT").querySelectorAll("tr[data-g]").forEach(r => r.onclick = () => { SC.wk = +r.dataset.wk; SC.open = r.dataset.g; SC.bx = null; SC.seg = "games"; rScores(); });
+  };
+  body.innerHTML = `<div class="sc-date"><select class="control" id="scTm">${teams.map(t => `<option value="${t}" ${t === SC.team ? "selected" : ""}>${esc(TM.teams[t].name)}</option>`).join("")}</select></div><div id="scSchedT"></div>`; $("scTm").onchange = e => { SC.team = e.target.value; draw(); }; draw();
 }
 
 /* ---------------- Teams ---------------- */
@@ -1041,6 +1055,33 @@ async function rStretch() {
 (function(){var SH=["scores","home","leaders","form","teams","alltime","stretch","streaks","rankings","archive","create","creator","finder","graph","guide"];
 function fix(){var v=(location.hash||"").replace("#","").split("=")[0];document.querySelectorAll(".lg a").forEach(function(a){var base=a.getAttribute("href").split("#")[0];a.setAttribute("href",SH.indexOf(v)>=0?base+"#"+v:base);});}
 fix();window.addEventListener("hashchange",fix);})();
+
+/* ---- Good game watch + Top performances (NFL) ---- */
+const GW = {}; 
+function gwCands(d, live) {
+  const out = {}; const num = v => { const n = parseFloat(String(v).replace(/,/g, "")); return isNaN(n) ? 0 : n; };
+  (d.boxscore.players || []).forEach(t => (t.statistics || []).forEach(cat => cat.athletes.forEach(a => {
+    const id = a.athlete.id, o = out[id] = out[id] || { id, nm: a.athlete.displayName, ab: t.team.abbreviation, hs: (a.athlete.headshot || {}).href || "", gs: 0, l: {}, tags: [] }, g = l => num(a.stats[cat.labels.indexOf(l)]);
+    if (cat.name === "passing") { o.gs += g("YDS") * .04 + g("TD") * 4 - g("INT") * 2; o.l.pass = [g("YDS"), g("TD"), g("INT")]; if (g("YDS") >= 300) o.tags.push(g("YDS") + " pass yds"); if (g("TD") >= 3) o.tags.push(g("TD") + " pass TD"); }
+    else if (cat.name === "rushing") { o.gs += g("YDS") * .1 + g("TD") * 6; o.l.rush = [g("CAR"), g("YDS"), g("TD")]; if (g("YDS") >= 100) o.tags.push(g("YDS") + " rush yds"); }
+    else if (cat.name === "receiving") { o.gs += g("REC") * .5 + g("YDS") * .1 + g("TD") * 6; o.l.rec = [g("REC"), g("YDS"), g("TD")]; if (g("YDS") >= 100) o.tags.push(g("YDS") + " rec yds"); }
+    else if (cat.name === "defensive") { o.gs += g("SACKS") * 4 + g("TFL") * 1.5 + g("PD") + g("TOT") * .3; o.l.def = [g("TOT"), g("SACKS")]; if (g("SACKS") >= 2) o.tags.push(g("SACKS") + " sacks"); }
+    else if (cat.name === "interceptions") { o.gs += g("INT") * 5; if (g("INT")) o.tags.push(g("INT") + " INT"); }
+    else if (cat.name === "kicking") { const fg = String(a.stats[cat.labels.indexOf("FG")] || "0/0").split("/")[0]; o.gs += num(fg) * 3; }
+  })));
+  return Object.values(out).filter(o => o.gs >= (live ? 14 : 18)).map(o => { const l = o.l, line = l.pass && l.pass[0] >= 100 ? `${l.pass[0]}/${l.pass[1]}/${l.pass[2]}` : l.rec && l.rec[1] >= (l.rush ? l.rush[1] : 0) && l.rec[0] ? `${l.rec[0]}/${l.rec[1]}/${l.rec[2]}` : l.rush && l.rush[0] ? `${l.rush[0]}/${l.rush[1]}/${l.rush[2]}` : l.def ? `${l.def[0]} tkl` : ""; return { ...o, line }; });
+}
+async function scWatch(games) {
+  const el = $("scWatch"); if (!el) return; const started = games.filter(g => g.state === "in" || g.state === "post"); if (!started.length) { el.innerHTML = ""; return; }
+  const get = async g => { if (GW[g.id] && g.state === "post") return GW[g.id]; try { const d = await j(`${SITE}/summary?event=${g.id}`); if (g.state === "post") GW[g.id] = d; return d; } catch (e) { return null; } };
+  const ds = await Promise.all(started.map(get)); const live = [], top = [];
+  ds.forEach((d, i) => { if (!d) return; const g = started[i]; gwCands(d, g.state === "in").forEach(c => { c.gid = g.id; if (g.state === "in") live.push(c); top.push(c); }); });
+  live.sort((a, b) => b.gs - a.gs); top.sort((a, b) => b.gs - a.gs);
+  const item = (c, i) => `<a class="gw2-i" data-gid="${esc(c.gid)}" href="#scores" role="button"><div class="gw2-av${i < 3 ? " top" : ""}"><span class="gw2-rk">${i + 1}</span>${c.hs ? `<img src="${esc(c.hs)}" alt="" loading="lazy">` : `<u>${esc(c.nm.split(" ").map(x => x[0]).slice(0, 2).join(""))}</u>`}<i>${esc(c.ab)}</i></div><b>${esc(c.nm.split(" ").slice(1).join(" ") || c.nm)}</b><small>${esc(c.line)}</small><em>${esc(c.tags.slice(0, 2).join(" · "))}</em></a>`;
+  let h = ""; if (started.some(g => g.state === "in")) h += live.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>live · big days happening now</span></div><div class="gw2-row">${live.slice(0, 30).map(item).join("")}</div></div>` : '<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3></div><p class="rk-note" style="margin:0">Nobody is having a big day yet in the live games.</p></div>';
+  if (top.length) h += `<div class="gw2" style="margin-top:14px"><div class="gw2-h"><h3>⭐ Top performances</h3><span>big games this week, ranked by a fantasy-style score · tap for the box score</span></div><div class="gw2-row">${top.slice(0, 30).map(item).join("")}</div></div>`;
+  el.innerHTML = h; el.onclick = e => { const a = e.target.closest("[data-gid]"); if (!a) return; e.preventDefault(); SC.open = a.dataset.gid; SC.bx = null; if (SC.seg !== "games") { SC.seg = "games"; } rScores(); };
+}
 </script>
 </body>
 </html>
