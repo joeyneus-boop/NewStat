@@ -303,6 +303,7 @@ main,.wrap>.view{padding-top:22px}
   .bx-pts { font-weight: 800; font-size: 13.5px; } .bx-tbl td.h1 { background: rgba(52,211,153,.14); font-weight: 700; } .bx-tbl td.h2 { background: rgba(52,211,153,.3); font-weight: 800; }
   .bx-sep td:first-child { background: var(--panel) !important; } .bx-sep td { text-align: left !important; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; background: transparent !important; border-bottom: 1px solid var(--line); padding-top: 12px; } .bx-tot td { font-weight: 800; border-top: 2px solid var(--line); }
 .bx-tbl td.h1{background:rgba(52,211,153,.14);font-weight:700}.bx-tbl td.h2{background:rgba(52,211,153,.3);font-weight:800}
+select.pill{appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;font-size:12px;padding:5px 26px 5px 11px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a94a8' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--text)}
 </style>
 </head>
 <body>
@@ -311,7 +312,7 @@ main,.wrap>.view{padding-top:22px}
   <a class="brand" href="nfl.html"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>New-Stat</a>
   <span class="lg" role="group" aria-label="League"><a href="index.html">NBA</a><a href="nfl.html" class="on">NFL</a></span>
   <span class="curtab" id="curTab"></span><div class="spacer"></div>
-  <div class="pill" id="status"><i></i>Loading…</div><input id="q" list="ql" hidden><datalist id="ql"></datalist>
+  <select class="pill" id="seasonSel" aria-label="Season"><option>Loading…</option></select><input id="q" list="ql" hidden><datalist id="ql"></datalist>
   <button class="iconbtn" id="themeBtn" title="Switch light / dark" aria-label="Switch light or dark theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </div></header>
 <div class="scrim" id="scrim"></div><nav class="drawer" id="drawer" aria-label="Sections" aria-hidden="true"><div class="dhead"><span>Menu</span><button class="menubtn" id="menuClose" aria-label="Close menu" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><button class="tab" data-view="scores">Scores</button><button class="tab" data-view="home">Explore</button><button type="button" class="dgrp" aria-expanded="false" data-g="Players and teams"><span>Players and teams</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Players and teams" hidden><button class="tab" data-view="leaders">Leaders</button><button class="tab" data-view="teams">Teams</button><button class="tab" data-view="rankings">Rankings</button><button class="tab" data-view="form">Hot &amp; Cold</button><button class="tab" data-view="alltime">All-Time</button><button class="tab" data-view="stretch">Stretches</button><button class="tab" data-view="streaks">Streaks</button><button class="tab" data-view="archive">Archive</button></div><button type="button" class="dgrp" aria-expanded="false" data-g="Make a picture"><span>Make a picture</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Make a picture" hidden><button class="tab" data-view="create">Create</button><button class="tab" data-view="creator">Stat Creator</button><button class="tab" data-view="finder">Stat Finder</button><button class="tab" data-view="graph">Graph</button></div><a class="tab" href="posts.html" style="text-decoration:none">Daily post</a><button type="button" class="dgrp" aria-expanded="false" data-g="Fun and learn"><span>Fun and learn</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Fun and learn" hidden><button class="tab" data-view="guide">Stat Guide</button></div></nav>
@@ -328,7 +329,7 @@ main,.wrap>.view{padding-top:22px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const TABS = [["scores", "Scores"], ["standings", "Standings"], ["leaders", "Leaders"], ["players", "Players"], ["teams", "Teams"]];
-let PL = null, TM = null, GM = null, byId = {}, byName = {}, cidx = {};
+let LIVE_Y = 0, LIVE_PL = null, PL = null, TM = null, GM = null, byId = {}, byName = {}, cidx = {};
 const logo = ab => `<img class="tl" loading="lazy" alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/${esc(String(ab).toLowerCase())}.png">`;
 const f1 = v => v == null ? "–" : (Math.abs(v) >= 100 || Number.isInteger(v) ? Math.round(v).toLocaleString() : (Math.round(v * 10) / 10).toFixed(1));
 // a player's stat: cat + ESPN field name
@@ -359,6 +360,10 @@ const GKEYS = ["ALL", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "K", "P"];
 async function j(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); }
 async function boot() {
   [PL, TM, GM] = await Promise.all([j("data/nfl/players.json"), j("data/nfl/teams.json"), j("data/nfl/games.json")]);
+  LIVE_Y = PL.year; LIVE_PL = PL; let want = +LS.get("nflSeason", LIVE_Y) || LIVE_Y;
+  if (want !== LIVE_Y) { try { const [pp, tt] = await Promise.all([j(`data/nfl/players/${want}.json`), tmLoad(want)]); PL = pp; TM = tt; GM = { year: want, games: [] };
+      const wks = await Promise.all(Array.from({ length: 18 }, (_, i) => j(`${SITE}/scoreboard?dates=${want}&seasontype=2&week=${i + 1}`).catch(() => null))); wks.forEach((jn, i) => jn && jn.events.forEach(ev => { const g = parseEv(ev); if (g.home && g.away) { g.wk = i + 1; GM.games.push(g); } })); TMS.y = String(want); }
+    catch (e) { console.error("season load failed", e); want = LIVE_Y; LS.set("nflSeason", LIVE_Y); PL = LIVE_PL; } }
   for (const k in PL.cats) { cidx[k] = {}; PL.cats[k].names.forEach((n, i) => cidx[k][n] = i); }
   PL.players.forEach(p => { byId[p.id] = p; byName[p.name.toLowerCase()] = p; });
   PL.cats.fantasy = { names: ["PPRPoints", "PPRPerGame", "halfPPRPoints", "standardPoints"], labels: ["PPR", "PPR/G", "HALF", "STD"] }; cidx.fantasy = { PPRPoints: 0, PPRPerGame: 1, halfPPRPoints: 2, standardPoints: 3 };
@@ -368,7 +373,7 @@ async function boot() {
     const r = x => Math.round(x * 10) / 10; p.st.fantasy = [r(base + rec), gp ? r((base + rec) / gp) : 0, r(base + rec * .5), r(base)]; });
   $("ql").innerHTML = PL.players.filter(p => ["QB", "RB", "WR", "TE"].includes(p.pos) || (sv(p, "defensive", "sacks") || 0) > 0 || (sv(p, "defensive", "totalTackles") || 0) > 20 || p.pos === "K").map(p => `<option value="${esc(p.name)}">`).join("");
   buildStats(); initDrawer();
-  $("status").innerHTML = `<i></i>${PL.year} season · Week ${curWeek()}`;
+  { const o = []; for (let y = LIVE_Y; y >= 2002; y--) o.push(`<option value="${y}" ${y === PL.year ? "selected" : ""}>${y} season${y === LIVE_Y ? (PL.year === LIVE_Y ? " · Week " + curWeek() : " (current)") : ""}</option>`); $("seasonSel").innerHTML = o.join(""); $("seasonSel").onchange = e => { LS.set("nflSeason", +e.target.value); location.reload(); }; }
   route();
 }
 window.addEventListener("hashchange", route);
@@ -647,7 +652,7 @@ const fnum = (v, d) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v).
 const fv = (v, id) => v == null ? "–" : (/Pct|Percent|Rating|QBR|Per|Avg|average|perGame|pfg|pag|wpct/i.test(id) ? (Math.round(v * 100) / 100).toString() : fnum(v));
 const cAuto = (tpl) => ({ scatter: `${cShort(CS.y)} vs ${cShort(CS.x)}`, bars: `${cShort(CS.stat)} leaders`, card: "Player card", compare: "Head to head", big: "By the numbers", table: `Top ${CS.n} by ${cShort(CS.stat)}`, list: `${cShort(CS.stat)} rankings`, line: `${cShort(CS.lstat)}, week by week`, matchup: "Matchup", potw: `Players of the week ${CS.week || ""}`, text: "Headline" }[tpl]);
 const cEntObjs = () => { const all = cEnts(), by = new Map(all.map(e => [e.k, e])); return CS.ents.map(k => by.get(k)).filter(Boolean); };
-let GLG = null; async function glogs() { if (GLG) return GLG; try { GLG = (await j("data/nfl/glogs.json")).p; for (const id in GLG) { const gl = GLG[id], p = byId[id], k = p && ["K", "PK"].includes(p.pos), ix = n => gl.n.indexOf(n); const I = { py: ix("passingYards"), pt: ix("passingTouchdowns"), pi: ix("interceptions"), ry: ix("rushingYards"), rt: ix("rushingTouchdowns"), re: ix("receptions"), vy: ix("receivingYards"), vt: ix("receivingTouchdowns"), fl: ix("fumblesLost"), a: ix("fieldGoalsMade1_19"), b: ix("fieldGoalsMade20_29"), c: ix("fieldGoalsMade30_39"), d: ix("fieldGoalsMade40_49"), e: ix("fieldGoalsMade50"), xp: ix("extraPointsMade"), fa: ix("fieldGoalAttempts"), fm: ix("fieldGoalsMade") }; gl.n.push("fantasyPPR", "fantasyHalfPPR", "fantasyStandard");
+let GLG = null; async function glogs() { if (GLG) return GLG; try { if (PL.year !== LIVE_Y) { const d = await j(`data/nfl/glogs/${PL.year}.json`); for (const id in d.p) addFantasy(d.p[id], ["K", "PK"].includes((d.m[id] || [])[1])); GLG = d.p; return GLG; } GLG = (await j("data/nfl/glogs.json")).p; for (const id in GLG) { const gl = GLG[id], p = byId[id], k = p && ["K", "PK"].includes(p.pos), ix = n => gl.n.indexOf(n); const I = { py: ix("passingYards"), pt: ix("passingTouchdowns"), pi: ix("interceptions"), ry: ix("rushingYards"), rt: ix("rushingTouchdowns"), re: ix("receptions"), vy: ix("receivingYards"), vt: ix("receivingTouchdowns"), fl: ix("fumblesLost"), a: ix("fieldGoalsMade1_19"), b: ix("fieldGoalsMade20_29"), c: ix("fieldGoalsMade30_39"), d: ix("fieldGoalsMade40_49"), e: ix("fieldGoalsMade50"), xp: ix("extraPointsMade"), fa: ix("fieldGoalAttempts"), fm: ix("fieldGoalsMade") }; gl.n.push("fantasyPPR", "fantasyHalfPPR", "fantasyStandard");
       gl.g.forEach(r => { const v = r[5], g = i => i < 0 ? 0 : (v[i] || 0); const base = k ? (g(I.a) + g(I.b) + g(I.c)) * 3 + g(I.d) * 4 + g(I.e) * 5 + g(I.xp) - (g(I.fa) - g(I.fm)) : g(I.py) * .04 + g(I.pt) * 4 - g(I.pi) * 2 + g(I.ry) * .1 + g(I.rt) * 6 + g(I.vy) * .1 + g(I.vt) * 6 - g(I.fl) * 2, rc = k ? 0 : g(I.re), q = x => Math.round(x * 10) / 10; v.push(q(base + rc), q(base + rc * .5), q(base)); }); } } catch (e) { GLG = {}; } return GLG; }
 
 async function cDraw() {
@@ -898,7 +903,7 @@ function dl(name, text, type) { const a = document.createElement("a"); a.href = 
 /* ---------------- Leaders (the big sortable player table) ---------------- */
 let LD = LS.get("nflLeaders2", { g: "QB", sort: null, dir: -1, q: "", team: "", gp: 4, pg: false, cols: {} });
 const idOf = c => c[1] + "." + c[2];
-function ldCols() { const g = G[LD.g]; if (LD.cols[LD.g]) return LD.cols[LD.g]; return g.cols.filter(c => c[0] !== "GP").map(idOf); }
+function ldCols() { const g = G[LD.g]; return (LD.cols[LD.g] || g.cols.filter(c => c[0] !== "GP").map(idOf)).filter(id => SBY[id]); }
 function ldRows() {
   const g = G[LD.g], set = g.pos, cols = ldCols();
   let rows = PL.players.filter(p => (!set || set.includes(p.pos)) && (!LD.team || p.team === LD.team) && (!LD.q || p.name.toLowerCase().includes(LD.q)) && gpOf(p) >= (+LD.gp || 0));
@@ -1134,14 +1139,14 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 let SKS = LS.get("nflStreaks2", { yr: String(2026), mode: "streak", pos: "WR", conds: [{ s: "receivingYards", op: ">=", v: 100 }], age: "" });
 const OPS = { ">=": "at least", "<=": "at most", ">": "more than", "<": "less than", "=": "exactly" }, opf = { ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b, "=": (a, b) => a === b };
 async function rStreaks() {
-  if (!HY.length) await probeYears(); SKS.yr = SKS.yr || String(PL.year); const el = $("v-streaks"), pos = G[SKS.pos].pos; el.innerHTML = '<p class="rk-note">Loading game logs…</p>';
-  const yrs = SKS.yr === "all" ? await histYears() : [+SKS.yr || PL.year], ps = [], G2 = {};
+  if (!HY.length) await probeYears(); SKS.yr = SKS.yr || String(LIVE_Y); const el = $("v-streaks"), pos = G[SKS.pos].pos; el.innerHTML = '<p class="rk-note">Loading game logs…</p>';
+  const yrs = SKS.yr === "all" ? await histYears() : [+SKS.yr || LIVE_Y], ps = [], G2 = {};
   for (const y of yrs) { const d = await glYear(y); if (!d) continue; for (const id in d.p) { const m = d.m[id]; if (!m || !pos.includes(m[1])) continue; const key = id + ":" + y; G2[key] = d.p[id]; ps.push({ id: key, pid: id, y, name: m[0], team: m[2], age: m[3], pos: m[1] }); } }
   const names = []; ps.forEach(p => G2[p.id].n.forEach(n => names.includes(n) || names.push(n))); const pref = GL_STATS[SKS.pos] || [], list = [...pref.filter(n => names.includes(n)), ...names.filter(n => !pref.includes(n)).sort()];
   SKS.conds = SKS.conds.filter(c => list.includes(c.s)); if (!SKS.conds.length) SKS.conds = [{ s: list[0], op: ">=", v: 1 }];
   const sel = (id, opts, cur, f) => `<select class="control" id="${id}">${opts.map(o => `<option value="${o[0]}" ${o[0] === cur ? "selected" : ""}>${esc(f ? o[1] : o[1])}</option>`).join("")}</select>`;
   el.innerHTML = `<h1>Streaks</h1><p class="lead">Type any stat line and age. Find the longest streak of games, the most games, or the best average. Results update as you type.</p>
-  <div class="sc-date" style="flex-wrap:wrap"><b style="min-width:0">What to find</b>${sel("skM", [["streak", "Longest streak of games"], ["most", "Most games"], ["avg", "Best average"]], SKS.mode)}<b style="min-width:0;margin-left:10px">Position</b>${sel("skP", GL_GROUPS.map(k => [k, k]), SKS.pos)}<b style="min-width:0;margin-left:10px">Season</b>${sel("skY", [[String(PL.year), PL.year + " (this season)"], ...HY.slice().reverse().map(y => [String(y), String(y)]), ["all", "All seasons since " + (HY[0] || PL.year)]], String(SKS.yr))}</div>
+  <div class="sc-date" style="flex-wrap:wrap"><b style="min-width:0">What to find</b>${sel("skM", [["streak", "Longest streak of games"], ["most", "Most games"], ["avg", "Best average"]], SKS.mode)}<b style="min-width:0;margin-left:10px">Position</b>${sel("skP", GL_GROUPS.map(k => [k, k]), SKS.pos)}<b style="min-width:0;margin-left:10px">Season</b>${sel("skY", [[String(LIVE_Y), LIVE_Y + " (this season)"], ...HY.slice().reverse().map(y => [String(y), String(y)]), ["all", "All seasons since " + (HY[0] || LIVE_Y)]], String(SKS.yr))}</div>
   <div id="skC">${SKS.conds.map((c, i) => `<div class="sc-date" style="margin-bottom:8px">${sel("skS" + i, list.map(n => [n, human(n)]), c.s)}${sel("skO" + i, Object.entries(OPS), c.op)}<input class="control" id="skV${i}" type="number" value="${c.v}" style="width:90px"><button class="btn" data-rm="${i}" aria-label="Remove">✕</button></div>`).join("")}</div>
   <button class="btn sm" id="skAdd" type="button">+ Add a condition</button>
   <div class="sc-date" style="margin-top:14px"><b style="min-width:0">Younger than</b><input class="control" id="skA" type="number" min="18" max="45" value="${esc(SKS.age)}" style="width:90px"><b style="min-width:0">years old</b><span class="dim">(blank = any age)</span></div>
@@ -1195,12 +1200,13 @@ function fpGame(names, stats, p) { const n = x => { const i = names.indexOf(x); 
   return k ? (n("fieldGoalsMade1_19") + n("fieldGoalsMade20_29") + n("fieldGoalsMade30_39")) * 3 + n("fieldGoalsMade40_49") * 4 + n("fieldGoalsMade50") * 5 + n("extraPointsMade") - (n("fieldGoalAttempts") - n("fieldGoalsMade")) : n("passingYards") * .04 + n("passingTouchdowns") * 4 - n("interceptions") * 2 + n("rushingYards") * .1 + n("rushingTouchdowns") * 6 + n("receptions") + n("receivingYards") * .1 + n("receivingTouchdowns") * 6 - n("fumblesLost") * 2; }
 
 let HY = []; const GLY = {};
-async function histYears() { if (!HY.length) await probeYears(); return HY.concat([PL.year]); }
-async function probeYears() { const ys = []; for (let y = PL.year - 1; y >= 2002; y--) ys.push(y); const ok = await Promise.all(ys.map(y => fetch(`data/nfl/glogs/${y}.json`, { method: "HEAD" }).then(r => r.ok ? y : null).catch(() => null))); HY = ok.filter(Boolean).sort(); }
+async function histYears() { if (!HY.length) await probeYears(); return HY.concat([LIVE_Y]); }
+async function probeYears() { const ys = []; for (let y = LIVE_Y - 1; y >= 2002; y--) ys.push(y); const ok = await Promise.all(ys.map(y => fetch(`data/nfl/glogs/${y}.json`, { method: "HEAD" }).then(r => r.ok ? y : null).catch(() => null))); HY = ok.filter(Boolean).sort(); }
 function addFantasy(gl, k) { const ix = n => gl.n.indexOf(n); if (ix("fantasyPPR") >= 0) return; const I = { py: ix("passingYards"), pt: ix("passingTouchdowns"), pi: ix("interceptions"), ry: ix("rushingYards"), rt: ix("rushingTouchdowns"), re: ix("receptions"), vy: ix("receivingYards"), vt: ix("receivingTouchdowns"), fl: ix("fumblesLost"), a: ix("fieldGoalsMade1_19"), b: ix("fieldGoalsMade20_29"), c: ix("fieldGoalsMade30_39"), d: ix("fieldGoalsMade40_49"), e: ix("fieldGoalsMade50"), xp: ix("extraPointsMade"), fa: ix("fieldGoalAttempts"), fm: ix("fieldGoalsMade") }; gl.n.push("fantasyPPR", "fantasyHalfPPR", "fantasyStandard");
   gl.g.forEach(r => { const v = r[5], g = i => i < 0 ? 0 : (v[i] || 0); const base = k ? (g(I.a) + g(I.b) + g(I.c)) * 3 + g(I.d) * 4 + g(I.e) * 5 + g(I.xp) - (g(I.fa) - g(I.fm)) : g(I.py) * .04 + g(I.pt) * 4 - g(I.pi) * 2 + g(I.ry) * .1 + g(I.rt) * 6 + g(I.vy) * .1 + g(I.vt) * 6 - g(I.fl) * 2, rc = k ? 0 : g(I.re), q = x => Math.round(x * 10) / 10; v.push(q(base + rc), q(base + rc * .5), q(base)); }); }
 async function glYear(y) {
   if (GLY[y]) return GLY[y];
+  if (y === LIVE_Y && PL.year !== LIVE_Y) { try { const d = await j("data/nfl/glogs.json"), m = {}; LIVE_PL.players.forEach(p => { if (d.p[p.id]) { m[p.id] = [p.name, p.pos, p.team, p.age]; addFantasy(d.p[p.id], ["K", "PK"].includes(p.pos)); } }); return GLY[y] = { p: d.p, m }; } catch (e) { return null; } }
   if (y === PL.year) { const G0 = await glogs(), m = {}; PL.players.forEach(p => { if (G0[p.id]) m[p.id] = [p.name, p.pos, p.team, p.age]; }); return GLY[y] = { p: G0, m }; }
   try { const d = await j(`data/nfl/glogs/${y}.json`); for (const id in d.p) addFantasy(d.p[id], ["K", "PK"].includes((d.m[id] || [])[1])); return GLY[y] = d; } catch (e) { return null; }
 }
