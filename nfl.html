@@ -342,6 +342,30 @@ select.pill{appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;
 #statChips{max-height:360px;overflow:auto;align-items:stretch;padding:2px}#statChips .chipgrp{flex:0 0 100%;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 0}
 #statChips .chipbtn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;font-family:inherit;text-align:left}#statChips .chipbtn b{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}#statChips .chipbtn i{font-style:normal;font-size:11px;font-weight:500;color:var(--muted);max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:transparent;padding:5px 11px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}.seg button.on{background:var(--accent-soft);color:var(--accent)}
+
+  .crit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .crit .control { height: 38px; }
+  .crit select.stat { min-width: 230px; flex: 1 1 230px; }
+  .crit select.op { width: 150px; }
+  .crit input.val { width: 110px; }
+  .crit .x { width: 38px; padding: 0; }
+  .fbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .fnote { padding: 10px 14px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  td.ok { color: var(--good); font-weight: 700; }
+  td.miss { color: var(--muted); }
+  td.pname { font-weight: 600; min-width: 170px; }
+  .at-grp { margin: 8px 0 2px; } .at-grp > small { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; font-weight: 700; }
+  .at-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
+  .at-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 14px; align-items: end; } .at-podium a { text-decoration: none; color: inherit; }
+  .at-pod { text-align: center; padding: 14px 6px 12px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(128,128,128,.25); display: flex; flex-direction: column; align-items: center; gap: 2px; } .at-pod.p1 { border-color: var(--accent, #3b9cff); background: rgba(59,156,255,.14); padding-top: 20px; padding-bottom: 18px; }
+  .at-av { position: relative; width: 76px; height: 76px; border-radius: 50%; background: #26365a; margin-bottom: 6px; } .at-pod.p1 .at-av { width: 92px; height: 92px; } .at-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: top; display: block; }
+  .at-av span { position: absolute; left: -4px; top: -4px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent, #3b9cff); color: #06121f; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .at-pod b { font-size: 14px; line-height: 1.15; } .at-pod em { font-style: normal; font-weight: 900; font-size: 22px; color: var(--accent, #3b9cff); } .at-pod small { font-size: 11px; opacity: .65; }
+  .at-list { display: flex; flex-direction: column; gap: 6px; } .at-list a { text-decoration: none; color: inherit; }
+  .at-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.05); } .at-row:hover { background: rgba(59,156,255,.14); }
+  .at-rk { width: 24px; text-align: center; font-weight: 800; opacity: .6; } .at-av.sm { width: 44px; height: 44px; flex: none; margin: 0; } .at-nm { flex: 1; min-width: 0; position: relative; } .at-nm b { display: block; font-size: 15px; } .at-nm small { display: block; font-size: 11px; opacity: .65; margin-bottom: 4px; }
+  .at-nm i { display: block; height: 4px; border-radius: 2px; background: var(--accent, #3b9cff); opacity: .85; } .at-row em { font-style: normal; font-weight: 900; font-size: 18px; flex: none; }
+  a.plink{color:inherit;text-decoration:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
 </head>
@@ -351,7 +375,7 @@ select.pill{appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;
   <a class="brand" href="nfl.html"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>New-Stat</a>
   <span class="lg" role="group" aria-label="League"><a href="index.html">NBA</a><a href="nfl.html" class="on">NFL</a></span>
   <span class="curtab" id="curTab"></span><div class="spacer"></div>
-  <select class="pill" id="seasonSel" aria-label="Season"><option>Loading…</option></select><input id="q" list="ql" hidden><datalist id="ql"></datalist>
+  <select class="pill" id="seasonSel" aria-label="Season"><option>Loading…</option></select><input class="pill" id="sinceYr" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year" style="width:78px" hidden autocomplete="off"><input id="q" list="ql" hidden><datalist id="ql"></datalist>
   <button class="iconbtn" id="themeBtn" title="Switch light / dark" aria-label="Switch light or dark theme"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </div></header>
 <div class="scrim" id="scrim"></div><nav class="drawer" id="drawer" aria-label="Sections" aria-hidden="true"><div class="dhead"><span>Menu</span><button class="menubtn" id="menuClose" aria-label="Close menu" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><button class="tab" data-view="scores">Scores</button><button class="tab" data-view="home">Explore</button><button type="button" class="dgrp" aria-expanded="false" data-g="Players and teams"><span>Players and teams</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Players and teams" hidden><button class="tab" data-view="leaders">Leaders</button><button class="tab" data-view="teams">Teams</button><button class="tab" data-view="rankings">Rankings</button><button class="tab" data-view="form">Hot &amp; Cold</button><button class="tab" data-view="alltime">All-Time</button><button class="tab" data-view="stretch">Stretches</button><button class="tab" data-view="streaks">Streaks</button><button class="tab" data-view="archive">Archive</button></div><button type="button" class="dgrp" aria-expanded="false" data-g="Make a picture"><span>Make a picture</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Make a picture" hidden><button class="tab" data-view="create">Create</button><button class="tab" data-view="creator">Stat Creator</button><button class="tab" data-view="finder">Stat Finder</button><button class="tab" data-view="graph">Graph</button></div><a class="tab" href="posts.html" style="text-decoration:none">Daily post</a><button type="button" class="dgrp" aria-expanded="false" data-g="Fun and learn"><span>Fun and learn</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Fun and learn" hidden><button class="tab" data-view="guide">Stat Guide</button></div></nav>
@@ -368,7 +392,7 @@ select.pill{appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const TABS = [["scores", "Scores"], ["standings", "Standings"], ["leaders", "Leaders"], ["players", "Players"], ["teams", "Teams"]];
-let LIVE_Y = 0, LIVE_PL = null, PL = null, TM = null, GM = null, byId = {}, byName = {}, cidx = {};
+let BASE = null, LIVE_Y = 0, LIVE_PL = null, PL = null, TM = null, GM = null, byId = {}, byName = {}, cidx = {};
 const logo = ab => `<img class="tl" loading="lazy" alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/${esc(String(ab).toLowerCase())}.png">`;
 const f1 = v => v == null ? "–" : (Math.abs(v) >= 100 || Number.isInteger(v) ? Math.round(v).toLocaleString() : (Math.round(v * 10) / 10).toFixed(1));
 // a player's stat: cat + ESPN field name
@@ -399,20 +423,21 @@ const GKEYS = ["ALL", "QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB", "K", "P"];
 async function j(u) { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); }
 async function boot() {
   [PL, TM, GM] = await Promise.all([j("data/nfl/players.json"), j("data/nfl/teams.json"), j("data/nfl/games.json")]);
-  LIVE_Y = PL.year; LIVE_PL = PL; let want = +LS.get("nflSeason", LIVE_Y) || LIVE_Y;
-  if (want !== LIVE_Y) { try { const [pp, tt] = await Promise.all([j(`data/nfl/players/${want}.json`), tmLoad(want)]); PL = pp; TM = tt; GM = { year: want, games: [] };
+  LIVE_Y = PL.year; LIVE_PL = PL; BASE = JSON.parse(JSON.stringify(PL.cats)); const rawSel = LS.get("nflSeason", LIVE_Y); let want = +rawSel || LIVE_Y; const mode = ["since", "career", "all", "chg"].includes(rawSel) ? rawSel : "";
+  if (mode) { try { PL = await combine(mode, +LS.get("nflSince", 2015) || 2015); } catch (e) { console.error("scope load failed", e); LS.set("nflSeason", LIVE_Y); PL = LIVE_PL; } }
+  else if (want !== LIVE_Y) { try { const [pp, tt] = await Promise.all([j(`data/nfl/players/${want}.json`), tmLoad(want)]); PL = { year: want, cats: JSON.parse(JSON.stringify(BASE)), players: normFile(pp) }; TM = tt; GM = { year: want, games: [] };
       const wks = await Promise.all(Array.from({ length: 18 }, (_, i) => j(`${SITE}/scoreboard?dates=${want}&seasontype=2&week=${i + 1}`).catch(() => null))); wks.forEach((jn, i) => jn && jn.events.forEach(ev => { const g = parseEv(ev); if (g.home && g.away) { g.wk = i + 1; GM.games.push(g); } })); TMS.y = String(want); }
     catch (e) { console.error("season load failed", e); want = LIVE_Y; LS.set("nflSeason", LIVE_Y); PL = LIVE_PL; } }
   for (const k in PL.cats) { cidx[k] = {}; PL.cats[k].names.forEach((n, i) => cidx[k][n] = i); }
   PL.players.forEach(p => { byId[p.id] = p; byName[p.name.toLowerCase()] = p; });
-  PL.cats.fantasy = { names: ["PPRPoints", "PPRPerGame", "halfPPRPoints", "standardPoints"], labels: ["PPR", "PPR/G", "HALF", "STD"] }; cidx.fantasy = { PPRPoints: 0, PPRPerGame: 1, halfPPRPoints: 2, standardPoints: 3 };
-  PL.players.forEach(p => { const g = (c, n) => sv(p, c, n) || 0, k = ["K", "PK"].includes(p.pos), gp = g("general", "gamesPlayed") || 0;
-    const base = k ? g("kicking", "fieldGoalsMade1_19") * 3 + g("kicking", "fieldGoalsMade20_29") * 3 + g("kicking", "fieldGoalsMade30_39") * 3 + g("kicking", "fieldGoalsMade40_49") * 4 + g("kicking", "fieldGoalsMade50") * 5 + g("kicking", "extraPointsMade") - (g("kicking", "fieldGoalAttempts") - g("kicking", "fieldGoalsMade"))
-      : g("passing", "passingYards") * .04 + g("passing", "passingTouchdowns") * 4 - g("passing", "interceptions") * 2 + g("rushing", "rushingYards") * .1 + g("rushing", "rushingTouchdowns") * 6 + g("receiving", "receivingYards") * .1 + g("receiving", "receivingTouchdowns") * 6 - (g("rushing", "rushingFumblesLost") + g("receiving", "receivingFumblesLost")) * 2 + g("scoring", "totalTwoPointConvs") * 2, rec = k ? 0 : g("receiving", "receptions");
-    const r = x => Math.round(x * 10) / 10; p.st.fantasy = [r(base + rec), gp ? r((base + rec) / gp) : 0, r(base + rec * .5), r(base)]; });
+  fantasize(PL);
   $("ql").innerHTML = PL.players.filter(p => ["QB", "RB", "WR", "TE"].includes(p.pos) || (sv(p, "defensive", "sacks") || 0) > 0 || (sv(p, "defensive", "totalTackles") || 0) > 20 || p.pos === "K").map(p => `<option value="${esc(p.name)}">`).join("");
   buildStats(); applyFormulas(); initDrawer();
-  { const o = []; for (let y = LIVE_Y; y >= 2002; y--) o.push(`<option value="${y}" ${y === PL.year ? "selected" : ""}>${y} season${y === LIVE_Y ? (PL.year === LIVE_Y ? " · Week " + curWeek() : " (current)") : ""}</option>`); $("seasonSel").innerHTML = o.join(""); $("seasonSel").onchange = e => { LS.set("nflSeason", +e.target.value); location.reload(); }; }
+  { const o = []; for (let y = LIVE_Y; y >= 2002; y--) o.push(`<option value="${y}">${y} season${y === LIVE_Y ? (PL.scope ? " (current)" : " · Week " + curWeek()) : ""}</option>`);
+    o.push(`<optgroup label="Combined seasons"><option value="since">Since a year you pick…</option></optgroup><optgroup label="Careers"><option value="career">Career (every season since 2002)</option></optgroup><optgroup label="Every season ever"><option value="all">Every player-season, 2002 to now</option></optgroup><optgroup label="Who improved most?"><option value="chg">Change from an earlier season…</option></optgroup>`);
+    const sel = $("seasonSel"); sel.innerHTML = o.join(""); sel.value = mode || String(PL.year); const yr = $("sinceYr"); yr.hidden = !["since", "chg"].includes(mode); yr.value = LS.get("nflSince", 2015);
+    sel.onchange = e => { const v = e.target.value; LS.set("nflSeason", /^\d+$/.test(v) ? +v : v); if (v === "chg" && !LS.get("nflSince", 0)) LS.set("nflSince", LIVE_Y - 1); location.reload(); };
+    yr.onchange = () => { const y = parseInt(yr.value, 10); if (y >= 2002 && y <= LIVE_Y) { LS.set("nflSince", y); location.reload(); } else yr.value = LS.get("nflSince", 2015); }; }
   route();
 }
 window.addEventListener("hashchange", route);
@@ -584,20 +609,201 @@ function rRankings() {
   el.querySelectorAll("select,input").forEach(x => x.onchange = draw); draw();
 }
 
+/* ================= Season scopes: past seasons, since a year, career, every season, change ================= */
+const SEAS = {};
+function fantasize(ds) {
+  ds.cats.fantasy = { names: ["PPRPoints", "PPRPerGame", "halfPPRPoints", "standardPoints"], labels: ["PPR", "PPR/G", "HALF", "STD"] }; cidx.fantasy = { PPRPoints: 0, PPRPerGame: 1, halfPPRPoints: 2, standardPoints: 3 };
+  ds.players.forEach(p => { const g = (c, n) => sv(p, c, n) || 0, k = ["K", "PK"].includes(p.pos), gp = g("general", "gamesPlayed") || 0;
+    const base = k ? g("kicking", "fieldGoalsMade1_19") * 3 + g("kicking", "fieldGoalsMade20_29") * 3 + g("kicking", "fieldGoalsMade30_39") * 3 + g("kicking", "fieldGoalsMade40_49") * 4 + g("kicking", "fieldGoalsMade50") * 5 + g("kicking", "extraPointsMade") - (g("kicking", "fieldGoalAttempts") - g("kicking", "fieldGoalsMade"))
+      : g("passing", "passingYards") * .04 + g("passing", "passingTouchdowns") * 4 - g("passing", "interceptions") * 2 + g("rushing", "rushingYards") * .1 + g("rushing", "rushingTouchdowns") * 6 + g("receiving", "receivingYards") * .1 + g("receiving", "receivingTouchdowns") * 6 - (g("rushing", "rushingFumblesLost") + g("receiving", "receivingFumblesLost")) * 2 + g("scoring", "totalTwoPointConvs") * 2, rec = k ? 0 : g("receiving", "receptions");
+    const r = x => Math.round(x * 10) / 10; p.st.fantasy = [r(base + rec), gp ? r((base + rec) / gp) : 0, r(base + rec * .5), r(base)]; });
+}
+async function seasonRaw(y) { return y === LIVE_Y ? LIVE_PL : (SEAS[y] || (SEAS[y] = await j(`data/nfl/players/${y}.json`))); }
+function normFile(file, season) {
+  const maps = {}; for (const c in BASE) { const m = {}, fc = (file.cats || {})[c]; if (fc) fc.names.forEach((n, i) => m[n] = i); maps[c] = m; }
+  return file.players.map(p => { const st = {}; for (const c in BASE) { const a = p.st[c], m = maps[c]; st[c] = BASE[c].names.map(n => a && m[n] != null ? a[m[n]] : null); } const pa = st.passing, pn = BASE.passing.names, A = pa[pn.indexOf("passingAttempts")];   // ESPN's old seasons carry a wrong passer rating, so work it out from the totals
+    if (A) { const C = pa[pn.indexOf("completions")], PY = pa[pn.indexOf("passingYards")], PT = pa[pn.indexOf("passingTouchdowns")], PI = pa[pn.indexOf("interceptions")], cl = x => Math.max(0, Math.min(2.375, x)); pa[pn.indexOf("QBRating")] = r2((cl((C / A - .3) * 5) + cl((PY / A - 3) * .25) + cl(PT / A * 20) + cl(2.375 - PI / A * 25)) / 6 * 100); }
+    return { id: p.id, name: p.name, pos: p.pos, team: p.team, age: p.age, st, season: season }; });
+}
+const r2 = x => x == null || !isFinite(x) ? null : Math.round(x * 100) / 100;
+function derive(S, W) {   // after adding seasons together, work out the averages and percentages from the totals
+  const g = (c, n) => S[c] ? S[c][n] : null, dv = (a, b, k) => a != null && b ? r2(a / b * (k || 1)) : null, put = (c, n, v) => { if (S[c] && n in S[c]) S[c][n] = v; };
+  const gp = g("general", "gamesPlayed"), C = g("passing", "completions"), A = g("passing", "passingAttempts"), PY = g("passing", "passingYards"), PT = g("passing", "passingTouchdowns"), PI = g("passing", "interceptions");
+  put("passing", "completionPct", dv(C, A, 100)); put("passing", "yardsPerPassAttempt", dv(PY, A)); put("passing", "passingYardsPerGame", dv(PY, gp));
+  if (A) { const cl = x => Math.max(0, Math.min(2.375, x)); put("passing", "QBRating", r2((cl((C / A - .3) * 5) + cl((PY / A - 3) * .25) + cl(PT / A * 20) + cl(2.375 - PI / A * 25)) / 6 * 100)); }
+  ["QBR", "adjQBR"].forEach(n => put("passing", n, W.passing && W.passing[n] && W.passing[n][1] ? r2(W.passing[n][0] / W.passing[n][1]) : null));
+  put("rushing", "yardsPerRushAttempt", dv(g("rushing", "rushingYards"), g("rushing", "rushingAttempts"))); put("rushing", "rushingYardsPerGame", dv(g("rushing", "rushingYards"), gp));
+  put("receiving", "yardsPerReception", dv(g("receiving", "receivingYards"), g("receiving", "receptions"))); put("receiving", "receivingYardsPerGame", dv(g("receiving", "receivingYards"), gp));
+  put("scoring", "totalPointsPerGame", dv(g("scoring", "totalPoints"), gp));
+  put("returning", "yardsPerKickReturn", dv(g("returning", "kickReturnYards"), g("returning", "kickReturns"))); put("returning", "yardsPerPuntReturn", dv(g("returning", "puntReturnYards"), g("returning", "puntReturns")));
+  put("kicking", "fieldGoalPct", dv(g("kicking", "fieldGoalsMade"), g("kicking", "fieldGoalAttempts"), 100)); put("kicking", "extraPointPct", dv(g("kicking", "extraPointsMade"), g("kicking", "extraPointAttempts"), 100));
+  put("punting", "grossAvgPuntYards", dv(g("punting", "puntYards"), g("punting", "punts"))); put("punting", "avgPuntReturnYards", dv(g("punting", "puntReturnYards"), g("punting", "puntReturns")));
+  put("punting", "netAvgPuntYards", W.punting && W.punting.netAvgPuntYards && W.punting.netAvgPuntYards[1] ? r2(W.punting.netAvgPuntYards[0] / W.punting.netAvgPuntYards[1]) : null);
+}
+const WEIGHT = { "passing.QBR": ["passing", "passingAttempts"], "passing.adjQBR": ["passing", "passingAttempts"], "punting.netAvgPuntYards": ["punting", "punts"] };
+async function combine(mode, y0, onP) {
+  const ys = []; for (let y = (mode === "career" || mode === "all") ? 2002 : Math.max(2002, y0); y <= LIVE_Y; y++) ys.push(y);
+  let done = 0; const raws = await Promise.all(ys.map(async y => { const r = await seasonRaw(y); onP && onP(++done, ys.length); return r; }));
+  const out = { year: LIVE_Y, scope: mode, cats: JSON.parse(JSON.stringify(BASE)), players: [] };
+  if (mode === "all") { ys.forEach((y, i) => normFile(raws[i], y).forEach(p => out.players.push(p))); out.label = "Every player-season since 2002"; return out; }
+  if (mode === "chg") {
+    const prev = {}; normFile(raws[0], y0).forEach(p => prev[p.id] = p);
+    normFile(raws[raws.length - 1], LIVE_Y).forEach(p => { const q = prev[p.id]; if (!q) return; const st = {}; for (const c in BASE) st[c] = BASE[c].names.map((n, i) => { const a = p.st[c][i], b = q.st[c][i]; return a == null || b == null ? null : r2(a - b); }); st.general[0] = p.st.general[0]; out.players.push({ id: p.id, name: p.name, pos: p.pos, team: p.team, age: p.age, st }); });
+    out.label = `Change from ${y0} to ${LIVE_Y}`; return out;
+  }
+  const acc = {};
+  raws.forEach((raw, ri) => normFile(raw, ys[ri]).forEach(p => {
+    let a = acc[p.id]; if (!a) { a = acc[p.id] = { id: p.id, name: p.name, pos: p.pos, team: p.team, age: p.age, S: {}, W: {}, first: ys[ri] }; for (const c in BASE) { a.S[c] = {}; a.W[c] = {}; } }
+    a.name = p.name; a.pos = p.pos; a.team = p.team; a.age = p.age; a.last = ys[ri];
+    for (const c in BASE) BASE[c].names.forEach((n, i) => { const v = p.st[c][i]; if (v == null) return; const cur = a.S[c][n];
+      if (/^long/.test(n)) a.S[c][n] = cur == null ? v : Math.max(cur, v); else a.S[c][n] = (cur || 0) + v;
+      const w = WEIGHT[c + "." + n]; if (w) { const wv = p.st[w[0]][BASE[w[0]].names.indexOf(w[1])]; if (wv) { const t = a.W[c][n] || (a.W[c][n] = [0, 0]); t[0] += v * wv; t[1] += wv; } } }); }));
+  out.players = Object.values(acc).map(a => { derive(a.S, a.W); const st = {}; for (const c in BASE) st[c] = BASE[c].names.map(n => a.S[c][n] == null ? null : a.S[c][n]); return { id: a.id, name: a.name, pos: a.pos, team: a.team, age: a.age, st, first: a.first, last: a.last }; });
+  out.label = mode === "career" ? "Career totals, 2002 to now" : `Since ${y0}, combined`; return out;
+}
+/* a dataset (any scope) that is ready to search: same stat layout as the page, with fantasy and your own stats worked out */
+const DSC = {};
+async function datasetFor(scope, y0, onP) {
+  const key = scope + "|" + (scope === "since" || scope === "chg" ? y0 : ""); let ds = DSC[key];
+  if (!ds) { if (scope === "current" || scope.startsWith("s:")) { const y = scope === "current" ? LIVE_Y : +scope.slice(2); ds = { year: y, cats: JSON.parse(JSON.stringify(BASE)), players: normFile(await seasonRaw(y), y) }; } else ds = await combine(scope, y0, onP); fantasize(ds); DSC[key] = ds; }
+  return ds;
+}
+
 /* ---------- Stat Finder ---------- */
-let FN = { pos: "ALL", conds: [{ id: "receiving.receptions", op: ">=", v: 50 }], sort: "receiving.receivingYards", min: 4 };
-function rFinder() {
+let FNOLD = { pos: "ALL", conds: [{ id: "receiving.receptions", op: ">=", v: 50 }], sort: "receiving.receivingYards", min: 4 };
+function rFinderOld() {
   const el = $("v-finder");
-  const condRow = (c, i) => `<div class="ctl" data-i="${i}" style="margin-bottom:8px"><label>${i ? "And" : "Where"}${statSel("fs" + i, c.id)}</label><label>&nbsp;<select class="s" id="fo${i}"><option ${c.op === ">=" ? "selected" : ""}>&gt;=</option><option ${c.op === "<=" ? "selected" : ""}>&lt;=</option></select></label><label>Value<input class="s" id="fv${i}" type="number" step="any" value="${c.v}" style="width:100px"></label>${FN.conds.length > 1 ? `<button class="btn ghost" data-rm="${i}">✕</button>` : ""}</div>`;
-  el.innerHTML = `<h2>Stat Finder</h2><p class="muted">Find every player who meets all the conditions you set.</p>${FN.conds.map(condRow).join("")}<div class="ctl"><button class="btn ghost" id="fAdd">+ Add condition</button><label>Position${posSel("fP", FN.pos)}</label><label>Min games<input class="s" id="fM" type="number" value="${FN.min}" style="width:80px"></label><label>Sort by${statSel("fSort", FN.sort)}</label></div><div id="fOut"></div>`;
-  const read = () => { FN.conds = FN.conds.map((c, i) => ({ id: $("fs" + i).value, op: $("fo" + i).value, v: parseFloat($("fv" + i).value) || 0 })); FN.pos = $("fP").value; FN.min = +$("fM").value || 0; FN.sort = $("fSort").value; };
-  const run = () => { read(); const ids = [...new Set([...FN.conds.map(c => c.id), FN.sort])];
-    const rows = PL.players.filter(p => inPos(p, FN.pos) && gpOf(p) >= FN.min && FN.conds.every(c => { const v = sval(p, c.id); return v != null && (c.op === ">=" ? v >= c.v : v <= c.v); })).sort((a, b) => (sval(b, FN.sort) ?? -1e9) - (sval(a, FN.sort) ?? -1e9));
+  const condRow = (c, i) => `<div class="ctl" data-i="${i}" style="margin-bottom:8px"><label>${i ? "And" : "Where"}${statSel("fs" + i, c.id)}</label><label>&nbsp;<select class="s" id="fo${i}"><option ${c.op === ">=" ? "selected" : ""}>&gt;=</option><option ${c.op === "<=" ? "selected" : ""}>&lt;=</option></select></label><label>Value<input class="s" id="fv${i}" type="number" step="any" value="${c.v}" style="width:100px"></label>${FNOLD.conds.length > 1 ? `<button class="btn ghost" data-rm="${i}">✕</button>` : ""}</div>`;
+  el.innerHTML = `<h2>Stat Finder</h2><p class="muted">Find every player who meets all the conditions you set.</p>${FNOLD.conds.map(condRow).join("")}<div class="ctl"><button class="btn ghost" id="fAdd">+ Add condition</button><label>Position${posSel("fP", FNOLD.pos)}</label><label>Min games<input class="s" id="fM" type="number" value="${FNOLD.min}" style="width:80px"></label><label>Sort by${statSel("fSort", FNOLD.sort)}</label></div><div id="fOut"></div>`;
+  const read = () => { FNOLD.conds = FNOLD.conds.map((c, i) => ({ id: $("fs" + i).value, op: $("fo" + i).value, v: parseFloat($("fv" + i).value) || 0 })); FNOLD.pos = $("fP").value; FNOLD.min = +$("fM").value || 0; FNOLD.sort = $("fSort").value; };
+  const run = () => { read(); const ids = [...new Set([...FNOLD.conds.map(c => c.id), FNOLD.sort])];
+    const rows = PL.players.filter(p => inPos(p, FNOLD.pos) && gpOf(p) >= FNOLD.min && FNOLD.conds.every(c => { const v = sval(p, c.id); return v != null && (c.op === ">=" ? v >= c.v : v <= c.v); })).sort((a, b) => (sval(b, FNOLD.sort) ?? -1e9) - (sval(a, FNOLD.sort) ?? -1e9));
     $("fOut").innerHTML = `<p class="muted">${rows.length} players match</p><div class="tw"><table><thead><tr><th class="l">Player</th><th>POS</th><th>GP</th>${ids.map(i => `<th>${esc(SBY[i].full)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 200).map(p => `<tr><td class="l"><a href="#player=${p.id}">${logo(p.team)}${esc(p.name)}</a></td><td>${esc(p.pos)}</td><td>${gpOf(p)}</td>${ids.map(i => `<td>${f1(sval(p, i))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
   el.querySelectorAll("select,input").forEach(x => x.onchange = () => { read(); run(); });
-  $("fAdd").onclick = () => { read(); FN.conds.push({ id: "passing.passingYards", op: ">=", v: 0 }); rFinder(); };
-  el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { read(); FN.conds.splice(+b.dataset.rm, 1); rFinder(); });
+  $("fAdd").onclick = () => { read(); FNOLD.conds.push({ id: "passing.passingYards", op: ">=", v: 0 }); rFinder(); };
+  el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { read(); FNOLD.conds.splice(+b.dataset.rm, 1); rFinder(); });
   run();
+}
+
+/* ================= Stat Finder (same options as the NBA one) ================= */
+const FN_GAME = ["fantasyPPR", "fantasyHalfPPR", "fantasyStandard", "passingYards", "passingTouchdowns", "completions", "passingAttempts", "interceptions", "QBRating", "rushingAttempts", "rushingYards", "rushingTouchdowns", "receptions", "receivingTargets", "receivingYards", "receivingTouchdowns", "longReception", "totalTackles", "soloTackles", "sacks", "stuffs", "passesDefended", "fieldGoalsMade", "fieldGoalAttempts", "longFieldGoalMade"];
+const FN_SP = [["1,000-yard rushers", [["rushing.rushingYards", "ge", 1000]]], ["1,000-yard receivers", [["receiving.receivingYards", "ge", 1000]]], ["4,000-yard passers", [["passing.passingYards", "ge", 4000]]], ["Dual-threat QBs", [["passing.passingYards", "ge", 3000], ["rushing.rushingYards", "ge", 400]]], ["10+ sacks", [["defensive.sacks", "ge", 10]]], ["300+ PPR points", [["fantasy.PPRPoints", "ge", 300]]]];
+const FN_GP = [["400-yard passing games", [["passingYards", "ge", 400]]], ["200-yard rushing games", [["rushingYards", "ge", 200]]], ["10+ catch games", [["receptions", "ge", 10]]], ["40+ fantasy points", [["fantasyPPR", "ge", 40]]], ["4+ sack games", [["sacks", "ge", 4]]], ["5 TD passes", [["passingTouchdowns", "ge", 5]]]];
+const FN_DEF = [{ stat: "receiving.receptions", op: "ge", val: 80 }, { stat: "receiving.receivingYards", op: "ge", val: 1000 }];
+const FN_DEFG = [{ stat: "passingYards", op: "ge", val: 300 }, { stat: "passingTouchdowns", op: "ge", val: 3 }];
+let FN = null;
+function fnInit() { if (!FN) { FN = Object.assign({ rows: FN_DEF.map(r => ({ ...r })), scope: null, since: 2015, pos: "ALL", gp: null, key: null, dir: "desc" }, LS.get("nflFinder3", {})); FN.token = 0; FN.timer = null; } }
+const FN_ASK = [[/passer rating|qb rating|quarterback rating/, "passing.QBRating", "QBRating"], [/completion (percent|percentage|%|pct)/, "passing.completionPct", null], [/passing (touchdowns?|tds?)|touchdown passes|td passes/, "passing.passingTouchdowns", "passingTouchdowns"], [/rushing (touchdowns?|tds?)/, "rushing.rushingTouchdowns", "rushingTouchdowns"], [/receiving (touchdowns?|tds?)/, "receiving.receivingTouchdowns", "receivingTouchdowns"], [/passing yards?|pass yards?|passing yds/, "passing.passingYards", "passingYards"], [/rushing yards?|rush yards?|yards rushing|rushing yds/, "rushing.rushingYards", "rushingYards"], [/receiving yards?|rec yards?|yards receiving|receiving yds/, "receiving.receivingYards", "receivingYards"], [/yards per carry|ypc/, "rushing.yardsPerRushAttempt", null], [/interceptions? thrown|picks thrown/, "passing.interceptions", "interceptions"], [/interceptions?|picks/, "defensiveinterceptions.interceptions", "interceptions"], [/completions?/, "passing.completions", "completions"], [/carries|rushing attempts/, "rushing.rushingAttempts", "rushingAttempts"], [/receptions?|catches|catch(es)?\b/, "receiving.receptions", "receptions"], [/targets?/, "receiving.receivingTargets", "receivingTargets"], [/sacks?/, "defensive.sacks", "sacks"], [/tackles?/, "defensive.totalTackles", "totalTackles"], [/passes defended|pass breakups/, "defensive.passesDefended", "passesDefended"], [/field goals?/, "kicking.fieldGoalsMade", "fieldGoalsMade"], [/fantasy|ppr/, "fantasy.PPRPoints", "fantasyPPR"], [/touchdowns?|tds\b/, "scoring.totalTouchdowns", null]];
+function fnSaveable() { LS.set("nflFinder3", { rows: FN.rows, scope: FN.scope, since: FN.since, pos: FN.pos }); }
+function fnStatLabel(k) { return FN.scope === "games" ? glLabel(k) : (SBY[k] ? SBY[k].full : k); }
+function fnStatOpts(cur) {
+  if (FN.scope === "games") return FN_GAME.map(k => `<option value="${k}"${k === cur ? " selected" : ""}>${esc(glLabel(k))}</option>`).join("");
+  const by = {}; STATS.forEach(s => (by[s.c] = by[s.c] || []).push(s));
+  return Object.keys(by).map(c => `<optgroup label="${esc(CATNAME[c] || c)}">${by[c].map(s => `<option value="${s.id}"${s.id === cur ? " selected" : ""}>${esc(c === "custom" ? "★ " + s.n : human(s.n))}</option>`).join("")}</optgroup>`).join("");
+}
+function fnScopeOpts() {
+  const o = [`<option value="current">${LIVE_Y} season (current)</option>`, `<optgroup label="Past seasons">${Array.from({ length: LIVE_Y - 2002 }, (_, i) => LIVE_Y - 1 - i).map(y => `<option value="s:${y}">${y} season</option>`).join("")}</optgroup>`,
+    `<optgroup label="Combined seasons"><option value="since">Since a year you pick…</option></optgroup>`, `<option value="career">Career totals</option>`, `<option value="all">Every season ever (one row per player-season)</option>`, `<option value="chg">Change from an earlier season…</option>`, `<option value="games">Single games (every game since 2002)</option>`];
+  return o.join("");
+}
+function fnRows() {
+  return FN.rows.map(r => ({ stat: r.stat, op: r.op, val: r.val === "" || r.val == null ? NaN : Number(r.val) })).filter(c => c.stat && isFinite(c.val));
+}
+const fnPass = (v, c) => c.op === "ge" ? v >= c.val : c.op === "le" ? v <= c.val : Math.abs(v - c.val) <= Math.max(.1 * Math.abs(c.val), .05);
+const fnMiss = (v, c) => { const sc = Math.max(Math.abs(c.val), 1); return c.op === "ge" ? Math.max(0, (c.val - v) / sc) : c.op === "le" ? Math.max(0, (v - c.val) / sc) : Math.max(0, (Math.abs(v - c.val) - .1 * Math.abs(c.val)) / sc); };
+function fnRender() {
+  $("xRows").innerHTML = FN.rows.map((r, i) => `<div class="crit" data-i="${i}"><select class="control stat" aria-label="Stat">${fnStatOpts(r.stat)}</select><select class="control op" aria-label="Match type"><option value="ge"${r.op === "ge" ? " selected" : ""}>at least</option><option value="le"${r.op === "le" ? " selected" : ""}>at most</option><option value="about"${r.op === "about" ? " selected" : ""}>about (±10%)</option></select><input class="control val" type="number" step="any" inputmode="decimal" value="${r.val == null || r.val === "" ? "" : esc(r.val)}" placeholder="number" aria-label="Number">${FN.rows.length > 1 ? `<button class="btn x" data-del="${i}" title="Remove this stat" aria-label="Remove this stat">✕</button>` : ""}</div>`).join("");
+  $("xPresets").innerHTML = (FN.scope === "games" ? FN_GP : FN_SP).map(([n], i) => `<button class="chipbtn" data-preset="${i}">${esc(n)}</button>`).join("");
+}
+function fnUI() {
+  const g = FN.scope === "games"; $("xSinceF").hidden = !["since", "chg"].includes(FN.scope); $("xGPField").hidden = g; $("xPosF").hidden = false;
+  $("xSince").value = FN.since; $("xScope").value = FN.scope; $("xPos").value = FN.pos; $("xGP").value = FN.gp == null ? (FN.scope === "current" ? 1 : 8) : FN.gp;
+}
+function fnQueue() { clearTimeout(FN.timer); FN.timer = setTimeout(fnRun, 160); }
+function rFinder() {
+  const el = $("v-finder"); fnInit();
+  if (!FN.scope) FN.scope = PL.scope ? PL.scope : PL.year === LIVE_Y ? "current" : "s:" + PL.year;
+  if (FN.scope === "games" ? !FN.rows.every(r => FN_GAME.includes(r.stat)) : !FN.rows.every(r => SBY[r.stat])) FN.rows = (FN.scope === "games" ? FN_DEFG : FN_DEF).map(r => ({ ...r }));
+  el.innerHTML = `<h1>Stat Finder</h1><p class="lead">Type in the numbers you're looking for and see which players have hit all of them. Look in the current season, a past season, since a year you pick, career totals, every season ever played, or single games.</p>
+  <div class="panel pad"><div class="filters" style="padding:0;margin-bottom:14px"><div class="field grow"><label for="xScope">Look in</label><select class="control" id="xScope">${fnScopeOpts()}</select></div>
+  <div class="field" id="xSinceF" hidden><label for="xSince">Year</label><input class="control" id="xSince" inputmode="numeric" maxlength="4" placeholder="e.g. 2015" style="max-width:110px" autocomplete="off"></div>
+  <div class="field" id="xPosF"><label for="xPos">Position</label><select class="control" id="xPos">${GKEYS.map(k => `<option value="${k}">${k === "ALL" ? "All positions" : k}</option>`).join("")}</select></div>
+  <div class="field small" id="xGPField"><label for="xGP">Min games</label><input class="control" id="xGP" type="number" min="0" value="1"></div></div>
+  <div class="field" style="margin-bottom:12px"><label for="xAsk">Or just type what you want</label><div style="display:flex;gap:8px"><input class="control" id="xAsk" style="flex:1" placeholder="e.g. 1,000 rushing yards and 10 touchdowns, or 100 catches and 1,200 receiving yards" autocomplete="off"><button class="btn sm primary" id="xAskGo" type="button">Find</button></div><div class="dim" id="xAskMsg" style="font-size:12.5px;margin-top:4px"></div></div>
+  <div id="xRows"></div><div class="fbar"><button class="btn sm primary" id="xAdd">+ Add a stat</button><button class="btn sm ghost" id="xClear">Reset</button><span class="dim" style="font-size:12.5px">Try:</span><span class="chips" id="xPresets" style="margin:0"></span></div></div>
+  <div class="panel" style="margin-top:14px"><div class="tablebar"><div class="count" id="xCount"></div></div><div id="xNote" class="fnote" hidden></div><div class="scroller"><table id="xTbl"></table></div></div>`;
+  fnUI(); fnRender();
+  $("xRows").addEventListener("input", e => { const row = e.target.closest(".crit"); if (!row || !e.target.classList.contains("val")) return; FN.rows[+row.dataset.i].val = e.target.value === "" ? "" : Number(e.target.value); fnQueue(); });
+  $("xRows").addEventListener("change", e => { const row = e.target.closest(".crit"); if (!row) return; const r = FN.rows[+row.dataset.i]; if (e.target.classList.contains("stat")) { r.stat = e.target.value; FN.key = null; } else if (e.target.classList.contains("op")) r.op = e.target.value; fnQueue(); });
+  $("xRows").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; FN.rows.splice(+b.dataset.del, 1); fnRender(); fnQueue(); });
+  $("xAdd").onclick = () => { if (FN.rows.length >= 8) return; const used = new Set(FN.rows.map(r => r.stat)); const pool = FN.scope === "games" ? FN_GAME : STATS.filter(s => s.c !== "general").map(s => s.id); FN.rows.push({ stat: pool.find(k => !used.has(k)) || pool[0], op: "ge", val: "" }); fnRender(); fnQueue(); const ii = $("xRows").querySelectorAll("input.val"); if (ii.length) ii[ii.length - 1].focus(); };
+  $("xClear").onclick = () => { FN.rows = (FN.scope === "games" ? FN_DEFG : FN_DEF).map(r => ({ ...r })); FN.key = null; fnRender(); fnQueue(); };
+  $("xPresets").onclick = e => { const b = e.target.closest("[data-preset]"); if (!b) return; FN.rows = (FN.scope === "games" ? FN_GP : FN_SP)[+b.dataset.preset][1].map(([stat, op, val]) => ({ stat, op, val })); FN.key = null; fnRender(); fnQueue(); };
+  $("xScope").onchange = e => { FN.scope = e.target.value; FN.gp = null; FN.key = null; FN.rows = FN.rows.map(r => ({ ...r })); if (FN.scope === "games" ? !FN.rows.every(r => FN_GAME.includes(r.stat)) : !FN.rows.every(r => SBY[r.stat])) FN.rows = (FN.scope === "games" ? FN_DEFG : FN_DEF).map(r => ({ ...r })); fnUI(); fnRender(); fnQueue(); };
+  $("xSince").onchange = e => { const y = parseInt(e.target.value, 10); if (y >= 2002 && y <= LIVE_Y) { FN.since = y; fnQueue(); } else e.target.value = FN.since; };
+  $("xPos").onchange = e => { FN.pos = e.target.value; fnQueue(); }; $("xGP").oninput = e => { FN.gp = e.target.value === "" ? 0 : +e.target.value; fnQueue(); };
+  $("xTbl").onclick = e => { const t = e.target.closest("th[data-key]"); if (!t) return; const k = t.dataset.key; if (FN.key === k) FN.dir = FN.dir === "desc" ? "asc" : "desc"; else { FN.key = k; FN.dir = ["PLAYER", "TEAM", "SEASON", "OPP", "RES", "POS"].includes(k) ? "asc" : "desc"; } fnRun(); };
+  const go = () => { const q = $("xAsk").value.trim(), msg = $("xAskMsg"); if (!q) { msg.textContent = ""; return; } const rows = fnAsk(q); if (!rows.length) { msg.textContent = "Couldn't find a stat and number in that. Try something like “1,000 rushing yards and 10 touchdowns”, or use the boxes below."; return; } if (FN.scope === "games") { FN.scope = "current"; fnUI(); } FN.rows = rows; FN.key = null; fnRender(); fnQueue(); msg.textContent = "Searching for: " + rows.map(r => `${fnStatLabel(r.stat)} ${r.op === "ge" ? "at least" : r.op === "le" ? "at most" : "about"} ${r.val}`).join(", ") + ". Change the boxes below to adjust."; };
+  $("xAskGo").onclick = go; $("xAsk").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+  fnQueue();
+}
+function fnAsk(text) {
+  const t = " " + text.toLowerCase().replace(/(\d),(\d{3})/g, "$1$2").replace(/(\d+(?:\.\d+)?)\s*k\b/g, (m, n) => String(+n * 1000)).replace(/,/g, " and ").replace(/[()]/g, " ") + " ";
+  const rows = []; t.split(/ and |&|;| with | plus | who | while /).map(x => x.trim()).filter(Boolean).forEach(p => {
+    const nm = /(-?\d+(?:\.\d+)?)/.exec(p); if (!nm) return; let hit = null; for (const a of FN_ASK) { const i = p.search(a[0]); if (i >= 0 && (!hit || i < hit.i)) hit = { a, i }; } if (!hit) return;
+    const id = hit.a[1]; if (!SBY[id] || rows.some(r => r.stat === id)) return;
+    rows.push({ stat: id, op: /\b(under|below|less than|fewer than|at most|max|no more than|lower than)\b|<=|</.test(p) ? "le" : /\b(about|around|roughly|near|close to)\b/.test(p) ? "about" : "ge", val: Number(nm[1]) }); }); return rows.slice(0, 8);
+}
+async function fnRun() {
+  if (!$("xTbl") || !$("v-finder").classList.contains("on") && location.hash.replace("#", "").split("=")[0] !== "finder") return;
+  const token = ++FN.token, crit = fnRows(); fnSaveable();
+  if (!crit.length) { $("xCount").textContent = "Add at least one stat and a number to start."; $("xTbl").innerHTML = ""; $("xNote").hidden = true; return; }
+  if (FN.scope === "games") return fnGames(token, crit);
+  $("xCount").textContent = "Loading…"; let ds;
+  try { ds = await datasetFor(FN.scope, FN.since, (i, n) => { if (token === FN.token) $("xCount").textContent = `Loading seasons… ${i} of ${n}`; }); } catch (e) { if (token === FN.token) { $("xCount").textContent = "Couldn't load that data. Try another choice, or refresh the page."; $("xTbl").innerHTML = ""; } return; }
+  if (token !== FN.token) return;
+  if (crit.some(c => c.stat.startsWith("custom.")) && FORM.length && typeof math !== "undefined") { const vars = fVars(), names = Object.keys(vars), compiled = {}; FORM.forEach(f => { try { compiled[f.name] = math.compile(f.expr); } catch (e) {} }); calcCustom(ds, vars, names, compiled, FORM.map(f => f.name)); }
+  const gp = FN.gp == null ? (FN.scope === "current" ? 1 : 8) : FN.gp, all = FN.scope === "all", chg = FN.scope === "chg";
+  const pool = ds.players.filter(p => inPos(p, FN.pos) && (chg || gpOf(p) >= gp) && crit.every(c => sval(p, c.stat) != null));
+  let hits = pool.filter(p => crit.every(c => fnPass(sval(p, c.stat), c))), closest = false;
+  if (!hits.length && pool.length) { closest = true; hits = pool.map(p => ({ p, d: crit.reduce((a, c) => a + fnMiss(sval(p, c.stat), c), 0) })).sort((a, b) => a.d - b.d).slice(0, 10).map(x => x.p); }
+  const stats = [...new Set(crit.map(c => c.stat))], ok = [...stats, "PLAYER", "TEAM", "SEASON", "POS", "GP"];
+  if (!FN.key || !ok.includes(FN.key)) { FN.key = stats[0]; FN.dir = crit[0].op === "le" ? "asc" : "desc"; }
+  const key = FN.key, m = FN.dir === "asc" ? 1 : -1, text = ["PLAYER", "TEAM", "SEASON", "POS"].includes(key), val = (p, k) => k === "PLAYER" ? p.name : k === "TEAM" ? p.team : k === "SEASON" ? p.season : k === "POS" ? p.pos : k === "GP" ? gpOf(p) : sval(p, k);
+  hits = hits.slice().sort((a, b) => { const x = val(a, key), y = val(b, key); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (text ? String(x).localeCompare(String(y)) : x - y) * m; });
+  const th = (k, cls, t, title) => `<th class="${cls}${key === k ? " sorted" : ""}${k.startsWith("custom.") ? " custom" : ""}" data-key="${esc(k)}" title="${esc(title || "")}">${esc(t)}${key === k ? (FN.dir === "asc" ? " ▲" : " ▼") : ""}</th>`;
+  const LIMIT = 500, shown = hits.slice(0, LIMIT);
+  let html = `<thead><tr><th class="rank stick1">#</th>${th("PLAYER", "left stick2", "Player")}${all ? th("SEASON", "left", "Season") : ""}${th("TEAM", "left", "Team")}${th("POS", "", "POS")}${th("GP", "", "GP")}${stats.map(k => th(k, "", SBY[k].label, SBY[k].full)).join("")}</tr></thead><tbody>`;
+  if (!shown.length) html += `<tr><td colspan="${stats.length + 5 + (all ? 1 : 0)}" class="empty">Nobody has numbers for all of these stats here. Try another stat or a different place to look.</td></tr>`;
+  html += shown.map((p, i) => `<tr><td class="rank stick1">${i + 1}</td><td class="left pname stick2"><a href="#player=${p.id}">${esc(p.name)}</a></td>${all ? `<td class="left">${p.season}</td>` : ""}<td class="left">${esc(p.team)}</td><td>${esc(p.pos)}</td><td>${gpOf(p)}</td>${stats.map(k => { const cr = crit.filter(x => x.stat === k); return `<td class="${k === key ? "sorted" : ""}${cr.length ? (cr.every(x => fnPass(sval(p, k), x)) ? " ok" : " miss") : ""}">${f1(sval(p, k))}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  $("xTbl").innerHTML = html;
+  const where = all ? "across every season" : FN.scope === "career" ? "in career totals" : FN.scope === "current" ? "this season" : FN.scope === "since" ? `since ${FN.since}` : chg ? `with this change since ${FN.since}` : "in " + $("xScope").selectedOptions[0].textContent, unit = all ? "player-seasons" : "players";
+  if (closest) { $("xCount").innerHTML = `<b>0</b> ${unit} hit all of these ${where}`; $("xNote").hidden = false; $("xNote").textContent = "Nobody matches every number, so here are the 10 closest. Green numbers hit your target."; }
+  else { $("xCount").innerHTML = `<b>${hits.length}</b> ${unit} ${where}${hits.length > LIMIT ? ` · showing the first ${LIMIT}` : ""}`; $("xNote").hidden = !(all || chg); $("xNote").textContent = all ? "Each row is one player in one season, so the same player can appear more than once." : "Each number is how much the stat went up or down compared with that earlier season. Only players in both seasons are shown."; }
+}
+async function fnGames(token, crit) {
+  $("xCount").textContent = "Loading games…"; const num = v => typeof v === "number" ? v : parseFloat(String(v).replace(/,/g, "")), ys = []; for (let y = 2002; y <= LIVE_Y; y++) ys.push(y);
+  const hits = [], near = []; let done = 0, total = 0;
+  try {
+    for (let b = 0; b < ys.length; b += 4) {
+      const files = await Promise.all(ys.slice(b, b + 4).map(async y => { const d = y === LIVE_Y ? await j("data/nfl/glogs.json") : (GLY[y] && GLY[y].p ? GLY[y] : await j(`data/nfl/glogs/${y}.json`)); const m = d.m || {}; if (y === LIVE_Y) LIVE_PL.players.forEach(p => m[p.id] = [p.name, p.pos, p.team, p.age]); done++; if (token === FN.token) $("xCount").textContent = `Loading games… ${done} of ${ys.length} seasons`; return { y, d, m }; }));
+      if (token !== FN.token) return;
+      for (const { y, d, m } of files) for (const id in d.p) { const meta = m[id]; if (!meta || (FN.pos !== "ALL" && !(G[FN.pos].pos || []).includes(meta[1]))) continue; const gl = d.p[id]; addFantasy(gl, ["K", "PK"].includes(meta[1])); const ix = crit.map(c => gl.n.indexOf(c.stat)); if (ix.some(i => i < 0)) continue;
+        for (const g of gl.g) { total++; const vals = ix.map(i => num(g[5][i])); if (vals.some(v => !isFinite(v))) continue; const row = { id, PLAYER: meta[0], POS: meta[1], TEAM: meta[2], SEASON: y, WK: g[0], HA: g[1], OPP: g[2], RES: g[3], SCORE: g[4], v: vals };
+          if (crit.every((c, k) => fnPass(vals[k], c))) hits.push(row); else { row.d = crit.reduce((a, c, k) => a + fnMiss(vals[k], c), 0); if (near.length < 10 || row.d < near[near.length - 1].d) { near.push(row); near.sort((a, b) => a.d - b.d); if (near.length > 10) near.pop(); } } } }
+    }
+  } catch (e) { if (token === FN.token) { $("xCount").textContent = "Couldn't load the game data. Refresh the page and try again."; $("xTbl").innerHTML = ""; } return; }
+  if (token !== FN.token) return;
+  const closest = !hits.length; let rows = closest ? near : hits; const stats = crit.map(c => c.stat), cols = [...new Set(stats)];
+  const ok = ["PLAYER", "SEASON", "TEAM", "OPP", "RES", ...cols]; if (!FN.key || !ok.includes(FN.key)) { FN.key = "SEASON"; FN.dir = "desc"; }
+  const key = FN.key, mm = FN.dir === "asc" ? 1 : -1, text = ["PLAYER", "TEAM", "OPP", "RES"].includes(key), gv = (r, k) => cols.includes(k) ? r.v[stats.indexOf(k)] : k === "SEASON" ? r.SEASON * 100 + r.WK : r[k];
+  rows = rows.slice().sort((a, b) => { const x = gv(a, key), y = gv(b, key); return (text ? String(x).localeCompare(String(y)) : x - y) * mm || (b.SEASON * 100 + b.WK) - (a.SEASON * 100 + a.WK); });
+  const th = (k, cls, t) => `<th class="${cls}${key === k ? " sorted" : ""}" data-key="${esc(k)}">${esc(t)}${key === k ? (FN.dir === "asc" ? " ▲" : " ▼") : ""}</th>`, LIMIT = 500, shown = rows.slice(0, LIMIT);
+  let html = `<thead><tr><th class="rank stick1">#</th>${th("PLAYER", "left stick2", "Player")}${th("SEASON", "left", "Game")}${th("TEAM", "left", "Team")}${th("OPP", "left", "Opponent")}${th("RES", "left", "Result")}${cols.map(c => th(c, "", glLabel(c))).join("")}</tr></thead><tbody>`;
+  html += shown.map((r, i) => `<tr><td class="rank stick1">${i + 1}</td><td class="left pname stick2"><a href="#player=${r.id}">${esc(r.PLAYER)}</a> <span class="dim">${esc(r.POS)}</span></td><td class="left">${r.SEASON} · Wk ${r.WK}</td><td class="left">${esc(r.TEAM)}</td><td class="left">${esc(r.HA)} ${esc(r.OPP)}</td><td class="left">${esc(r.RES)} ${esc(r.SCORE)}</td>${cols.map(c => { const cr = crit.filter(x => x.stat === c), v = gv(r, c); return `<td class="${c === key ? "sorted" : ""}${cr.length ? (cr.every(x => fnPass(v, x)) ? " ok" : " miss") : ""}">${f1(v)}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  $("xTbl").innerHTML = html;
+  $("xCount").innerHTML = closest ? `<b>0</b> games hit all of these` : `<b>${hits.length}</b> ${hits.length === 1 ? "game" : "games"}${hits.length > LIMIT ? ` · showing the first ${LIMIT}` : ""}`;
+  $("xNote").hidden = false; $("xNote").textContent = (closest ? "No game has every one of those numbers, so here are the 10 closest. Green numbers hit your target. " : "") + `Searched ${total.toLocaleString()} player games, ${ys[0]} to ${ys[ys.length - 1]}, regular season.`;
 }
 
 /* ---------- Graph (scatter) ---------- */
@@ -901,11 +1107,48 @@ async function rStretchOld() {
 
 /* ---------- All-Time ---------- */
 let AT = null, ATS = { k: "passYds", m: "career" };
-async function rAllTime() {
+async function rAllTimeOld() {
   const el = $("v-alltime"); if (!AT) { el.innerHTML = '<p class="muted">Loading…</p>'; try { AT = await j("data/nfl/alltime.json"); } catch (e) { el.innerHTML = '<p class="muted">All-time data is not available yet.</p>'; return; } }
   const rows = AT[ATS.m][ATS.k] || [];
   el.innerHTML = `<h2>All-Time Leaders</h2><p class="sub">Career totals and single-season records since ${AT.start}. Updated weekly.</p><div class="chips"><button class="chip ${ATS.m === "career" ? "on" : ""}" data-m="career">Career total</button><button class="chip ${ATS.m === "season" ? "on" : ""}" data-m="season">Best season</button></div><div class="chips">${AT.stats.map(([k, l]) => `<button class="chip ${k === ATS.k ? "on" : ""}" data-k="${k}">${esc(l)}</button>`).join("")}</div><div class="tw"><table><thead><tr><th class="l">#</th><th class="l">Player</th><th>POS</th><th>${ATS.m === "career" ? "Seasons" : "Season"}</th>${ATS.m === "season" ? "<th>Team</th>" : ""}<th>${esc((AT.stats.find(s => s[0] === ATS.k) || [])[1])}</th></tr></thead><tbody>${rows.map((r, i) => { const nm = byId[r[0]] ? `<a href="#player=${r[0]}">${esc(r[1])}</a>` : esc(r[1]); return ATS.m === "career" ? `<tr><td class="l">${i + 1}</td><td class="l">${nm}</td><td>${esc(r[2])}</td><td>${r[3]}–${r[4]}</td><td><b>${f1(r[5])}</b></td></tr>` : `<tr><td class="l">${i + 1}</td><td class="l">${nm}</td><td>${esc(r[2])}</td><td>${r[4]}</td><td>${esc(r[3])}</td><td><b>${f1(r[5])}</b></td></tr>`; }).join("")}</tbody></table></div>`;
   el.onclick = e => { const b = e.target.closest("[data-k],[data-m]"); if (!b) return; if (b.dataset.k) ATS.k = b.dataset.k; if (b.dataset.m) ATS.m = b.dataset.m; rAllTime(); };
+}
+
+/* ================= All-Time Leaders (same modes as the NBA one: career total, career average, best season) ================= */
+let ATX = null, ATQ = "";
+const ATV = { passing: ["passingAttempts", 1500, 200], rushing: ["rushingAttempts", 500, 100], receiving: ["receptions", 200, 40], kicking: ["fieldGoalAttempts", 100, 15], punting: ["punts", 150, 30], returning: ["kickReturns", 50, 10] };
+const isRate = n => /Pct|PerGame|PerPass|PerRush|PerReception|PerKick|PerPunt|^avg|AvgPunt|QBR|QBRating|^long|PerGame/.test(n) || /^yardsPer/.test(n);
+async function rAllTime() {
+  if (!ATX) ATX = LS.get("nflAT2", { st: "rushing.rushingYards", mode: "tot" });
+  const el = $("v-alltime"); el.innerHTML = `<h1>All-Time Leaders</h1><p class="lead">Pick any stat and see the greatest players since 2002. Tap a name for a career page.</p><div class="field" style="max-width:320px;margin-bottom:6px"><input class="control" id="atFind" type="search" placeholder="Find a stat… (try sacks, receptions, fantasy)" autocomplete="off" value="${esc(ATQ)}"></div><div id="atStatB"></div><div class="at-chips" id="atModeB"></div><p class="rk-note" id="atNote" style="margin:4px 0 10px"></p><div id="atOut"><p class="rk-note">Loading every season…</p></div><p class="rk-note" style="margin-top:14px">Covers the 2002 season to today. Career totals add up every season. Stats from ESPN.</p>`;
+  $("atFind").oninput = e => { ATQ = e.target.value; atChips(); };
+  el.onclick = e => { const a = e.target.closest("[data-at],[data-am]"); if (!a) return; if (a.dataset.at) ATX.st = a.dataset.at; if (a.dataset.am) ATX.mode = a.dataset.am; LS.set("nflAT2", ATX); atDraw(); };
+  let car, all; try { [car, all] = await Promise.all([datasetFor("career", 2002), datasetFor("all", 2002)]); } catch (e) { $("atOut").innerHTML = '<p class="rk-note">Couldn\'t load the data right now.</p>'; return; }
+  el._d = { car, all }; atChips(); atDraw();
+}
+function atChips() {
+  const q = ($("atFind") ? $("atFind").value : "").toLowerCase().trim(), by = {};
+  STATS.filter(s => !["general", "custom"].includes(s.c) || s.id === "general.gamesPlayed").forEach(s => { const t = (CATNAME[s.c] || s.c) + " " + human(s.n) + " " + s.label; if (q && !t.toLowerCase().includes(q)) return; (by[s.c] = by[s.c] || []).push(s); });
+  $("atStatB").innerHTML = Object.keys(by).map(c => `<div class="at-grp"><small>${esc(CATNAME[c] || c)}</small><div class="at-chips">${by[c].map(s => `<button type="button" class="btn sm${s.id === ATX.st ? " primary" : ""}" data-at="${s.id}">${esc(human(s.n))}</button>`).join("")}</div></div>`).join("") || '<p class="rk-note">No stat matches that.</p>';
+}
+function atDraw() {
+  const d = $("v-alltime")._d; if (!d || !$("atOut")) return; const st = SBY[ATX.st] || SBY["rushing.rushingYards"]; ATX.st = st.id;
+  const rate = isRate(st.n), per = /PerGame$|PPRPerGame/.test(st.n); const modes = rate ? [["avg", "Career"], ["best", "Best season"]] : [["tot", "Career total"], ["avg", "Career average"], ["best", "Best season"]];
+  if (!modes.some(m => m[0] === ATX.mode)) ATX.mode = modes[0][0]; const mode = ATX.mode; chipFix();
+  const vol = ATV[st.c], gpOk = (p, min) => gpOf(p) >= min, volOk = (p, k) => !vol || (sval(p, st.c + "." + vol[0]) || 0) >= vol[k];
+  let rows = [];
+  if (mode === "tot") rows = d.car.players.map(p => ({ p, v: sval(p, st.id) })).filter(r => r.v != null && r.v > 0);
+  else if (mode === "avg") rows = d.car.players.filter(p => gpOk(p, 48) && volOk(p, 1)).map(p => ({ p, v: rate ? sval(p, st.id) : (gpOf(p) ? sval(p, st.id) / gpOf(p) : null) })).filter(r => r.v != null && r.v > 0);
+  else rows = d.all.players.filter(p => gpOk(p, per ? 8 : 1) && volOk(p, 2)).map(p => ({ p, v: sval(p, st.id) })).filter(r => r.v != null && r.v > 0);
+  const low = /interceptions|fumbles|sacks$/.test(st.n) && false; rows.sort((a, b) => b.v - a.v);
+  if (mode !== "best") { /* one row per player already */ } 
+  const top = rows.slice(0, 25).map(r => ({ id: r.p.id, nm: r.p.name, val: r.v, sub: mode === "best" ? `${r.p.season} · ${r.p.team}` : `${r.p.pos} · ${r.p.first}–${r.p.last}` }));
+  $("atNote").textContent = st.full + " · " + ({ tot: "Career total since 2002", avg: rate ? "Career, with a minimum amount of playing time" : "Per game · minimum 48 games", best: "Best single season" + (rate ? ", with a minimum amount of playing time" : "") }[mode]);
+  if (!top.length) { $("atOut").innerHTML = '<p class="rk-note">Nothing to show for that choice.</p>'; return; }
+  const fm = v => mode === "tot" || (Number.isInteger(v) && !rate && mode === "best") ? Math.round(v).toLocaleString() : (+v).toFixed(mode === "avg" && !rate ? 1 : Number.isInteger(v) ? 0 : 1), mx = top[0].val;
+  const hs = r => `<img src="https://a.espncdn.com/i/headshots/nfl/players/full/${esc(r.id)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`, lnk = r => `<a class="plink" href="#player=${esc(r.id)}">`;
+  $("atOut").innerHTML = `<div class="at-podium">${top.slice(0, 3).map((r, i) => `${lnk(r)}<div class="at-pod p${i + 1}"><div class="at-av">${hs(r)}<span>${i + 1}</span></div><b>${esc(r.nm)}</b><em>${fm(r.val)}</em><small>${esc(r.sub)}</small></div></a>`).join("")}</div><div class="at-list">${top.slice(3).map((r, i) => `${lnk(r)}<div class="at-row"><span class="at-rk">${i + 4}</span><div class="at-av sm">${hs(r)}</div><div class="at-nm"><b>${esc(r.nm)}</b><small>${esc(r.sub)}</small><i style="width:${Math.max(4, r.val / mx * 100).toFixed(1)}%"></i></div><em>${fm(r.val)}</em></div></a>`).join("")}</div>`;
+  function chipFix() { $("atModeB").innerHTML = modes.map(m => `<button type="button" class="btn sm${m[0] === ATX.mode ? " primary" : ""}" data-am="${m[0]}">${m[1]}</button>`).join(""); atChips(); }
 }
 
 /* ---------- Archive (past seasons) ---------- */
@@ -946,11 +1189,11 @@ function rLeaders2() {
   const sorted = rows.slice().sort((a, b) => ((val(b, LD.sort) ?? -1e9) - (val(a, LD.sort) ?? -1e9)) * -dir);
   const cardIds = cols.slice(0, 4), cards = cardIds.map(id => { const top = rows.slice().sort((a, b) => (val(b, id) ?? -1e9) - (val(a, id) ?? -1e9)).slice(0, 3); return `<div class="panel lcard"><div class="lhead"><span class="lname">${esc(SBY[id].full)}</span><button class="lsort" data-sort="${id}">Sort table</button></div>${top.map((p, i) => `<div class="lrow"><span class="lrank">${i + 1}</span><span class="lplayer"><a href="#player=${p.id}">${esc(p.name)}</a><small>${esc(p.team)}</small></span><span class="lval">${fmt(val(p, id), LD.pg)}</span></div>`).join("")}</div>`; }).join("");
   const byCat = {}; STATS.forEach(s => (byCat[s.c] = byCat[s.c] || []).push(s));
-  el.innerHTML = `<h1>League leaders</h1><p class="lead">Every player's season stats. Click any column to sort. Pick a position, add or remove columns, and export what you see. New to football stats? Open the Stat Guide.</p>
+  el.innerHTML = `<h1>${PL.scope ? "League leaders · " + esc(PL.label) : PL.year !== LIVE_Y ? "League leaders · " + PL.year : "League leaders"}</h1><p class="lead">${PL.scope === "career" ? "Every player's career totals since 2002." : PL.scope === "since" ? "Every player's stats added up since the year you picked. Change the year at the top." : PL.scope === "all" ? "One row for every player in every season since 2002. The same player can appear many times." : PL.scope === "chg" ? "How much each player's numbers changed from the earlier season to this one. Change the year at the top." : "Every player's season stats."} Click any column to sort. Pick a position, add or remove columns, and export what you see. New to football stats? Open the Stat Guide.</p>
   <div class="cards">${cards}</div>
-  <div class="panel filters"><div class="field"><label>Position</label><select class="control" id="ldG">${GKEYS.filter(k => k !== "ALL").map(k => `<option ${k === LD.g ? "selected" : ""}>${k}</option>`).join("")}</select></div><div class="field grow"><label>Search</label><input class="control" id="ldQ" type="search" placeholder="Player name…" value="${esc(LD.q)}" autocomplete="off"></div><div class="field"><label>Team</label><select class="control" id="ldT"><option value="">All teams</option>${teams.map(t => `<option ${t === LD.team ? "selected" : ""}>${t}</option>`).join("")}</select></div><div class="field"><label>Values</label><select class="control" id="ldPg"><option value="0">Season totals</option><option value="1" ${LD.pg ? "selected" : ""}>Per game</option></select></div><div class="field small"><label>Min games</label><input class="control" id="ldGP" type="number" min="0" value="${LD.gp}"></div><button class="btn ghost" id="ldReset">Reset</button></div>
+  <div class="panel filters"><div class="field"><label>Position</label><select class="control" id="ldG">${GKEYS.filter(k => k !== "ALL").map(k => `<option ${k === LD.g ? "selected" : ""}>${k}</option>`).join("")}</select></div><div class="field grow"><label>Search</label><input class="control" id="ldQ" type="search" placeholder="Player name…" value="${esc(LD.q)}" autocomplete="off"></div><div class="field"><label>Team</label><select class="control" id="ldT"><option value="">All teams</option>${teams.map(t => `<option ${t === LD.team ? "selected" : ""}>${t}</option>`).join("")}</select></div><div class="field"><label>Values</label><select class="control" id="ldPg"><option value="0">${PL.scope === "chg" ? "Change in totals" : PL.scope ? "Totals" : "Season totals"}</option><option value="1" ${LD.pg ? "selected" : ""}>Per game</option></select></div><div class="field small"><label>Min games</label><input class="control" id="ldGP" type="number" min="0" value="${LD.gp}"></div><button class="btn ghost" id="ldReset">Reset</button></div>
   <div class="panel"><div class="tablebar"><div class="count"><b>${rows.length}</b> players</div><div class="spacer"></div><div class="menuwrap"><button class="btn sm" id="ldColsBtn">Columns ▾</button><div class="menu panel" id="ldMenu">${Object.keys(byCat).map(c => `<h3>${esc(CATNAME[c] || c)}</h3><div class="opt-row">${byCat[c].map(s => `<label><input type="checkbox" data-col="${s.id}" ${cols.includes(s.id) ? "checked" : ""}> ${esc(human(s.n))}</label>`).join("")}</div>`).join("")}</div></div><button class="btn sm" id="ldCsv">Export CSV</button></div>
-  <div class="scroller"><table><thead><tr><th class="left">#</th><th class="left">Player</th><th class="left">Team</th><th>POS</th><th class="${LD.sort === "GP" ? "sorted" : ""}" data-s="GP">GP</th>${cols.map(id => `<th class="${id === LD.sort ? "sorted" : ""}" data-s="${id}" title="${esc(SBY[id].full)}">${esc(SBY[id].label)}<span class="arrow">${id === LD.sort ? (dir === -1 ? "▼" : "▲") : ""}</span></th>`).join("")}</tr></thead><tbody>${sorted.slice(0, 400).map((p, i) => `<tr><td class="left dim">${i + 1}</td><td class="left"><a href="#player=${p.id}">${esc(p.name)}</a></td><td class="left"><a href="#team=${esc(p.team)}">${esc(p.team)}</a></td><td>${esc(p.pos)}</td><td class="${LD.sort === "GP" ? "sorted" : ""}">${gpOf(p)}</td>${cols.map(id => `<td class="${id === LD.sort ? "sorted" : ""}">${fmt(val(p, id), LD.pg)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+  <div class="scroller"><table><thead><tr><th class="left">#</th><th class="left">Player</th><th class="left">Team</th>${PL.scope === "all" ? '<th class="left">Season</th>' : ""}<th>POS</th><th class="${LD.sort === "GP" ? "sorted" : ""}" data-s="GP">GP</th>${cols.map(id => `<th class="${id === LD.sort ? "sorted" : ""}" data-s="${id}" title="${esc(SBY[id].full)}">${esc(SBY[id].label)}<span class="arrow">${id === LD.sort ? (dir === -1 ? "▼" : "▲") : ""}</span></th>`).join("")}</tr></thead><tbody>${sorted.slice(0, 400).map((p, i) => `<tr><td class="left dim">${i + 1}</td><td class="left"><a href="#player=${p.id}">${esc(p.name)}</a></td><td class="left"><a href="#team=${esc(p.team)}">${esc(p.team)}</a></td>${PL.scope === "all" ? `<td class="left">${p.season}</td>` : ""}<td>${esc(p.pos)}</td><td class="${LD.sort === "GP" ? "sorted" : ""}">${gpOf(p)}</td>${cols.map(id => `<td class="${id === LD.sort ? "sorted" : ""}">${fmt(val(p, id), LD.pg)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
   const redo = () => { LS.set("nflLeaders2", LD); rLeaders2(); };
   $("ldG").onchange = e => { LD.g = e.target.value; LD.sort = null; LD.dir = -1; redo(); }; $("ldQ").oninput = e => { LD.q = e.target.value.toLowerCase(); const pos = e.target.selectionStart; redo(); const n = $("ldQ"); n.focus(); n.setSelectionRange(pos, pos); };
   $("ldT").onchange = e => { LD.team = e.target.value; redo(); }; $("ldPg").onchange = e => { LD.pg = e.target.value === "1"; redo(); }; $("ldGP").onchange = e => { LD.gp = +e.target.value || 0; redo(); };
@@ -1244,12 +1487,14 @@ async function glYear(y) {
 let FC = "All", FQ = "", FORM = LS.get("nflFormulas", []), FED = null, FDIR = "desc", FPOS = "ALL", FRENAME = { "passing.sacks": "timesSacked", "passing.interceptions": "interceptionsThrown", "defensiveinterceptions.interceptions": "interceptions", "defensiveinterceptions.interceptionYards": "interceptionYards", "defensiveinterceptions.interceptionTouchdowns": "interceptionTouchdowns", "passing.QBR": "QBR", "rushing.rushingFumbles": "rushFumbles", "receiving.receivingFumbles": "recFumbles", "rushing.rushingFumblesLost": "rushFumblesLost", "receiving.receivingFumblesLost": "recFumblesLost", "scoring.rushingTouchdowns": "scoringRushTD", "scoring.receivingTouchdowns": "scoringRecTD", "general.gamesPlayed": "GP", "fantasy.PPRPoints": "PPR", "fantasy.PPRPerGame": "PPR_PG", "fantasy.halfPPRPoints": "halfPPR", "fantasy.standardPoints": "stdPoints" };
 function fVars() { const m = {}, used = new Set(); STATS.filter(s => s.c !== "custom").forEach(s => { let n = FRENAME[s.id] || s.n; if (used.has(n)) n = s.c + "_" + s.n; if (used.has(n)) return; used.add(n); m[n] = s.id; }); return m; }
 function fMathInit() { if (typeof math === "undefined" || math.__nflInit) return; math.import({ IF: (t, a, b) => t ? a : b, AVERAGE: (...x) => x.reduce((s, v) => s + v, 0) / x.length, ROUND: (x, n) => math.round(x, n || 0), SUM: (...x) => x.reduce((s, v) => s + v, 0), MAX: (...x) => Math.max(...x), MIN: (...x) => Math.min(...x), ABS: x => Math.abs(x), SQRT: x => Math.sqrt(x) }, { override: true }); math.__nflInit = true; }
+function calcCustom(ds, vars, names, compiled, ids) { ds.players.forEach(p => { const scope = {}; names.forEach(n => { const v = sval(p, vars[n]); if (v != null) scope[n] = v; }); p.st.custom = FORM.map(f => { if (!compiled[f.name]) return null; let v; try { v = compiled[f.name].evaluate(scope); } catch (e) { return null; } if (typeof v === "boolean") v = v ? 1 : 0; if (typeof v !== "number" || !isFinite(v)) return null; scope[f.name] = v; return Math.round(v * 1000) / 1000; }); }); }
 function applyFormulas() {
   fMathInit(); const wasC = PL.cats.custom; delete PL.cats.custom; delete cidx.custom; PL.players.forEach(p => { delete p.st.custom; }); STATS.length = 0; for (const k in SBY) delete SBY[k]; buildStats();
   if (!FORM.length || typeof math === "undefined") return; const vars = fVars(), names = Object.keys(vars), ids = FORM.map(f => f.name), compiled = {};
   FORM.forEach(f => { f.error = null; try { compiled[f.name] = math.compile(f.expr); } catch (e) { f.error = e.message; } });
   PL.cats.custom = { names: ids.slice(), labels: ids.slice() }; cidx.custom = {}; ids.forEach((n, i) => cidx.custom[n] = i);
-  PL.players.forEach(p => { const scope = {}; names.forEach(n => { const v = sval(p, vars[n]); if (v != null) scope[n] = v; }); p.st.custom = FORM.map(f => { if (!compiled[f.name]) return null; let v; try { v = compiled[f.name].evaluate(scope); } catch (e) { return null; } if (typeof v === "boolean") v = v ? 1 : 0; if (typeof v !== "number" || !isFinite(v)) return null; scope[f.name] = v; return Math.round(v * 1000) / 1000; }); });
+  calcCustom(PL, vars, names, compiled, ids);
+  if (0) PL.players.forEach(p => { const scope = {}; names.forEach(n => { const v = sval(p, vars[n]); if (v != null) scope[n] = v; }); p.st.custom = FORM.map(f => { if (!compiled[f.name]) return null; let v; try { v = compiled[f.name].evaluate(scope); } catch (e) { return null; } if (typeof v === "boolean") v = v ? 1 : 0; if (typeof v !== "number" || !isFinite(v)) return null; scope[f.name] = v; return Math.round(v * 1000) / 1000; }); });
   STATS.length = 0; for (const k in SBY) delete SBY[k]; buildStats();
 }
 const FTPL = [["Scrimmage yards", "rushingYards + receivingYards"], ["Yards per touch", "(rushingYards + receivingYards) / (rushingAttempts + receptions)"], ["Total touchdowns", "passingTouchdowns + rushingTouchdowns + receivingTouchdowns"], ["QB touchdown rate", "passingTouchdowns / passingAttempts * 100"], ["TD to INT ratio", "passingTouchdowns / IF(interceptionsThrown > 0, interceptionsThrown, 1)"], ["Yards per target", "receivingYards / receivingTargets"], ["Catch rate", "receptions / receivingTargets * 100"], ["Disruption", "sacks * 2 + tacklesForLoss + passesDefended"], ["Fantasy per touch", "PPR / (rushingAttempts + receptions)"], ["Dual threat QB", "passingYards * 0.04 + rushingYards * 0.1 + (passingTouchdowns + rushingTouchdowns) * 5"]];
