@@ -63,6 +63,25 @@ input.s,select.s{background:var(--panel);border:1px solid var(--line);border-rad
 .btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}.btn.ghost{background:none;color:var(--text);border-color:var(--line)}
 .bar{height:8px;border-radius:4px;background:var(--accent);min-width:2px}.hero{padding:26px 0 10px}.hero h1{font-size:30px;margin:0 0 6px;letter-spacing:-.03em}
 svg text{font-family:Inter,sans-serif}
+
+.sub{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.field{display:flex;flex-direction:column;gap:5px}.field>label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.control{height:38px;padding:0 11px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;min-width:0}.control:focus{outline:2px solid var(--accent-line);border-color:var(--accent)}select.control{padding-right:28px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn{height:38px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600;white-space:nowrap;color:var(--text)}.btn.primary{color:var(--accent-ink)}
+.cr-grid{display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);grid-template-areas:"ctl pv";gap:16px;align-items:start}
+.cr-ctl{grid-area:ctl;padding:14px 16px}.cr-pv{grid-area:pv;position:sticky;top:70px}
+.cr-ctl .field{margin-bottom:10px;min-width:0}.cr-row{display:flex;gap:8px;align-items:flex-end}.cr-row .field,.cr-row .control{flex:1;min-width:0}
+.cgrp{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:14px 0 8px}.cgrp:first-child{margin-top:0}
+.cck{display:flex;gap:7px;align-items:center;font-size:13px;margin:2px 0 10px;cursor:pointer;flex:1}
+.cchip{border:1px solid var(--line);background:var(--panel2);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text)}.cchip.ent::after{content:" ✕";opacity:.7}
+.cr-bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.rk-note{color:var(--muted);font-size:13px;margin:6px 0}
+.cv-wrap{padding:12px;display:flex;justify-content:center}.cv-wrap canvas{width:100%;max-width:640px;height:auto;border-radius:10px;border:1px solid var(--line)}
+.cs-list{display:flex;flex-direction:column;gap:5px;margin:2px 0 8px}.csr{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);background:var(--panel2);border-radius:10px;font-size:13px}
+.csr .cn{font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.csr button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 5px;border-radius:6px}.csr button:hover{color:var(--accent)}
+.cs-res{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--panel2);margin-top:6px}.cs-res h5{margin:8px 0 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}.cs-res h5:first-child{margin-top:2px}
+.cs-res .opt{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);padding:5px 6px;border-radius:7px;cursor:pointer;font-size:13px}.cs-res .opt:hover{background:var(--accent-soft)}
+@media(max-width:900px){.cr-grid{grid-template-columns:1fr;grid-template-areas:"pv" "ctl"}.cr-pv{position:static}}
 </style>
 </head>
 <body>
@@ -333,30 +352,237 @@ function rCreator() {
   el.querySelectorAll("select,input").forEach(x => x.onchange = draw); draw();
 }
 
-/* ---------- Create (a postable picture) ---------- */
-let CT = { kind: "leaders", id: "passing.passingYards", pos: "ALL", player: "" };
+/* ---------- Create (build a picture to post) — same layout and picture types as the NBA tab ---------- */
+const C_SIZE = { ig: [1080, 1350], sq: [1080, 1080], st: [1080, 1920], tw: [1600, 900] };
+const C_DEF = { tpl: "scatter", fmt: "ig", data: "players", pg: false, x: "receiving.receptions", y: "receiving.receivingYards", flipX: false, flipY: false, lines: "league", labels: 6, quad: true, stat: "passing.passingYards", dir: "desc", n: 10, avg: true, tblMode: "top", qual: true, minGP: "", team: "", pos: "", f1s: "", f1o: "ge", f1v: "", f2s: "", f2o: "ge", f2v: "", ents: [], stats: {}, title: "", sub: "", week: 0, game: "", lstat: "receiving.receivingYards" };
+let CS = null, cTok = 0;
+function cLoad() { try { CS = Object.assign({}, C_DEF, JSON.parse(localStorage.getItem("nflCreate") || "{}")); } catch (e) { CS = Object.assign({}, C_DEF); } if (!CS.stats || Array.isArray(CS.stats)) CS.stats = {}; }
+function cSave() { try { localStorage.setItem("nflCreate", JSON.stringify(CS)); } catch (e) {} }
+/* ---- stat registry for teams ---- */
+let TSTATS = null;
+function tStats() {
+  if (TSTATS) return TSTATS; TSTATS = [{ id: "t:wpct", full: "Record: Win %", g: "Record" }, { id: "t:w", full: "Record: Wins", g: "Record" }, { id: "t:l", full: "Record: Losses", g: "Record" }, { id: "t:pfg", full: "Scoring: Points per game", g: "Offense" }, { id: "t:pag", full: "Scoring: Points allowed per game", g: "Defense" }, { id: "t:diff", full: "Scoring: Point differential", g: "Record" }];
+  const C = TM.teams._cats;
+  ["own", "opp"].forEach(side => Object.keys(C).forEach(c => C[c].names.forEach((n, i) => { if (c === "general") return; TSTATS.push({ id: `t:${side}.${c}.${n}`, full: (side === "own" ? "" : "Allowed – ") + (CATNAME[c] || c) + ": " + human(n), g: side === "own" ? "Offense / own stats" : "Defense / allowed" }); })));
+  return TSTATS;
+}
+const TSBY = () => Object.fromEntries(tStats().map(s => [s.id, s]));
+function tval(t, id) {
+  const s = stRow(t.ab), gp = (+s.wins || 0) + (+s.losses || 0) + (+s.ties || 0) || 1;
+  if (id === "t:wpct") return +s.winPercent; if (id === "t:w") return +s.wins; if (id === "t:l") return +s.losses; if (id === "t:pfg") return (+s.pointsFor || 0) / gp; if (id === "t:pag") return (+s.pointsAgainst || 0) / gp; if (id === "t:diff") return +s.pointDifferential;
+  const m = /^t:(own|opp)\.(\w+)\.(\w+)$/.exec(id); return m ? tv(t, m[1], m[2], m[3]) : null;
+}
+function cLabel(id) { return id.startsWith("t:") ? (TSBY()[id] || { full: id }).full : (SBY[id] || { full: id }).full; }
+const cShort = id => cLabel(id).replace(/^Allowed – /, "Opp ").replace(/^[^:]*: /, "");
+/* ---- entities ---- */
+function cEnts() {
+  if (CS.data === "teams") return Object.values(TM.teams).filter(t => t.ab).map(t => ({ k: t.ab, name: t.name, short: t.ab, team: t.ab, pos: "", t }));
+  return PL.players.map(p => ({ k: p.id, name: p.name, short: p.name, team: p.team, pos: p.pos, p }));
+}
+function cVal(e, id) { return e.t ? tval(e.t, id) : sval(e.p, id, CS.pg); }
+function cPool(all) {
+  const f = (e, s, o, v, mean) => { if (!s) return true; const x = cVal(e, s); if (x == null) return false; const t = String(v).trim().toLowerCase() === "avg" ? mean(s) : parseFloat(v); if (isNaN(t)) return true; return o === "ge" ? x >= t : x <= t; };
+  let ents = cEnts(); const league = ents.filter(e => !e.p || gpOf(e.p) >= 6 && (e.p.pos !== "OT" && e.p.pos !== "G" && e.p.pos !== "C" || true));
+  const mm = {}; const mean = id => mm[id] ?? (mm[id] = (() => { const a = league.map(e => cVal(e, id)).filter(v => v != null && (CS.data === "teams" || v !== 0)); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; })());
+  if (CS.data === "players") { if (CS.qual) ents = ents.filter(e => gpOf(e.p) >= 6); if (CS.minGP) ents = ents.filter(e => gpOf(e.p) >= +CS.minGP); if (CS.pos) ents = ents.filter(e => inPos(e.p, CS.pos) || e.pos === CS.pos); if (CS.team) ents = ents.filter(e => e.team === CS.team); }
+  const out = all ? ents : ents.filter(e => f(e, CS.f1s, CS.f1o, CS.f1v, mean) && f(e, CS.f2s, CS.f2o, CS.f2v, mean));
+  return { ents: out, mean, league: ents };
+}
+const cDefStats = () => CS.data === "teams" ? ["t:pfg", "t:pag", "t:own.passing.passingYardsPerGame", "t:own.rushing.rushingYardsPerGame", "t:opp.passing.passingYardsPerGame", "t:opp.rushing.rushingYardsPerGame"] : ["passing.passingYards", "passing.passingTouchdowns", "rushing.rushingYards", "receiving.receptions", "receiving.receivingYards", "defensive.sacks"];
+const CARD_BY_POS = { QB: ["passing.passingYards", "passing.passingTouchdowns", "passing.interceptions", "passing.QBRating", "passing.completionPct", "rushing.rushingYards"], RB: ["rushing.rushingYards", "rushing.rushingTouchdowns", "rushing.yardsPerRushAttempt", "receiving.receptions", "receiving.receivingYards", "scoring.totalTouchdowns"], WR: ["receiving.receptions", "receiving.receivingYards", "receiving.receivingTouchdowns", "receiving.receivingTargets", "receiving.yardsPerReception", "receiving.receivingYardsAfterCatch"], PK: ["kicking.fieldGoalsMade", "kicking.fieldGoalPct", "kicking.longFieldGoalMade", "kicking.fieldGoalsMade50", "kicking.extraPointsMade", "scoring.totalPoints"], P: ["punting.punts", "punting.grossAvgPuntYards", "punting.netAvgPuntYards", "punting.puntsInside20", "punting.longPunt", "punting.puntYards"] };
+CARD_BY_POS.TE = CARD_BY_POS.WR; CARD_BY_POS.FB = CARD_BY_POS.RB;
+const DEF_STATS = ["defensive.totalTackles", "defensive.soloTackles", "defensive.sacks", "defensive.tacklesForLoss", "defensive.passesDefended", "defensiveinterceptions.interceptions"];
+const C_MAX = { card: 6, compare: 8, big: 6, table: 6, list: 4, matchup: 8 };
+function cStatsFor(tpl, e) {
+  const key = tpl + "|" + CS.data; let a = CS.stats[key];
+  if (!a || !a.length) { a = cDefStats(); if ((tpl === "card" || tpl === "big") && e && e.p) a = CARD_BY_POS[e.pos] || DEF_STATS; if (tpl === "matchup") a = ["t:pfg", "t:pag", "t:own.passing.passingYardsPerGame", "t:own.rushing.rushingYardsPerGame", "t:opp.passing.passingYardsPerGame", "t:opp.rushing.rushingYardsPerGame"]; if (tpl === "table") a = a.slice(0, 5); if (tpl === "list") a = a.slice(0, 2); }
+  return a.slice(0, C_MAX[tpl] || 6);
+}
+/* ---- canvas helpers ---- */
+const K = { bg: "#0a0e16", panel: "#121927", p2: "#172033", line: "#223049", text: "#e9eef7", mute: "#8995ad", acc: "#3b9cff", good: "#34d399", bad: "#f87171" };
+const FF = "Inter,system-ui,sans-serif";
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function T(g, s, x, y, size, color, weight, align, maxW) { g.font = `${weight || 600} ${size}px ${FF}`; g.fillStyle = color || K.text; g.textAlign = align || "left"; s = String(s); if (maxW) { let z = size; while (g.measureText(s).width > maxW && z > 9) { z -= 1; g.font = `${weight || 600} ${z}px ${FF}`; } } g.fillText(s, x, y); }
+function wrap(g, s, x, y, w, lh, size, color, weight, maxLines) { g.font = `${weight || 600} ${size}px ${FF}`; g.fillStyle = color; g.textAlign = "left"; const words = String(s).split(/\s+/); let line = "", n = 0; for (const wd of words) { const t = line ? line + " " + wd : wd; if (g.measureText(t).width > w && line) { g.fillText(line, x, y); y += lh; line = wd; if (++n >= (maxLines || 99)) return y; } else line = t; } if (line) { g.fillText(line, x, y); y += lh; } return y; }
+const IMG = {}; function loadImg(u) { if (u in IMG) return Promise.resolve(IMG[u]); return new Promise(r => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => { IMG[u] = i; r(i); }; i.onerror = () => { IMG[u] = null; r(null); }; i.src = u; }); }
+const tlogo = ab => loadImg(`https://a.espncdn.com/i/teamlogos/nfl/500/${String(ab).toLowerCase()}.png`);
+function cHead(g, W, H, title, sub) {
+  g.fillStyle = K.bg; g.fillRect(0, 0, W, H); const hh = W > H ? 150 : 250, gr = g.createLinearGradient(0, 0, W, hh); gr.addColorStop(0, "#1b4f8f"); gr.addColorStop(1, K.bg); g.fillStyle = gr; g.fillRect(0, 0, W, hh);
+  T(g, "NEW-STAT · NFL " + PL.year, 56, 52, 22, "#cfe0ff", 800); const ts = W > H ? 46 : 62; T(g, title, 56, hh - (sub ? 62 : 30), ts, "#fff", 800, "left", W - 112); if (sub) T(g, sub, 56, hh - 22, W > H ? 22 : 28, "#9db4d6", 600, "left", W - 112);
+  T(g, "newstat.app/nfl.html", W - 56, H - 30, 22, K.mute, 600, "right"); return hh + 30;
+}
+const fnum = (v, d) => v == null ? "–" : (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString() : Number.isInteger(v) && !d ? String(v) : (Math.round(v * (d || 10)) / (d || 10)).toFixed(d ? 2 : 1).replace(/\.0$/, ""));
+const fv = (v, id) => v == null ? "–" : (/Pct|Percent|Rating|QBR|Per|Avg|average|perGame|pfg|pag|wpct/i.test(id) ? (Math.round(v * 100) / 100).toString() : fnum(v));
+const cAuto = (tpl) => ({ scatter: `${cShort(CS.y)} vs ${cShort(CS.x)}`, bars: `${cShort(CS.stat)} leaders`, card: "Player card", compare: "Head to head", big: "By the numbers", table: `Top ${CS.n} by ${cShort(CS.stat)}`, list: `${cShort(CS.stat)} rankings`, line: `${cShort(CS.lstat)}, week by week`, matchup: "Matchup", potw: `Players of the week ${CS.week || ""}`, text: "Headline" }[tpl]);
+const cEntObjs = () => { const all = cEnts(), by = new Map(all.map(e => [e.k, e])); return CS.ents.map(k => by.get(k)).filter(Boolean); };
+let GLG = null; async function glogs() { if (GLG) return GLG; try { GLG = (await j("data/nfl/glogs.json")).p; } catch (e) { GLG = {}; } return GLG; }
+
+async function cDraw() {
+  const tok = ++cTok, cv = $("cCv"); if (!cv) return; const tpl = CS.tpl, [W, H] = C_SIZE[CS.fmt] || C_SIZE.ig; cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  const title = CS.title.trim() || cAuto(tpl), sub = CS.sub.trim();
+  const P = cPool(false), PA = cPool(true), ents = cEntObjs();
+  const y0 = cHead(g, W, H, title, sub), bx = 56, bw = W - 112, by1 = H - 70;
+  const ctx = { g, W, H, y0, bx, bw, by1, P, PA, ents };
+  try {
+    if (tpl === "scatter") cScatter(ctx); else if (tpl === "bars") cBars(ctx); else if (tpl === "table") cTable(ctx); else if (tpl === "big") cBig(ctx); else if (tpl === "card") await cCard(ctx); else if (tpl === "compare") cCompare(ctx);
+    else if (tpl === "list") cList(ctx); else if (tpl === "matchup") await cMatchup(ctx); else if (tpl === "line") await cLine(ctx); else if (tpl === "potw") await cPotw(ctx); else if (tpl === "text") { wrap(g, sub || "Type your words in the Sub-headline box.", bx, y0 + 60, bw, 60, 46, K.text, 600); }
+  } catch (e) { T(g, "Couldn't draw this one: " + e.message, bx, y0 + 40, 26, K.bad, 700); console.error(e); }
+  if (tok !== cTok) return; cSave();
+}
+function cMsg(c, s) { T(c.g, s, c.bx, c.y0 + 40, 28, K.mute, 600); }
+/* ----- scatter ----- */
+function cScatter(c) {
+  const { g, W, H, y0, bx, bw } = c; const S = W / 1080; const pts = c.P.ents.map(e => ({ e, x: cVal(e, CS.x), y: cVal(e, CS.y) })).filter(d => d.x != null && d.y != null && (CS.data === "teams" || d.x || d.y));
+  if (!pts.length) return cMsg(c, "Nobody matches these filters.");
+  const L = bx + 70, R = W - 56, Tp = y0 + 10, B = H - 120; const xs = pts.map(d => d.x), ys = pts.map(d => d.y); const px = (Math.max(...xs) - Math.min(...xs)) * .06 || 1, py = (Math.max(...ys) - Math.min(...ys)) * .06 || 1;
+  let x0 = Math.min(...xs) - px, x1 = Math.max(...xs) + px, y1 = Math.max(...ys) + py, y2 = Math.min(...ys) - py;
+  const X = v => L + (CS.flipX ? (x1 - v) : (v - x0)) / (x1 - x0) * (R - L), Y = v => B - (CS.flipY ? (y1 - v) : (v - y2)) / (y1 - y2) * (B - Tp);
+  g.strokeStyle = K.line; g.lineWidth = 1; for (let i = 0; i <= 5; i++) { const vx = x0 + (x1 - x0) * i / 5, vy = y2 + (y1 - y2) * i / 5; g.beginPath(); g.moveTo(X(vx), Tp); g.lineTo(X(vx), B); g.stroke(); g.beginPath(); g.moveTo(L, Y(vy)); g.lineTo(R, Y(vy)); g.stroke(); T(g, fnum(vx), X(vx), B + 26, 18 * S, K.mute, 600, "center"); T(g, fnum(vy), L - 10, Y(vy) + 6, 18 * S, K.mute, 600, "right"); }
+  T(g, cLabel(CS.x) + (CS.pg ? " (per game)" : ""), (L + R) / 2, B + 58, 22 * S, K.text, 700, "center"); g.save(); g.translate(bx + 6, (Tp + B) / 2); g.rotate(-Math.PI / 2); T(g, cLabel(CS.y) + (CS.pg ? " (per game)" : ""), 0, 0, 22 * S, K.text, 700, "center"); g.restore();
+  const avg = id => CS.lines === "shown" ? pts.reduce((a, d) => a + (id === CS.x ? d.x : d.y), 0) / pts.length : c.P.mean(id);
+  let ax = null, ay = null; if (CS.lines !== "none") { ax = avg(CS.x); ay = avg(CS.y); g.setLineDash([8, 7]); g.strokeStyle = "#5b7aa6"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(ax), Tp); g.lineTo(X(ax), B); g.stroke(); g.beginPath(); g.moveTo(L, Y(ay)); g.lineTo(R, Y(ay)); g.stroke(); g.setLineDash([]); }
+  if (CS.quad && ax != null) { const fx = CS.flipX, fy = CS.flipY, hx = cShort(CS.x), hy = cShort(CS.y); const q = (right, top, s) => T(g, s, right ? R - 8 : L + 8, top ? Tp + 24 : B - 12, 17 * S, "#6f8fbf", 800, right ? "right" : "left"); q(true, true, `${fx ? "Low" : "High"} ${hx} · ${fy ? "Low" : "High"} ${hy}`); q(false, true, `${fx ? "High" : "Low"} ${hx} · ${fy ? "Low" : "High"} ${hy}`); q(true, false, `${fx ? "Low" : "High"} ${hx} · ${fy ? "High" : "Low"} ${hy}`); q(false, false, `${fx ? "High" : "Low"} ${hx} · ${fy ? "High" : "Low"} ${hy}`); }
+  const chosen = new Set(CS.ents); const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length, sx = Math.sqrt(xs.reduce((a, v) => a + (v - mx) ** 2, 0) / xs.length) || 1, sy = Math.sqrt(ys.reduce((a, v) => a + (v - my) ** 2, 0) / ys.length) || 1;
+  pts.forEach(d => { d.z = Math.hypot((d.x - mx) / sx, (d.y - my) / sy); }); const hasC = chosen.size > 0;
+  pts.slice().sort((a, b) => chosen.has(a.e.k) - chosen.has(b.e.k)).forEach(d => { const ch = chosen.has(d.e.k); g.beginPath(); g.arc(X(d.x), Y(d.y), (ch ? 11 : 7) * S, 0, 7); g.fillStyle = (CS.data === "teams" ? K.acc : PCOL[d.e.pos] || "#8ab4ff") + (hasC && !ch ? "55" : "cc"); g.fill(); if (ch) { g.lineWidth = 3; g.strokeStyle = "#fff"; g.stroke(); } d.ch = ch; });
+  const labs = pts.filter(d => d.ch).concat(pts.filter(d => !d.ch).sort((a, b) => b.z - a.z).slice(0, +CS.labels)), boxes = [];
+  labs.forEach(d => { const nm = d.e.short, fs = 19 * S; g.font = `700 ${fs}px ${FF}`; const w = g.measureText(nm).width; let lx = X(d.x) + 12 * S, ly = Y(d.y) - 10 * S; if (lx + w > R) lx = X(d.x) - 12 * S - w; const bb = [lx, ly - fs, w, fs + 4]; if (boxes.some(o => bb[0] < o[0] + o[2] && bb[0] + bb[2] > o[0] && bb[1] < o[1] + o[3] && bb[1] + bb[3] > o[1])) return; boxes.push(bb); T(g, nm, lx, ly, fs, "#fff", 700); });
+  if (CS.data === "players") { let lx = L; Object.keys(PCOL).filter(k => k !== "K").forEach(k => { g.fillStyle = PCOL[k]; g.beginPath(); g.arc(lx + 6, H - 34, 6, 0, 7); g.fill(); T(g, k === "PK" ? "K" : k, lx + 18, H - 28, 16, K.mute, 700); lx += 70; }); }
+}
+/* ----- bars / list / table ----- */
+function cRank(c, stat, n) { const dir = CS.dir === "asc" ? 1 : -1; const rows = c.P.ents.map(e => ({ e, v: cVal(e, stat) })).filter(r => r.v != null && (CS.data === "teams" || r.v !== 0 || dir === 1)).sort((a, b) => (a.v - b.v) * dir * -1 * -1); if (dir === -1) rows.sort((a, b) => b.v - a.v); else rows.sort((a, b) => a.v - b.v); return { rows: rows.slice(0, n), all: rows }; }
+function cBars(c) {
+  const { g, W, H, y0, bx, bw } = c; const { rows } = cRank(c, CS.stat, CS.n); if (!rows.length) return cMsg(c, "Nobody matches these filters.");
+  const rh = Math.min(86, (H - y0 - 90) / rows.length), mx = Math.max(...rows.map(r => Math.abs(r.v)), 1e-9), lw = 330, chosen = new Set(CS.ents), hasC = chosen.size > 0;
+  rows.forEach((r, i) => { const y = y0 + i * rh, ch = chosen.has(r.e.k), bwid = Math.max(6, (bw - lw - 150) * Math.abs(r.v) / mx); T(g, i + 1, bx, y + rh * .62, rh * .34, K.mute, 800, "left"); T(g, r.e.short, bx + 44, y + rh * .5, Math.min(30, rh * .38), "#fff", 800, "left", lw - 44); T(g, (r.e.team || "") + (r.e.pos ? " · " + r.e.pos : ""), bx + 44, y + rh * .5 + Math.min(22, rh * .26), Math.min(18, rh * .24), K.mute, 600, "left", lw - 44); rr(g, bx + lw, y + rh * .16, bwid, rh * .62, 8); g.fillStyle = hasC && !ch ? "#2a4a74" : K.acc; g.fill(); T(g, fv(r.v, CS.stat), bx + lw + bwid + 14, y + rh * .6, Math.min(32, rh * .4), "#fff", 800); });
+  if (CS.avg) { const a = c.P.mean(CS.stat), x = bx + lw + (bw - lw - 150) * Math.abs(a) / mx; g.setLineDash([8, 7]); g.strokeStyle = "#f5a623"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y0 - 6); g.lineTo(x, y0 + rows.length * rh); g.stroke(); g.setLineDash([]); T(g, "Avg " + fv(a, CS.stat), x, y0 + rows.length * rh + 28, 20, "#f5a623", 800, "center"); }
+}
+function cList(c) {
+  const { g, W, H, y0, bx, bw } = c; const stats = cStatsFor("list", null); const { rows } = cRank(c, CS.stat, CS.n); if (!rows.length) return cMsg(c, "Nobody matches these filters.");
+  const two = rows.length > 12 && W > 1000 && false; const rh = Math.min(76, (H - y0 - 80) / rows.length);
+  rows.forEach((r, i) => { const y = y0 + i * rh; rr(g, bx, y + 4, bw, rh - 8, 10); g.fillStyle = i % 2 ? K.p2 : K.panel; g.fill(); T(g, i + 1, bx + 22, y + rh * .62, rh * .4, K.acc, 800); T(g, r.e.short, bx + 86, y + rh * .6, rh * .4, "#fff", 800, "left", bw * .4); T(g, [r.e.team, r.e.pos].filter(Boolean).join(" · "), bx + bw * .5, y + rh * .6, rh * .3, K.mute, 600); T(g, fv(r.v, CS.stat), bx + bw - 24, y + rh * .62, rh * .42, "#fff", 800, "right"); });
+}
+function cTable(c) {
+  const { g, W, H, y0, bx, bw } = c; const stats = cStatsFor("table", null); let rows;
+  if (CS.tblMode === "chosen" && c.ents.length) rows = c.ents.map(e => ({ e })); else rows = cRank(c, CS.stat, CS.n).rows; if (!rows.length) return cMsg(c, "Nobody matches these filters.");
+  const cw = (bw - 300) / stats.length, rh = Math.min(70, (H - y0 - 130) / (rows.length + 1));
+  rr(g, bx, y0, bw, rh, 8); g.fillStyle = K.acc; g.fill(); T(g, "PLAYER", bx + 16, y0 + rh * .64, rh * .3, "#04121f", 800); stats.forEach((s, i) => T(g, cShort(s).toUpperCase(), bx + 300 + cw * i + cw / 2, y0 + rh * .64, Math.min(19, rh * .27), "#04121f", 800, "center", cw - 8));
+  rows.forEach((r, i) => { const y = y0 + rh * (i + 1); rr(g, bx, y, bw, rh - 3, 6); g.fillStyle = i % 2 ? K.p2 : K.panel; g.fill(); T(g, r.e.short, bx + 16, y + rh * .6, rh * .38, "#fff", 800, "left", 270); stats.forEach((s, k) => T(g, fv(cVal(r.e, s), s), bx + 300 + cw * k + cw / 2, y + rh * .6, rh * .4, s === CS.stat ? K.acc : K.text, 800, "center", cw - 8)); });
+}
+/* ----- big numbers / card / compare ----- */
+function cPick(c) { if (c.ents.length) return c.ents[0]; const r = cRank(c, CS.stat, 1).rows[0]; return r ? r.e : null; }
+function cBig(c) {
+  const { g, W, H, y0, bx, bw } = c; const multi = c.ents.length > 1; const e = cPick(c); if (!e) return cMsg(c, "Pick a player or team.");
+  const items = multi ? c.ents.slice(0, 6).map(x => ({ lab: x.short, v: cVal(x, CS.stat), id: CS.stat })) : cStatsFor("big", e).map(s => ({ lab: cShort(s), v: cVal(e, s), id: s })); if (!multi) T(g, `${e.name}  ·  ${[e.team, e.pos].filter(Boolean).join(" · ")}`, bx, y0 + 6, 32, K.text, 800, "left", bw);
+  const cols = W > H ? 3 : 2, rows = Math.ceil(items.length / cols), gap = 22, top = y0 + 36, bwid = (bw - gap * (cols - 1)) / cols, bh = Math.min(330, (H - top - 110 - gap * (rows - 1)) / rows);
+  items.forEach((it, i) => { const x = bx + (i % cols) * (bwid + gap), y = top + Math.floor(i / cols) * (bh + gap); rr(g, x, y, bwid, bh, 18); g.fillStyle = K.panel; g.fill(); g.fillStyle = K.acc; g.fillRect(x, y + 18, 8, bh - 36); T(g, fv(it.v, it.id), x + bwid / 2, y + bh * .6, Math.min(130, bh * .42), "#fff", 800, "center", bwid - 40); T(g, it.lab, x + bwid / 2, y + bh * .84, Math.min(30, bh * .12), K.mute, 700, "center", bwid - 30); });
+}
+async function cCard(c) {
+  const { g, W, H, y0, bx, bw } = c; const e = cPick(c); if (!e) return cMsg(c, "Pick a player or team."); const stats = cStatsFor("card", e), all = c.PA.league;
+  const lg = e.t ? await tlogo(e.team) : null; if (lg) g.drawImage(lg, bx, y0 - 10, 150, 150); const nx = lg ? bx + 175 : bx; T(g, e.name, nx, y0 + 50, 62, "#fff", 800, "left", W - nx - 60); T(g, e.t ? (stRow(e.team).overall || "") : `${e.pos} · ${e.team} · ${gpOf(e.p)} games`, nx, y0 + 105, 30, K.mute, 600);
+  const cols = 2, rows = Math.ceil(stats.length / cols), gap = 22, top = y0 + 170, bwid = (bw - gap) / 2, bh = Math.min(300, (H - top - 110 - gap * (rows - 1)) / rows);
+  stats.forEach((s, i) => { const x = bx + (i % cols) * (bwid + gap), y = top + Math.floor(i / cols) * (bh + gap), v = cVal(e, s); rr(g, x, y, bwid, bh, 18); g.fillStyle = K.panel; g.fill(); g.fillStyle = K.acc; g.fillRect(x, y + 18, 8, bh - 36);
+    const vals = all.map(z => cVal(z, s)).filter(q => q != null && (e.t || q !== 0)); const rank = v == null ? null : vals.filter(q => q > v).length + 1; T(g, fv(v, s), x + 34, y + bh * .5, Math.min(110, bh * .4), "#fff", 800, "left", bwid - 60); T(g, cShort(s), x + 34, y + bh * .72, Math.min(28, bh * .11), K.mute, 700, "left", bwid - 60); if (rank) T(g, `#${rank} of ${vals.length}`, x + 34, y + bh * .9, Math.min(24, bh * .1), rank <= 5 ? K.good : K.acc, 800); });
+}
+function cCompare(c) {
+  const { g, W, H, y0, bx, bw } = c; let es = c.ents.slice(0, 3); if (es.length < 2) es = cRank(c, CS.stat, 2).rows.map(r => r.e); if (es.length < 2) return cMsg(c, "Pick two players or teams."); const stats = cStatsFor("compare", es[0]);
+  const lw = 300, cw = (bw - lw) / es.length; const pal = [K.acc, "#f5a623", "#c084fc"]; es.forEach((e, i) => T(g, e.short, bx + lw + cw * i + cw / 2, y0 + 20, 34, pal[i], 800, "center", cw - 10));
+  const rh = Math.min(120, (H - y0 - 130) / stats.length); stats.forEach((s, r) => { const y = y0 + 50 + r * rh, vals = es.map(e => cVal(e, s)), mx = Math.max(...vals.map(v => Math.abs(v || 0)), 1e-9), best = Math.max(...vals.map(v => v ?? -1e18)); T(g, cShort(s), bx, y + rh * .55, Math.min(26, rh * .26), K.text, 700, "left", lw - 20);
+    es.forEach((e, i) => { const v = vals[i], x = bx + lw + cw * i, w = (cw - 30) * Math.abs(v || 0) / mx; rr(g, x, y + rh * .2, Math.max(14, w), rh * .26, 6); g.fillStyle = v === best ? pal[i] : pal[i] + "77"; g.fill(); T(g, fv(v, s), x, y + rh * .85, Math.min(30, rh * .3), v === best ? "#fff" : K.mute, 800); }); });
+}
+/* ----- matchup ----- */
+async function cMatchup(c) {
+  const { g, W, H, y0, bx, bw } = c; let a, b, gm = null; const wk = CS.week || curWeek();
+  if (c.ents.length >= 2 && CS.data === "teams") { a = c.ents[0].t; b = c.ents[1].t; } else { const gs = GM.games.filter(x => x.wk === wk); gm = gs.find(x => x.id === CS.game) || gs[0]; if (!gm) return cMsg(c, "No games this week."); a = TM.teams[gm.away.ab]; b = TM.teams[gm.home.ab]; }
+  if (!a || !b) return cMsg(c, "Pick two teams (set Show to Teams) or choose a game."); const [la, lb] = await Promise.all([tlogo(a.ab), tlogo(b.ab)]); const mid = W / 2;
+  [[a, la, bx + 150, "left"], [b, lb, W - bx - 150, "right"]].forEach(([t, lg, cx]) => { if (lg) g.drawImage(lg, cx - 110, y0 - 5, 220, 220); T(g, t.name, cx, y0 + 260, 36, "#fff", 800, "center", W / 2 - 100); T(g, stRow(t.ab).overall || "", cx, y0 + 300, 28, K.mute, 700, "center"); });
+  T(g, gm && gm.state === "post" ? `${gm.away.score}  –  ${gm.home.score}` : "VS", mid, y0 + 130, gm && gm.state === "post" ? 70 : 54, K.acc, 800, "center"); if (gm) T(g, gm.state === "pre" ? new Date(gm.date).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : gm.detail, mid, y0 + 180, 24, K.mute, 700, "center");
+  const stats = cStatsFor("matchup", null), rh = Math.min(100, (H - y0 - 400) / stats.length), top = y0 + 340;
+  stats.forEach((s, i) => { const y = top + i * rh, va = tval(a, s), vb = tval(b, s), lowGood = /pag|opp|Allowed|l$/.test(s) && !/^t:opp\.defensiveinterceptions/.test(s); const aw = lowGood ? va < vb : va > vb, bw2 = lowGood ? vb < va : vb > va; rr(g, bx, y + 4, bw, rh - 8, 10); g.fillStyle = i % 2 ? K.p2 : K.panel; g.fill(); T(g, fv(va, s), bx + 30, y + rh * .64, rh * .4, aw ? K.good : "#fff", 800); T(g, fv(vb, s), W - bx - 30, y + rh * .64, rh * .4, bw2 ? K.good : "#fff", 800, "right"); T(g, cShort(s), mid, y + rh * .62, Math.min(26, rh * .28), K.mute, 700, "center", W * .4); });
+}
+/* ----- line (week by week) / players of the week ----- */
+async function cLine(c) {
+  const { g, W, H, y0, bx, bw } = c; const G2 = await glogs(); const es = c.ents.filter(e => e.p).slice(0, 5); if (!es.length) return cMsg(c, "Pick up to 5 players (set Show to Players)."); const st = SBY[CS.lstat]; if (!st) return cMsg(c, "Pick a stat.");
+  const series = es.map(e => { const gl = G2[e.k]; if (!gl) return { e, pts: [] }; const i = gl.n.indexOf(st.n); return { e, pts: i < 0 ? [] : gl.g.map(r => [r[0], r[5][i]]).filter(p => p[1] != null) }; });
+  if (!series.some(s => s.pts.length)) return cMsg(c, "No game-by-game data for those players and that stat.");
+  const L = bx + 70, R = W - 200, Tp = y0 + 20, B = H - 130; const all = series.flatMap(s => s.pts.map(p => p[1])), mx = Math.max(...all, 1) * 1.1, mn = Math.min(0, ...all);
+  const X = w => L + (w - 1) / 17 * (R - L), Y = v => B - (v - mn) / (mx - mn) * (B - Tp); g.lineWidth = 1; g.strokeStyle = K.line; for (let i = 0; i <= 5; i++) { const v = mn + (mx - mn) * i / 5; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(R, Y(v)); g.stroke(); T(g, fnum(v), L - 10, Y(v) + 6, 18, K.mute, 600, "right"); }
+  for (let w = 1; w <= 18; w++) T(g, w, X(w), B + 28, 17, K.mute, 600, "center"); T(g, "Week", (L + R) / 2, B + 60, 20, K.text, 700, "center"); const pal = [K.acc, "#f5a623", "#34d399", "#c084fc", "#f87171"];
+  series.forEach((s, i) => { g.strokeStyle = pal[i]; g.lineWidth = 5; g.beginPath(); s.pts.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); s.pts.forEach(p => { g.fillStyle = pal[i]; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 6, 0, 7); g.fill(); }); const lp = s.pts[s.pts.length - 1]; if (lp) T(g, s.e.short, X(lp[0]) + 14, Y(lp[1]) + 6, 22, pal[i], 800, "left", 185); });
+}
+function fScore(n, v) { const G3 = k => { const i = n.indexOf(k); return i < 0 ? 0 : (v[i] || 0); }; return G3("passingYards") / 25 + G3("passingTouchdowns") * 4 - G3("interceptions") * 2 + G3("rushingYards") / 10 + G3("rushingTouchdowns") * 6 + G3("receptions") * .5 + G3("receivingYards") / 10 + G3("receivingTouchdowns") * 6 + G3("sacks") * 4 + (n.includes("passingYards") ? 0 : G3("interceptions") * 5) + G3("totalTackles") * .5 + G3("fieldGoalsMade") * 3 + G3("passesDefended") * 1.5; }
+function lineOf(p, n, v) { const G3 = k => { const i = n.indexOf(k); return i < 0 ? 0 : (v[i] || 0); }; const o = []; if (G3("passingYards")) o.push(`${G3("completions")}/${G3("passingAttempts")}, ${G3("passingYards")} YDS, ${G3("passingTouchdowns")} TD, ${G3("interceptions")} INT`); if (G3("rushingYards") || G3("rushingAttempts") > 4) o.push(`${G3("rushingAttempts")} CAR, ${G3("rushingYards")} YDS${G3("rushingTouchdowns") ? ", " + G3("rushingTouchdowns") + " TD" : ""}`); if (G3("receptions")) o.push(`${G3("receptions")} REC, ${G3("receivingYards")} YDS${G3("receivingTouchdowns") ? ", " + G3("receivingTouchdowns") + " TD" : ""}`); if (!n.includes("passingYards") && G3("totalTackles")) o.push(`${G3("totalTackles")} TKL${G3("sacks") ? ", " + G3("sacks") + " SACK" : ""}${G3("interceptions") ? ", " + G3("interceptions") + " INT" : ""}`); if (G3("fieldGoalsMade")) o.push(`${G3("fieldGoalsMade")} FG`); return o.slice(0, 2).join("  |  "); }
+async function cPotw(c) {
+  const { g, W, H, y0, bx, bw } = c; const G2 = await glogs(), wk = CS.week || curWeek(), rows = [];
+  PL.players.forEach(p => { const gl = G2[p.id]; if (!gl) return; const r = gl.g.find(x => x[0] === wk); if (r) rows.push({ p, r, sc: fScore(gl.n, r[5]), ln: lineOf(p, gl.n, r[5]), nm: gl.n }); });
+  rows.sort((a, b) => b.sc - a.sc); const top = rows.slice(0, Math.min(8, CS.n)); if (!top.length) return cMsg(c, "No game data for that week yet.");
+  const rh = Math.min(120, (H - y0 - 80) / top.length); top.forEach((r, i) => { const y = y0 + i * rh; rr(g, bx, y + 4, bw, rh - 8, 12); g.fillStyle = i % 2 ? K.p2 : K.panel; g.fill(); T(g, i + 1, bx + 24, y + rh * .62, rh * .4, K.acc, 800); T(g, r.p.name, bx + 80, y + rh * .45, rh * .32, "#fff", 800, "left", bw * .55); T(g, `${r.p.pos} · ${r.p.team} ${r.r[1] || ""} ${r.r[2] || ""}  ${r.r[3] || ""} ${r.r[4] || ""}`, bx + 80, y + rh * .78, rh * .2, K.mute, 600, "left", bw * .5); T(g, r.ln, bx + bw - 24, y + rh * .6, rh * .24, "#fff", 800, "right", bw * .45); });
+}
+/* ---- controls ---- */
+const C_TPL = [["scatter", "Graph (scatter plot)"], ["line", "Line chart: a stat week by week"], ["bars", "Ranked bar chart"], ["card", "Player / team card"], ["compare", "Head-to-head comparison"], ["matchup", "Matchup of the week (team vs. team)"], ["potw", "Players of the week"], ["big", "Big-number callouts"], ["table", "Stat table"], ["list", "Ranked list"], ["text", "Text only"]];
+const C_VIS = { data: "scatter bars card compare big table list", pg: "scatter bars card compare big table list", week: "matchup potw", game: "matchup", lstat: "line", ents: "card compare big table scatter bars matchup line", xy: "scatter", stat: "bars table list big", stats: "card compare big table matchup list", who: "scatter bars table list", tbl: "table", avg: "bars" };
+function cOpts(mode, cur, blank) { const list = mode === "teams" ? tStats() : STATS; const by = {}; list.forEach(s => (by[s.c || s.g] = by[s.c || s.g] || []).push(s)); return (blank ? `<option value="">${blank}</option>` : "") + Object.keys(by).map(k => `<optgroup label="${esc(CATNAME[k] || k)}">${by[k].map(s => `<option value="${s.id}" ${s.id === cur ? "selected" : ""}>${esc(s.full.replace(/^[^:]*: /, ""))}</option>`).join("")}</optgroup>`).join(""); }
 function rCreate() {
-  const el = $("v-create");
-  el.innerHTML = `<h2>Create a picture</h2><p class="muted">Make a 1080×1350 image you can post. Pick a leaderboard or a player card, then download it.</p><div class="ctl"><label>Type<select class="s" id="tk"><option value="leaders">Top 10 leaderboard</option><option value="player" ${CT.kind === "player" ? "selected" : ""}>Player card</option></select></label><label id="l1">Stat${statSel("ts", CT.id)}</label><label id="l2">Position${posSel("tp", CT.pos)}</label><label id="l3">Player<input class="s" id="tn" list="ql" value="${esc(CT.player)}" placeholder="Start typing a name"></label><button class="btn" id="tdl">Download PNG</button></div><canvas id="cv" width="1080" height="1350" style="width:min(100%,540px);border-radius:12px;border:1px solid var(--line)"></canvas>`;
-  const draw = () => { CT = { kind: $("tk").value, id: $("ts").value, pos: $("tp").value, player: $("tn").value };
-    $("l1").style.display = $("l2").style.display = CT.kind === "leaders" ? "" : "none"; $("l3").style.display = CT.kind === "player" ? "" : "none";
-    const cv = $("cv"), g = cv.getContext("2d"); g.clearRect(0, 0, 1080, 1350); g.fillStyle = "#0a0e16"; g.fillRect(0, 0, 1080, 1350);
-    const grad = g.createLinearGradient(0, 0, 1080, 400); grad.addColorStop(0, "#1b4f8f"); grad.addColorStop(1, "#0a0e16"); g.fillStyle = grad; g.fillRect(0, 0, 1080, 340);
-    g.fillStyle = "#e9eef7"; g.font = "800 28px Inter,sans-serif"; g.fillText("NEW-STAT · NFL " + PL.year, 60, 80);
-    if (CT.kind === "leaders") { const st = SBY[CT.id]; const rows = PL.players.filter(p => inPos(p, CT.pos) && (sval(p, CT.id) || 0) > 0).sort((a, b) => sval(b, CT.id) - sval(a, CT.id)).slice(0, 10), mx = rows.length ? sval(rows[0], CT.id) : 1;
-      g.font = "800 64px Inter,sans-serif"; g.fillText(st.full.split(": ")[1] + " leaders", 60, 200); g.font = "600 30px Inter,sans-serif"; g.fillStyle = "#9db4d6"; g.fillText((CT.pos === "ALL" ? "All positions" : CT.pos) + " · " + PL.year + " regular season", 60, 260);
-      rows.forEach((p, i) => { const y = 400 + i * 86, v = sval(p, CT.id); g.fillStyle = "#172033"; g.fillRect(60, y, 960, 70); g.fillStyle = "#3b9cff"; g.fillRect(60, y, Math.max(8, 960 * v / mx), 70); g.fillStyle = "#fff"; g.font = "800 32px Inter,sans-serif"; g.fillText((i + 1) + "  " + p.name, 80, y + 45); g.textAlign = "right"; g.fillText(fmt(v), 1000, y + 45); g.textAlign = "left"; g.font = "600 22px Inter,sans-serif"; g.fillStyle = "#cfe0ff"; });
-    } else { const p = byName[CT.player.toLowerCase()];
-      if (!p) { g.fillStyle = "#9db4d6"; g.font = "600 36px Inter,sans-serif"; g.fillText("Type a player's name above", 60, 500); return; }
-      g.font = "800 80px Inter,sans-serif"; g.fillStyle = "#fff"; g.fillText(p.name, 60, 200); g.font = "600 34px Inter,sans-serif"; g.fillStyle = "#9db4d6"; g.fillText(p.pos + " · " + p.team + " · " + gpOf(p) + " games", 60, 260);
-      const order = { QB: ["passing.passingYards", "passing.passingTouchdowns", "passing.interceptions", "passing.QBRating", "passing.completionPct", "rushing.rushingYards"], RB: ["rushing.rushingYards", "rushing.rushingTouchdowns", "rushing.yardsPerRushAttempt", "receiving.receptions", "receiving.receivingYards", "scoring.totalTouchdowns"], WR: ["receiving.receptions", "receiving.receivingYards", "receiving.receivingTouchdowns", "receiving.receivingTargets", "receiving.yardsPerReception", "receiving.receivingYardsAfterCatch"], PK: ["kicking.fieldGoalsMade", "kicking.fieldGoalPct", "kicking.longFieldGoalMade", "kicking.fieldGoalsMade50", "kicking.extraPointsMade", "scoring.totalPoints"], P: ["punting.punts", "punting.grossAvgPuntYards", "punting.netAvgPuntYards", "punting.puntsInside20", "punting.longPunt", "punting.puntYards"] };
-      order.TE = order.WR; order.FB = order.RB; const def = ["defensive.totalTackles", "defensive.soloTackles", "defensive.sacks", "defensive.tacklesForLoss", "defensive.passesDefended", "defensiveinterceptions.interceptions"];
-      const ids = order[p.pos] || def;
-      ids.forEach((id, i) => { const x = 60 + (i % 2) * 490, y = 360 + Math.floor(i / 2) * 290; g.fillStyle = "#121927"; g.fillRect(x, y, 470, 260); g.fillStyle = "#3b9cff"; g.fillRect(x, y, 8, 260); g.fillStyle = "#fff"; g.font = "800 110px Inter,sans-serif"; g.fillText(fmt(sval(p, id) || 0), x + 34, y + 140); g.font = "600 28px Inter,sans-serif"; g.fillStyle = "#9db4d6"; g.fillText(SBY[id].full.split(": ")[1], x + 34, y + 200); }); }
-    g.font = "600 26px Inter,sans-serif"; g.fillStyle = "#6f82a3"; g.fillText("newstat.app/nfl.html", 60, 1310); };
-  el.querySelectorAll("select,input").forEach(x => x.onchange = draw); $("tn").oninput = draw;
-  $("tdl").onclick = () => $("cv").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "new-stat-nfl.png"; a.click(); });
-  draw();
+  if (!CS) cLoad(); const el = $("v-create"); if (!el.dataset.built) {
+    el.dataset.built = 1;
+    el.innerHTML = `<h1>Create</h1><p class="sub">Build a picture to post: a graph, a ranked bar chart, a player or team card, a comparison, a matchup, a table, big-number callouts or a ranked list. Filter who shows up, then download it. Your choices are saved on this device.</p>
+<div class="cr-grid"><div class="cr-pv"><div class="panel cv-wrap"><canvas id="cCv" width="1080" height="1350"></canvas></div><div class="cr-bar"><button class="btn primary" id="cDl">⬇ Download picture</button><button class="btn" id="cReset">Reset all</button></div></div>
+<div class="cr-ctl panel"><div class="cgrp">What to make</div>
+<div class="cr-row"><div class="field"><label>Picture</label><select class="control" id="cTpl">${C_TPL.map(t => `<option value="${t[0]}">${t[1]}</option>`).join("")}</select></div><div class="field"><label>Size</label><select class="control" id="cFmt"><option value="ig">Instagram 4:5</option><option value="sq">Square</option><option value="st">Story 9:16</option><option value="tw">Twitter / X wide</option></select></div></div>
+<div class="cr-row"><div class="field" data-v="data"><label>Show</label><select class="control" id="cData"><option value="players">Players</option><option value="teams">Teams</option></select></div><div class="field" data-v="week"><label>Week</label><select class="control" id="cWeek">${Array.from({ length: 18 }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join("")}</select></div></div>
+<label class="cck" data-v="pg"><input type="checkbox" id="cPg"> Per-game numbers (instead of season totals)</label>
+<div class="field" data-v="game"><label>Game</label><select class="control" id="cGame"></select></div>
+<div class="field" data-v="lstat"><label>Stat (up)</label><select class="control" id="cLStat"></select></div>
+<div class="field" data-v="ents"><label id="cEntLabel">Players</label><div class="chips" id="cEnts"></div><input class="control" id="cEntIn" list="cEntList" placeholder="Type a name, press Enter or pick…" autocomplete="off"><datalist id="cEntList"></datalist><div class="rk-note" id="cEntMsg" style="color:var(--bad)"></div></div>
+<div class="cr-row" data-v="xy"><div class="field"><label>X axis (across)</label><select class="control" id="cX"></select></div><div class="field"><label>Y axis (up)</label><select class="control" id="cY"></select></div></div>
+<div class="cr-row" data-v="xy"><label class="cck"><input type="checkbox" id="cFlipX"> Flip X</label><label class="cck"><input type="checkbox" id="cFlipY"> Flip Y</label></div>
+<div class="cr-row" data-v="xy"><div class="field"><label>Dividing lines</label><select class="control" id="cLines"><option value="league">League average</option><option value="shown">Average of who's shown</option><option value="none">None</option></select></div><div class="field"><label>Outlier labels</label><select class="control" id="cLabels"><option>0</option><option>3</option><option>6</option><option>10</option><option>15</option></select></div></div>
+<label class="cck" data-v="xy"><input type="checkbox" id="cQuad"> Name the four corners</label>
+<div class="cr-row" data-v="stat"><div class="field"><label>Rank by</label><select class="control" id="cStat"></select></div><div class="field" data-v2="dir"><label>Order</label><select class="control" id="cDir"><option value="desc">Highest first</option><option value="asc">Lowest first</option></select></div><div class="field" data-v2="n"><label>How many</label><select class="control" id="cN">${[5, 8, 10, 15, 20, 25].map(n => `<option>${n}</option>`).join("")}</select></div></div>
+<div class="field" data-v="tbl"><label>Rows</label><select class="control" id="cTbl"><option value="top">Top by the stat above</option><option value="chosen">Only the ones I picked</option></select></div>
+<label class="cck" data-v="avg"><input type="checkbox" id="cAvg"> Show the average line</label>
+<div class="field" data-v="stats"><label id="cStatsLbl">Stats to show</label><div id="cStats" class="cs-list"></div><input class="control" id="cSQ" placeholder="Add a stat: type yards, sacks, touchdowns…" autocomplete="off"><div class="cs-res" id="cSRes" hidden></div></div>
+<div data-v="who"><div class="cgrp">Who shows up</div><label class="cck" data-pl><input type="checkbox" id="cQual"> Only players with real playing time (6+ games)</label>
+<div class="cr-row" data-pl><div class="field"><label>Min games</label><input class="control" id="cMinGP" type="number" min="0" placeholder="0"></div><div class="field"><label>Position</label><select class="control" id="cPos"><option value="">All positions</option>${GKEYS.filter(k => k !== "ALL").map(k => `<option>${k}</option>`).join("")}</select></div></div>
+<div class="field" data-pl><label>Team</label><select class="control" id="cTeam"><option value="">All teams</option>${Object.keys(TM.teams).filter(k => k[0] !== "_").sort().map(t => `<option>${t}</option>`).join("")}</select></div>
+<div class="field"><label>Only show those with…</label><select class="control" id="cF1S"></select><div class="cr-row" style="margin-top:6px"><select class="control" id="cF1O"><option value="ge">at least</option><option value="le">at most</option></select><input class="control" id="cF1V" placeholder="number or avg"></div><select class="control" id="cF2S" style="margin-top:10px"></select><div class="cr-row" style="margin-top:6px"><select class="control" id="cF2O"><option value="ge">at least</option><option value="le">at most</option></select><input class="control" id="cF2V" placeholder="number or avg"></div><div class="rk-note">Type "avg" to use the league average.</div></div></div>
+<div class="cgrp">Words</div><div class="field"><label>Headline</label><input class="control" id="cTitle" placeholder="Leave blank for an automatic one" autocomplete="off"></div><div class="field"><label>Sub-headline</label><input class="control" id="cSub" placeholder="Optional" autocomplete="off"></div></div></div>`;
+    $("cDl").onclick = () => $("cCv").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `new-stat-nfl-${CS.tpl}.png`; a.click(); });
+    $("cReset").onclick = () => { CS = Object.assign({}, C_DEF); cSave(); cSync(); cDraw(); };
+    el.addEventListener("input", e => { if (e.target.id === "cEntIn" || e.target.id === "cSQ") return; cRead(); cSync(true); cDraw(); }); el.addEventListener("change", e => { if (e.target.id === "cEntIn") { cAddEnt(); return; } if (e.target.id === "cSQ") return; cRead(); cSync(true); cDraw(); });
+    $("cEntIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); cAddEnt(); } });
+    $("cSQ").addEventListener("input", cStatSearch); el.addEventListener("click", cClicks);
+  }
+  cSync(); cDraw();
+}
+const cv = id => $(id).value, cc = id => $(id).checked;
+function cRead() {
+  const old = CS.data; Object.assign(CS, { tpl: cv("cTpl"), fmt: cv("cFmt"), data: cv("cData"), pg: cc("cPg"), week: +cv("cWeek"), game: cv("cGame"), lstat: cv("cLStat"), x: cv("cX"), y: cv("cY"), flipX: cc("cFlipX"), flipY: cc("cFlipY"), lines: cv("cLines"), labels: +cv("cLabels"), quad: cc("cQuad"), stat: cv("cStat"), dir: cv("cDir"), n: +cv("cN"), tblMode: cv("cTbl"), avg: cc("cAvg"), qual: cc("cQual"), minGP: cv("cMinGP"), pos: cv("cPos"), team: cv("cTeam"), f1s: cv("cF1S"), f1o: cv("cF1O"), f1v: cv("cF1V"), f2s: cv("cF2S"), f2o: cv("cF2O"), f2v: cv("cF2V"), title: cv("cTitle"), sub: cv("cSub") });
+  if (CS.data !== old) { CS.ents = []; CS.x = CS.data === "teams" ? "t:pfg" : "receiving.receptions"; CS.y = CS.data === "teams" ? "t:pag" : "receiving.receivingYards"; CS.stat = CS.data === "teams" ? "t:pfg" : "passing.passingYards"; CS.f1s = CS.f2s = ""; }
+}
+function cSync(light) {
+  const set = (id, v) => { const e = $(id); if (e && e.value !== String(v)) e.value = v; }, chk = (id, v) => $(id).checked = !!v;
+  const mode = CS.data; if (!light) { ["cX", "cY", "cStat", "cLStat"].forEach(id => { const cur = { cX: CS.x, cY: CS.y, cStat: CS.stat, cLStat: CS.lstat }[id]; $(id).innerHTML = cOpts(id === "cLStat" ? "players" : mode, cur); }); ["cF1S", "cF2S"].forEach(id => $(id).innerHTML = cOpts(mode, id === "cF1S" ? CS.f1s : CS.f2s, "– a stat (optional) –")); }
+  else { const rebuild = $("cX").dataset.mode !== mode; if (rebuild) { ["cX", "cY", "cStat"].forEach(id => $(id).innerHTML = cOpts(mode, { cX: CS.x, cY: CS.y, cStat: CS.stat }[id])); ["cF1S", "cF2S"].forEach(id => $(id).innerHTML = cOpts(mode, "", "– a stat (optional) –")); } }
+  $("cX").dataset.mode = mode;
+  set("cTpl", CS.tpl); set("cFmt", CS.fmt); set("cData", CS.data); chk("cPg", CS.pg); set("cWeek", CS.week || curWeek()); set("cLStat", CS.lstat); set("cX", CS.x); set("cY", CS.y); chk("cFlipX", CS.flipX); chk("cFlipY", CS.flipY); set("cLines", CS.lines); set("cLabels", CS.labels); chk("cQuad", CS.quad); set("cStat", CS.stat); set("cDir", CS.dir); set("cN", CS.n); set("cTbl", CS.tblMode); chk("cAvg", CS.avg); chk("cQual", CS.qual); set("cMinGP", CS.minGP); set("cPos", CS.pos); set("cTeam", CS.team); set("cF1S", CS.f1s); set("cF1O", CS.f1o); set("cF1V", CS.f1v); set("cF2S", CS.f2s); set("cF2O", CS.f2o); set("cF2V", CS.f2v); set("cTitle", CS.title); set("cSub", CS.sub);
+  const wk = CS.week || curWeek(); $("cGame").innerHTML = GM.games.filter(g => g.wk === wk).map(g => `<option value="${g.id}">${g.away.ab} @ ${g.home.ab}</option>`).join(""); set("cGame", CS.game);
+  const tpl = CS.tpl; document.querySelectorAll("#v-create [data-v]").forEach(n => { const k = n.dataset.v; n.style.display = (C_VIS[k] || "").split(" ").includes(tpl) ? "" : "none"; });
+  document.querySelectorAll("#v-create [data-pl]").forEach(n => n.style.display = mode === "players" ? "" : "none"); document.querySelectorAll("#v-create [data-v2]").forEach(n => n.style.display = tpl === "potw" || tpl === "big" ? "none" : "");
+  $("cData").parentElement.style.display = (C_VIS.data.split(" ").includes(tpl) || tpl === "matchup") ? "" : "none"; if (tpl === "matchup") $("cData").parentElement.style.display = "";
+  $("cEntLabel").textContent = mode === "teams" ? "Teams" : "Players"; $("cEntList").innerHTML = cEnts().map(e => `<option value="${esc(e.name)}">`).join("");
+  $("cEnts").innerHTML = cEntObjs().map(e => `<span class="cchip ent" data-rm="${esc(e.k)}">${esc(e.short)}</span>`).join(""); cRenderStats();
+}
+function cAddEnt() { const v = $("cEntIn").value.trim().toLowerCase(), msg = $("cEntMsg"); if (!v) return; const e = cEnts().find(x => x.name.toLowerCase() === v || x.short.toLowerCase() === v || (x.t && x.t.ab.toLowerCase() === v)); if (!e) { msg.textContent = "Couldn't find “" + $("cEntIn").value + "”."; return; } msg.textContent = ""; if (!CS.ents.includes(e.k)) CS.ents.push(e.k); $("cEntIn").value = ""; cSync(true); cDraw(); }
+function cRenderStats() {
+  const tpl = CS.tpl, e = cEntObjs()[0] || null, sel = cStatsFor(tpl, e), max = C_MAX[tpl] || 6; $("cStatsLbl").textContent = `Stats to show (${sel.length} of ${max})`;
+  $("cStats").innerHTML = sel.map((s, i) => `<div class="csr"><span class="cn">${esc(cLabel(s))}</span><button data-up="${i}" title="Move up">▲</button><button data-dn="${i}" title="Move down">▼</button><button data-x="${i}" title="Remove">✕</button></div>`).join("");
+}
+function cSetStats(a) { CS.stats[CS.tpl + "|" + CS.data] = a.slice(0, C_MAX[CS.tpl] || 6); cRenderStats(); cDraw(); }
+function cStatSearch() { const q = $("cSQ").value.trim().toLowerCase(), box = $("cSRes"); if (!q) { box.hidden = true; return; } const list = (CS.data === "teams" ? tStats() : STATS).filter(s => !cStatsFor(CS.tpl, null).includes(s.id) && (s.full + " " + s.n).toLowerCase().includes(q)).slice(0, 40); box.hidden = false; box.innerHTML = list.map(s => `<button class="opt" data-add="${esc(s.id)}" type="button">${esc(s.full)}</button>`).join("") || '<p class="rk-note">No stat matches.</p>'; }
+function cClicks(e) {
+  const t = e.target.closest("button,[data-rm]"); if (!t) return; const a = cStatsFor(CS.tpl, cEntObjs()[0] || null).slice();
+  if (t.dataset.rm) { CS.ents = CS.ents.filter(k => k !== t.dataset.rm); cSync(true); cDraw(); } else if (t.dataset.add) { a.push(t.dataset.add); $("cSQ").value = ""; $("cSRes").hidden = true; cSetStats(a); } else if (t.dataset.x != null) { a.splice(+t.dataset.x, 1); cSetStats(a); } else if (t.dataset.up != null) { const i = +t.dataset.up; if (i > 0) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; cSetStats(a); } } else if (t.dataset.dn != null) { const i = +t.dataset.dn; if (i < a.length - 1) { [a[i + 1], a[i]] = [a[i], a[i + 1]]; cSetStats(a); } }
 }
 
 /* ---------- Stat Guide ---------- */
