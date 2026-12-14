@@ -325,6 +325,13 @@
   .chipbtn:hover { border-color: var(--accent); color: var(--accent); }
   .chipbtn.mine { border-color: var(--accent-line); background: var(--accent-soft); }
   .sub { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 7px; }
+  .chipfilter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .chipfilter .seg { flex-wrap: wrap; } .chipfilter .seg small { opacity: .6; font-weight: 500; margin-left: 3px; } .chipfilter .control { flex: 1 1 160px; min-width: 0; height: 34px; }
+  #statChips { max-height: 360px; overflow: auto; align-items: stretch; padding: 2px; }
+  #statChips .chipgrp { flex: 0 0 100%; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 8px 0 0; }
+  #statChips .chipbtn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; font-family: inherit; text-align: left; }
+  #statChips .chipbtn b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  #statChips .chipbtn i { font-style: normal; font-size: 11px; font-weight: 500; color: var(--muted); max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 4px; }
   .tpl { text-align: left; padding: 10px 11px; border: 1px solid var(--line); background: var(--panel2); border-radius: 10px; cursor: pointer; }
   .tpl:hover { border-color: var(--accent); }
@@ -983,6 +990,7 @@
         </div>
 
         <div class="sub" style="margin-top:0">Stats (click to insert)</div>
+        <div class="chipfilter"><div class="seg" id="chipCats"></div><input class="control" id="chipQ" type="search" placeholder="Find a stat…" autocomplete="off" aria-label="Find a stat"></div>
         <div class="chips" id="statChips"></div>
 
         <div class="sub">Functions</div>
@@ -2164,10 +2172,29 @@ function showLeadersBy(key) {
 }
 
 /* ---------- Stat Creator view ---------- */
+/* stat chips: filter by type of stat, or search */
+let chipCat = "All", chipQ = "";
+const CHIP_CATS = ["Basic", "Shooting", "Advanced", "Defense", "Tracking"];
+function statCat(c) {
+  if (/^(DEF_|OPP_|RIM_|CONTESTED|DEFLECTIONS|CHARGES|LOOSE_BALLS|BOX_OUTS|DREB_CHANCE|STL40|BLK40|DRTG|BLKA|DEF_PCTL)/.test(c) || ["STL", "BLK", "DRTG", "STK", "STK_PF"].includes(c)) return "Defense";
+  if (/^(DRIVE|DRIB_|SEC_|SCREEN_|TOUCH|TIME_OF_POSS|PASSES|POT_AST|AST_PTS_CREATED|PAINT_TOUCHES|POST_TOUCHES|OREB_CHANCE|REB_CONTEST|DIST_MILES|AVG_SPEED|PTS_PER_TOUCH)/.test(c)) return "Tracking";
+  if (/^(FG|FT|FG3|TS_|EFG|PU_|CS_|PTS_PAINT|PTS_FB|PTS_2ND|PTS_OFF|PTS_FT|PTS_3|PTS_MID|FGM_AST)/.test(c)) return "Shooting";
+  if (/^(PER$|USG|PIE|ORTG|NRTG|ON_|AST_PCT|AST_RATIO|AST_TO|OREB_PCT|DREB_PCT|REB_PCT|TM_|PACE|OFF_PCTL)/.test(c)) return "Advanced";
+  return "Basic";
+}
 function renderChips() {
-  $("statChips").innerHTML =
-    [...statCols, ...(infoCols.includes("AGE") ? ["AGE"] : [])].map(c => `<button class="chipbtn" data-ins="${esc(c)}" title="${esc(longLabel(c))}">${esc(c)}</button>`).join("") +
-    formulas.filter(f => !f.error).map(f => `<button class="chipbtn mine" data-ins="${esc(f.name)}" title="Your stat">★ ${esc(f.name)}</button>`).join("");
+  const all = [...statCols, ...(infoCols.includes("AGE") ? ["AGE"] : [])], mine = formulas.filter(f => !f.error), q = chipQ.trim().toLowerCase();
+  const cats = ["All", ...CHIP_CATS, ...(mine.length ? ["My stats"] : [])];
+  if (!cats.includes(chipCat)) chipCat = "All";
+  const count = k => k === "All" ? all.length + mine.length : k === "My stats" ? mine.length : all.filter(c => statCat(c) === k).length;
+  $("chipCats").innerHTML = cats.map(k => `<button type="button" class="${k === chipCat ? "on" : ""}" data-cc="${k}">${k}<small> ${count(k)}</small></button>`).join("");
+  const show = c => (!q || c.toLowerCase().includes(q) || longLabel(c).toLowerCase().includes(q)) && (chipCat === "All" || statCat(c) === chipCat);
+  const chip = c => `<button class="chipbtn" data-ins="${esc(c)}" title="${esc(longLabel(c))}"><b>${esc(c)}</b><i>${esc(longLabel(c))}</i></button>`;
+  const rows = [];
+  if (chipCat === "All" || chipCat === "My stats") { const m = mine.filter(f => !q || f.name.toLowerCase().includes(q)); if (m.length) rows.push(`<div class="chipgrp">My stats</div>` + m.map(f => `<button class="chipbtn mine" data-ins="${esc(f.name)}" title="Your stat"><b>★ ${esc(f.name)}</b><i>${esc(f.expr)}</i></button>`).join("")); }
+  if (chipCat !== "My stats") for (const k of CHIP_CATS) { if (chipCat !== "All" && chipCat !== k) continue; const l = all.filter(c => statCat(c) === k && show(c)); if (l.length) rows.push((chipCat === "All" ? `<div class="chipgrp">${k}</div>` : "") + l.map(chip).join("")); }
+  $("statChips").innerHTML = rows.join("") || '<span class="dim">No stats match.</span>';
+  if (!window.__chipWired) { window.__chipWired = true; $("chipCats").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (b) { chipCat = b.dataset.cc; renderChips(); } }); $("chipQ").addEventListener("input", e => { chipQ = e.target.value; renderChips(); }); }
   $("fnChips").innerHTML = FUNCTIONS.map(([n, ex]) => `<button class="chipbtn" data-fn="${esc(ex)}" title="${esc(ex)}">${esc(n)}()</button>`).join("");
   $("templates").innerHTML = TEMPLATES.filter(t => canRun(t.expr)).map((t, i) =>
     `<button class="tpl" data-tpl="${i}"><b>${esc(t.name)}</b>${esc(t.note)}<span>${esc(t.expr)}</span></button>`).join("");

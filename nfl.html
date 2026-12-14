@@ -304,7 +304,46 @@ main,.wrap>.view{padding-top:22px}
   .bx-sep td:first-child { background: var(--panel) !important; } .bx-sep td { text-align: left !important; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 800; background: transparent !important; border-bottom: 1px solid var(--line); padding-top: 12px; } .bx-tot td { font-weight: 800; border-top: 2px solid var(--line); }
 .bx-tbl td.h1{background:rgba(52,211,153,.14);font-weight:700}.bx-tbl td.h2{background:rgba(52,211,153,.3);font-weight:800}
 select.pill{appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;font-size:12px;padding:5px 26px 5px 11px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a94a8' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 9px center;color:var(--text)}
+  .creator { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .row2 { display: grid; grid-template-columns: 190px 1fr; gap: 10px; margin-bottom: 12px; }
+  .formula-input { width: 100%; height: 42px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+  .creator .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .chipbtn { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; padding: 4px 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .chipbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .chipbtn.mine { border-color: var(--accent-line); background: var(--accent-soft); }
+  .csub { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 7px; }
+  .templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 4px; }
+  .tpl { text-align: left; padding: 10px 11px; border: 1px solid var(--line); background: var(--panel2); border-radius: 10px; cursor: pointer; }
+  .tpl:hover { border-color: var(--accent); }
+  .tpl b { display: block; font-size: 13px; }
+  .tpl span { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+  .msg { min-height: 20px; font-size: 13px; margin: 8px 0 0; }
+  .msg.err { color: var(--bad); }
+  .msg.ok { color: var(--good); }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; padding: 5px 11px; cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); }
+  .preview { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .prow { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 6px 0; align-items: baseline; }
+  .prow + .prow { border-top: 1px dashed var(--line); }
+  .mystat { padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel2); margin-bottom: 10px; }
+  .mystat b { font-size: 14px; }
+  .mystat code { display: block; margin: 5px 0 9px; font-size: 12.5px; color: var(--muted); word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .mystat .bad { color: var(--bad); font-size: 12px; margin-bottom: 6px; }
+  details { margin-top: 14px; color: var(--muted); }
+  details summary { cursor: pointer; font-weight: 600; color: var(--text); }
+  details ul { margin: 8px 0 0; padding-left: 18px; }
+  details li { margin: 4px 0; }
+.pad{padding:16px 18px}.creator h2{font-size:17px;margin:0 0 12px}@media(max-width:860px){.creator{grid-template-columns:1fr}.row2{grid-template-columns:1fr}}
+.panel code{font-family:ui-monospace,Menlo,monospace}
+.chipfilter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.chipfilter .seg{flex-wrap:wrap}.chipfilter .seg small{opacity:.6;font-weight:500;margin-left:3px}.chipfilter .control{flex:1 1 160px;min-width:0;height:34px}
+#statChips{max-height:360px;overflow:auto;align-items:stretch;padding:2px}#statChips .chipgrp{flex:0 0 100%;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:8px 0 0}
+#statChips .chipbtn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;font-family:inherit;text-align:left}#statChips .chipbtn b{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}#statChips .chipbtn i{font-style:normal;font-size:11px;font-weight:500;color:var(--muted);max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.seg button{border:0;background:transparent;padding:5px 11px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted)}.seg button.on{background:var(--accent-soft);color:var(--accent)}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
 </head>
 <body>
 <header class="topbar"><div class="wrap">
@@ -372,7 +411,7 @@ async function boot() {
       : g("passing", "passingYards") * .04 + g("passing", "passingTouchdowns") * 4 - g("passing", "interceptions") * 2 + g("rushing", "rushingYards") * .1 + g("rushing", "rushingTouchdowns") * 6 + g("receiving", "receivingYards") * .1 + g("receiving", "receivingTouchdowns") * 6 - (g("rushing", "rushingFumblesLost") + g("receiving", "receivingFumblesLost")) * 2 + g("scoring", "totalTwoPointConvs") * 2, rec = k ? 0 : g("receiving", "receptions");
     const r = x => Math.round(x * 10) / 10; p.st.fantasy = [r(base + rec), gp ? r((base + rec) / gp) : 0, r(base + rec * .5), r(base)]; });
   $("ql").innerHTML = PL.players.filter(p => ["QB", "RB", "WR", "TE"].includes(p.pos) || (sv(p, "defensive", "sacks") || 0) > 0 || (sv(p, "defensive", "totalTackles") || 0) > 20 || p.pos === "K").map(p => `<option value="${esc(p.name)}">`).join("");
-  buildStats(); initDrawer();
+  buildStats(); applyFormulas(); initDrawer();
   { const o = []; for (let y = LIVE_Y; y >= 2002; y--) o.push(`<option value="${y}" ${y === PL.year ? "selected" : ""}>${y} season${y === LIVE_Y ? (PL.year === LIVE_Y ? " · Week " + curWeek() : " (current)") : ""}</option>`); $("seasonSel").innerHTML = o.join(""); $("seasonSel").onchange = e => { LS.set("nflSeason", +e.target.value); location.reload(); }; }
   route();
 }
@@ -446,7 +485,7 @@ function rPlayers() {
 }
 
 /* ---------- player profile ---------- */
-const CATNAME = { fantasy: "Fantasy", passing: "Passing", rushing: "Rushing", receiving: "Receiving", defensive: "Defense", defensiveinterceptions: "Interceptions", scoring: "Scoring", kicking: "Kicking", punting: "Punting", returning: "Returns", general: "General" };
+const CATNAME = { custom: "My stats", fantasy: "Fantasy", passing: "Passing", rushing: "Rushing", receiving: "Receiving", defensive: "Defense", defensiveinterceptions: "Interceptions", scoring: "Scoring", kicking: "Kicking", punting: "Punting", returning: "Returns", general: "General" };
 async function rPlayer(id) {
   const p = byId[id], el = $("v-player"); if (!p) { el.innerHTML = '<p class="muted">Player not found.</p>'; return; }
   const cats = Object.keys(p.st).filter(c => c !== "general" && p.st[c].some(v => v)).map(c => { const m = PL.cats[c];
@@ -579,16 +618,6 @@ function rGraph() {
 
 /* ---------- Stat Creator (your own formula) ---------- */
 let CR = { a: "receiving.receivingYards", b: "receiving.receivingTargets", op: "/", pos: "ALL", min: 6, name: "Yards per target", mult: 1 };
-function rCreator() {
-  const el = $("v-creator");
-  el.innerHTML = `<h2>Stat Creator</h2><p class="muted">Invent your own stat: combine two stats and rank everyone by it.</p><div class="ctl"><label>Stat A${statSel("ca", CR.a)}</label><label>Operation<select class="s" id="co"><option value="/" ${CR.op === "/" ? "selected" : ""}>A ÷ B</option><option value="+" ${CR.op === "+" ? "selected" : ""}>A + B</option><option value="-" ${CR.op === "-" ? "selected" : ""}>A − B</option><option value="*" ${CR.op === "*" ? "selected" : ""}>A × B</option></select></label><label>Stat B${statSel("cb", CR.b)}</label><label>Name your stat<input class="s" id="cn" value="${esc(CR.name)}"></label><label>Position${posSel("cp", CR.pos)}</label><label>Min games<input class="s" id="cm" type="number" value="${CR.min}" style="width:80px"></label></div><div id="cOut"></div>`;
-  const draw = () => { CR = { a: $("ca").value, b: $("cb").value, op: $("co").value, name: $("cn").value || "My stat", pos: $("cp").value, min: +$("cm").value || 0 };
-    const f = p => { const a = sval(p, CR.a), b = sval(p, CR.b); if (a == null || b == null) return null; if (CR.op === "/") return b ? a / b : null; return CR.op === "+" ? a + b : CR.op === "-" ? a - b : a * b; };
-    const minB = CR.op === "/" ? 1 : -1e9; const rows = PL.players.filter(p => inPos(p, CR.pos) && gpOf(p) >= CR.min && (CR.op !== "/" || (sval(p, CR.b) || 0) >= minB)).map(p => [p, f(p)]).filter(x => x[1] != null && isFinite(x[1])).sort((a, b) => b[1] - a[1]).slice(0, 40);
-    window.__crRows = rows; $("cOut").innerHTML = `<div class="tw"><table><thead><tr><th class="l">#</th><th class="l">Player</th><th>POS</th><th>${esc(CR.name)}</th><th>${esc(SBY[CR.a].full)}</th><th>${esc(SBY[CR.b].full)}</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td class="l">${i + 1}</td><td class="l"><a href="#player=${r[0].id}">${logo(r[0].team)}${esc(r[0].name)}</a></td><td>${esc(r[0].pos)}</td><td><b>${fmt(r[1], true)}</b></td><td>${f1(sval(r[0], CR.a))}</td><td>${f1(sval(r[0], CR.b))}</td></tr>`).join("")}</tbody></table></div>`; };
-  el.querySelectorAll("select,input").forEach(x => x.onchange = draw); draw();
-}
-
 /* ---------- Create (build a picture to post) — same layout and picture types as the NBA tab ---------- */
 const C_SIZE = { ig: [1080, 1350], sq: [1080, 1080], st: [1080, 1920], tw: [1600, 900] };
 const C_DEF = { tpl: "scatter", fmt: "ig", data: "players", pg: false, x: "receiving.receptions", y: "receiving.receivingYards", flipX: false, flipY: false, lines: "league", labels: 6, quad: true, stat: "passing.passingYards", dir: "desc", n: 10, avg: true, tblMode: "top", qual: true, minGP: "", team: "", pos: "", f1s: "", f1o: "ge", f1v: "", f2s: "", f2o: "ge", f2v: "", ents: [], stats: {}, title: "", sub: "", week: 0, game: "", lstat: "receiving.receivingYards" };
@@ -1209,6 +1238,58 @@ async function glYear(y) {
   if (y === LIVE_Y && PL.year !== LIVE_Y) { try { const d = await j("data/nfl/glogs.json"), m = {}; LIVE_PL.players.forEach(p => { if (d.p[p.id]) { m[p.id] = [p.name, p.pos, p.team, p.age]; addFantasy(d.p[p.id], ["K", "PK"].includes(p.pos)); } }); return GLY[y] = { p: d.p, m }; } catch (e) { return null; } }
   if (y === PL.year) { const G0 = await glogs(), m = {}; PL.players.forEach(p => { if (G0[p.id]) m[p.id] = [p.name, p.pos, p.team, p.age]; }); return GLY[y] = { p: G0, m }; }
   try { const d = await j(`data/nfl/glogs/${y}.json`); for (const id in d.p) addFantasy(d.p[id], ["K", "PK"].includes((d.m[id] || [])[1])); return GLY[y] = d; } catch (e) { return null; }
+}
+
+/* ---------------- Stat Creator (matched to the NBA: write a formula, it becomes a column) ---------------- */
+let FC = "All", FQ = "", FORM = LS.get("nflFormulas", []), FED = null, FDIR = "desc", FPOS = "ALL", FRENAME = { "passing.sacks": "timesSacked", "passing.interceptions": "interceptionsThrown", "defensiveinterceptions.interceptions": "interceptions", "defensiveinterceptions.interceptionYards": "interceptionYards", "defensiveinterceptions.interceptionTouchdowns": "interceptionTouchdowns", "passing.QBR": "QBR", "rushing.rushingFumbles": "rushFumbles", "receiving.receivingFumbles": "recFumbles", "rushing.rushingFumblesLost": "rushFumblesLost", "receiving.receivingFumblesLost": "recFumblesLost", "scoring.rushingTouchdowns": "scoringRushTD", "scoring.receivingTouchdowns": "scoringRecTD", "general.gamesPlayed": "GP", "fantasy.PPRPoints": "PPR", "fantasy.PPRPerGame": "PPR_PG", "fantasy.halfPPRPoints": "halfPPR", "fantasy.standardPoints": "stdPoints" };
+function fVars() { const m = {}, used = new Set(); STATS.filter(s => s.c !== "custom").forEach(s => { let n = FRENAME[s.id] || s.n; if (used.has(n)) n = s.c + "_" + s.n; if (used.has(n)) return; used.add(n); m[n] = s.id; }); return m; }
+function fMathInit() { if (typeof math === "undefined" || math.__nflInit) return; math.import({ IF: (t, a, b) => t ? a : b, AVERAGE: (...x) => x.reduce((s, v) => s + v, 0) / x.length, ROUND: (x, n) => math.round(x, n || 0), SUM: (...x) => x.reduce((s, v) => s + v, 0), MAX: (...x) => Math.max(...x), MIN: (...x) => Math.min(...x), ABS: x => Math.abs(x), SQRT: x => Math.sqrt(x) }, { override: true }); math.__nflInit = true; }
+function applyFormulas() {
+  fMathInit(); const wasC = PL.cats.custom; delete PL.cats.custom; delete cidx.custom; PL.players.forEach(p => { delete p.st.custom; }); STATS.length = 0; for (const k in SBY) delete SBY[k]; buildStats();
+  if (!FORM.length || typeof math === "undefined") return; const vars = fVars(), names = Object.keys(vars), ids = FORM.map(f => f.name), compiled = {};
+  FORM.forEach(f => { f.error = null; try { compiled[f.name] = math.compile(f.expr); } catch (e) { f.error = e.message; } });
+  PL.cats.custom = { names: ids.slice(), labels: ids.slice() }; cidx.custom = {}; ids.forEach((n, i) => cidx.custom[n] = i);
+  PL.players.forEach(p => { const scope = {}; names.forEach(n => { const v = sval(p, vars[n]); if (v != null) scope[n] = v; }); p.st.custom = FORM.map(f => { if (!compiled[f.name]) return null; let v; try { v = compiled[f.name].evaluate(scope); } catch (e) { return null; } if (typeof v === "boolean") v = v ? 1 : 0; if (typeof v !== "number" || !isFinite(v)) return null; scope[f.name] = v; return Math.round(v * 1000) / 1000; }); });
+  STATS.length = 0; for (const k in SBY) delete SBY[k]; buildStats();
+}
+const FTPL = [["Scrimmage yards", "rushingYards + receivingYards"], ["Yards per touch", "(rushingYards + receivingYards) / (rushingAttempts + receptions)"], ["Total touchdowns", "passingTouchdowns + rushingTouchdowns + receivingTouchdowns"], ["QB touchdown rate", "passingTouchdowns / passingAttempts * 100"], ["TD to INT ratio", "passingTouchdowns / IF(interceptionsThrown > 0, interceptionsThrown, 1)"], ["Yards per target", "receivingYards / receivingTargets"], ["Catch rate", "receptions / receivingTargets * 100"], ["Disruption", "sacks * 2 + tacklesForLoss + passesDefended"], ["Fantasy per touch", "PPR / (rushingAttempts + receptions)"], ["Dual threat QB", "passingYards * 0.04 + rushingYards * 0.1 + (passingTouchdowns + rushingTouchdowns) * 5"]];
+function rCreator() {
+  const el = $("v-creator"), vars = fVars(), names = Object.keys(vars), grp = {}; names.forEach(n => (grp[SBY[vars[n]].c] = grp[SBY[vars[n]].c] || []).push(n));
+  const mine = FORM.map(f => f.name), chip = (n, c) => `<button class="chipbtn${c || ""}" type="button" data-ins="${esc(n)}">${esc(n)}</button>`;
+  el.innerHTML = `<h1>Stat Creator</h1><p class="lead">Build your own stat with a formula, the same way you would in Excel. Click stat names to drop them in, or start from an example. Your stat appears as a new column on the Leaders page. <span class="dim">${PL.year} season</span></p>
+  <div class="creator"><div class="panel pad"><h2 id="builderTitle">${FED ? "Edit stat" : "New stat"}</h2>
+  <div class="row2"><div class="field"><label for="cName">Name</label><input class="control" id="cName" placeholder="e.g. Impact" maxlength="24" autocomplete="off"></div><div class="field"><label for="cExpr">Formula</label><input class="control formula-input" id="cExpr" placeholder="(rushingYards + receivingYards) / 17" autocomplete="off" spellcheck="false"></div></div>
+  <div class="csub" style="margin-top:0">Stats (click to insert)</div><div class="chipfilter"><div class="seg" id="chipCats"></div><input class="control" id="chipQ" type="search" placeholder="Find a stat…" autocomplete="off" aria-label="Find a stat"></div><div class="chips" id="statChips"></div>
+  <div class="csub">Functions</div><div class="chips">${["IF(", "ROUND(", "SUM(", "AVERAGE(", "MAX(", "MIN(", "ABS(", "SQRT("].map(n => chip(n)).join("")}${["+", "-", "*", "/", "(", ")"].map(n => chip(n)).join("")}</div>
+  <div class="msg" id="cMsg"></div><div class="actions"><button class="btn primary" id="cSave">${FED ? "Update stat" : "Save stat"}</button><button class="btn ghost" id="cClear">Clear</button></div>
+  <div class="preview"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap"><h2 style="margin:0">Live preview</h2><div class="seg" id="dirSeg"><button class="${FDIR === "desc" ? "on" : ""}" data-dir="desc">Highest</button><button class="${FDIR === "asc" ? "on" : ""}" data-dir="asc">Lowest</button></div>${posSel("fPos", FPOS)}<span class="dim" style="font-size:12px">Top 10 among players with 4+ games</span></div><div id="previewBody" class="dim">Type a formula to see who leads.</div></div>
+  <div class="csub">Examples to start from</div><div class="templates">${FTPL.map((t, i) => `<button class="tpl" type="button" data-tpl="${i}"><b>${esc(t[0])}</b><span>${esc(t[1])}</span></button>`).join("")}</div>
+  <details><summary>Formula help</summary><ul><li>Use <code>+ − * / ( )</code> like a calculator, e.g. <code>rushingYards + receivingYards</code></li><li><code>IF(passingAttempts &gt; 100, passingYards / passingAttempts, 0)</code> picks one result or another</li><li><code>ROUND(x, 2)</code>, <code>AVERAGE(a, b, c)</code>, <code>SUM(a, b)</code>, <code>sqrt(x)</code>, <code>max(a, b)</code>, <code>min(a, b)</code>, <code>abs(x)</code></li><li>Stats are season totals. <code>GP</code> is games played, so <code>rushingYards / GP</code> is yards per game.</li><li>Percentages like <code>completionPct</code> are on a 0–100 scale</li><li>You can use your own saved stats inside new formulas</li><li>Names can't have spaces. Use letters, numbers and underscores.</li></ul></details></div>
+  <div class="panel pad"><h2>My stats</h2><div id="myStats"></div></div></div>`;
+  const msg = (t, k) => { const m = $("cMsg"); m.className = "msg" + (k ? " " + k : ""); m.textContent = t || ""; };
+  const ev = () => { const expr = $("cExpr").value.trim(); if (!expr) return null; fMathInit(); try { const c = math.compile(expr), sc = {}; names.concat(mine).forEach(n => sc[n] = 1); c.evaluate(sc); return c; } catch (e) { return { err: e.message }; } };
+  const preview = () => { const expr = $("cExpr").value.trim(), out = $("previewBody"); if (!expr) { out.className = "dim"; out.textContent = "Type a formula to see who leads."; return; } const c = ev(); if (c && c.err) { out.className = "msg err"; out.textContent = c.err; return; } out.className = "";
+    const pos = $("fPos").value, rows = []; PL.players.forEach(p => { if (!inPos(p, pos) || gpOf(p) < 4) return; const sc = {}; names.forEach(n => { const v = sval(p, vars[n]); if (v != null) sc[n] = v; }); FORM.forEach(f => { const v = sval(p, "custom." + f.name); if (v != null) sc[f.name] = v; }); let v; try { v = c.evaluate(sc); } catch (e) { return; } if (typeof v === "boolean") v = v ? 1 : 0; if (typeof v === "number" && isFinite(v)) rows.push([p, v]); });
+    rows.sort((a, b) => FDIR === "asc" ? a[1] - b[1] : b[1] - a[1]); out.innerHTML = rows.slice(0, 10).map((r, i) => `<div class="prow"><span class="dim">${i + 1}</span><span><b>${esc(r[0].name)}</b> <small class="dim">${esc(r[0].team)} · ${esc(r[0].pos)}</small></span><b>${fmt(r[1], Math.abs(r[1]) < 100)}</b></div>`).join("") || '<span class="dim">Nobody qualifies yet.</span>'; };
+  const ins = t => { const i = $("cExpr"), s = i.selectionStart ?? i.value.length, e = i.selectionEnd ?? s; i.value = i.value.slice(0, s) + (/^[A-Za-z]/.test(t) && s > 0 && /[A-Za-z0-9_]$/.test(i.value.slice(0, s)) ? " " : "") + t + i.value.slice(e); i.focus(); preview(); };
+  const FCAT = { fantasy: "Fantasy", passing: "Passing", rushing: "Rushing", receiving: "Receiving", defensive: "Defense", defensiveinterceptions: "Defense", kicking: "Kicking & punting", punting: "Kicking & punting" }, catOf = n => FCAT[SBY[vars[n]].c] || "Other", CL = ["Fantasy", "Passing", "Rushing", "Receiving", "Defense", "Kicking & punting", "Other"];
+  const drawChips = () => { const q = FQ.trim().toLowerCase(), cats = ["All", ...(mine.length ? ["My stats"] : []), ...CL], cnt = k => k === "All" ? names.length + mine.length : k === "My stats" ? mine.length : names.filter(n => catOf(n) === k).length; if (!cats.includes(FC)) FC = "All";
+    $("chipCats").innerHTML = cats.map(k => `<button type="button" class="${k === FC ? "on" : ""}" data-cc="${k}">${k}<small> ${cnt(k)}</small></button>`).join("");
+    const ok = n => (!q || n.toLowerCase().includes(q) || human(SBY[vars[n]].n).toLowerCase().includes(q)), chp = n => `<button class="chipbtn" data-ins="${esc(n)}" title="${esc(SBY[vars[n]].full)}"><b>${esc(n)}</b><i>${esc(human(SBY[vars[n]].n))}</i></button>`, rows = [];
+    if (FC === "All" || FC === "My stats") { const m = mine.filter(n => !q || n.toLowerCase().includes(q)); if (m.length) rows.push('<div class="chipgrp">My stats</div>' + m.map(n => `<button class="chipbtn mine" data-ins="${esc(n)}"><b>★ ${esc(n)}</b><i>${esc((FORM.find(f => f.name === n) || {}).expr || "")}</i></button>`).join("")); }
+    if (FC !== "My stats") for (const k of CL) { if (FC !== "All" && FC !== k) continue; const l = names.filter(n => catOf(n) === k && ok(n)); if (l.length) rows.push((FC === "All" ? `<div class="chipgrp">${k}</div>` : "") + l.map(chp).join("")); }
+    $("statChips").innerHTML = rows.join("") || '<span class="dim">No stats match.</span>'; el.querySelectorAll("#statChips [data-ins]").forEach(b => b.onclick = () => ins(b.dataset.ins)); };
+  $("chipCats").onclick = e => { const b = e.target.closest("[data-cc]"); if (b) { FC = b.dataset.cc; drawChips(); } }; $("chipQ").oninput = e => { FQ = e.target.value; drawChips(); }; $("chipQ").value = FQ;
+  drawChips(); el.querySelectorAll("[data-ins]").forEach(b => b.onclick = () => ins(b.dataset.ins)); el.querySelectorAll("[data-tpl]").forEach(b => b.onclick = () => { const t = FTPL[+b.dataset.tpl]; $("cName").value = t[0].replace(/[^A-Za-z0-9]+/g, "_").replace(/_$/, ""); $("cExpr").value = t[1]; preview(); });
+  $("cExpr").oninput = preview; $("fPos").onchange = e => { FPOS = e.target.value; preview(); }; el.querySelectorAll("[data-dir]").forEach(b => b.onclick = () => { FDIR = b.dataset.dir; el.querySelectorAll("[data-dir]").forEach(x => x.classList.toggle("on", x === b)); preview(); });
+  $("cClear").onclick = () => { FED = null; rCreator(); };
+  $("cSave").onclick = () => { const name = $("cName").value.trim(), expr = $("cExpr").value.trim(); if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return msg("Give it a one-word name: letters, numbers or underscores, not starting with a number.", "err"); if ((names.includes(name) || (mine.includes(name) && name !== FED))) return msg(`"${name}" is already a stat. Pick another name.`, "err"); if (!expr) return msg("Type a formula first.", "err"); const c = ev(); if (c && c.err) return msg(c.err, "err");
+    if (FED) { const f = FORM.find(x => x.name === FED); if (f) { f.name = name; f.expr = expr; } } else FORM.push({ name, expr }); LS.set("nflFormulas", FORM.map(f => ({ name: f.name, expr: f.expr }))); const was = FED; FED = null; applyFormulas(); rCreator(); const m = $("cMsg"); m.className = "msg ok"; m.textContent = was ? `Updated "${name}".` : `Saved "${name}". It's now a column on the Leaders page.`; };
+  $("myStats").innerHTML = FORM.length ? FORM.map(f => `<div class="mystat"><b>★ ${esc(f.name)}</b><code>${esc(f.expr)}</code>${f.error ? `<div class="bad">Problem with this formula: ${esc(f.error)}</div>` : ""}<div class="actions" style="margin-top:0"><button class="btn sm primary" data-act="show" data-name="${esc(f.name)}">View leaders</button><button class="btn sm" data-act="edit" data-name="${esc(f.name)}">Edit</button><button class="btn sm ghost" data-act="del" data-name="${esc(f.name)}">Delete</button></div></div>`).join("") : '<p class="dim" style="margin:0">Nothing here yet. Pick an example or write a formula and hit Save.</p>';
+  $("myStats").onclick = e => { const b = e.target.closest("[data-act]"); if (!b) return; const n = b.dataset.name, f = FORM.find(x => x.name === n); if (!f) return;
+    if (b.dataset.act === "del") { FORM = FORM.filter(x => x !== f); LS.set("nflFormulas", FORM); applyFormulas(); rCreator(); } else if (b.dataset.act === "edit") { FED = n; rCreator(); $("cName").value = f.name; $("cExpr").value = f.expr; preview(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    else { const g = FPOS === "ALL" ? "WR" : FPOS, id = "custom." + n; LD.g = g; LD.cols = LD.cols || {}; LD.cols[g] = Array.from(new Set([id, ...ldCols()])); LD.sort = id; LD.dir = -1; LS.set("nflLeaders2", LD); location.hash = "leaders"; } };
+  if (FED) { const f = FORM.find(x => x.name === FED); if (f) { $("cName").value = f.name; $("cExpr").value = f.expr; } } preview();
 }
 </script>
 </body>
