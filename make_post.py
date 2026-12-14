@@ -1003,13 +1003,13 @@ def main():
         hist = json.load(open("posts/index.json"))
     except Exception:
         pass
-    hist = [h for h in hist if h["date"] != ds]
+    hist = [h for h in hist if h["date"] != ds or h.get("pin")]
     hist.insert(0, meta)
-    hist = hist[:14]
+    pins = [h for h in hist if h.get("pin")]; hist = [h for h in hist if not h.get("pin")][:13] + pins[:2]
     json.dump(hist, open("posts/index.json", "w"), indent=1, ensure_ascii=False)
     keep = {h["date"] for h in hist}
     for f in os.listdir("posts"):
-        if f.endswith(".png") and f != "latest.png" and f[:-4] not in keep:
+        if f.endswith(".png") and f != "latest.png" and not f.startswith("nfl-") and f[:-4] not in keep:
             os.remove("posts/" + f)
     print("made", meta["title"])
 
