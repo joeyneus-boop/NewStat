@@ -23,6 +23,9 @@ jobs:
           python-version: "3.12"
       - name: Download NFL data
         run: python fetch_nfl.py
+      - name: Download game logs
+        run: python fetch_nfl_glogs.py
+        continue-on-error: true
       - name: Save
         run: |
           git config user.name "stats-bot"
