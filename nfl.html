@@ -46,19 +46,37 @@ input.s,select.s{background:var(--panel);border:1px solid var(--line);border-rad
 .ph{display:flex;align-items:center;gap:16px;margin-bottom:14px}.ph img.big{width:84px;height:84px;border-radius:50%;object-fit:cover;background:var(--panel2)}.ph h1{margin:0;font-size:26px;letter-spacing:-.02em}
 .sec{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .w{color:var(--good);font-weight:700}.lo{color:var(--bad);font-weight:700}
+
+.menubtn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.curtab{font-weight:700;color:var(--muted);font-size:15px;white-space:nowrap}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(310px,86vw);background:var(--panel);border-right:1px solid var(--line);z-index:70;transform:translateX(-102%);transition:transform .2s;display:flex;flex-direction:column;padding:12px;overflow-y:auto}
+.drawer.open{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.25)}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 12px;font-weight:800;font-size:18px}
+.drawer .tab{display:block;width:100%;text-align:left;font-size:16px;padding:11px 12px;border:0;background:none;border-radius:10px;cursor:pointer;color:var(--text)}
+.drawer .tab:hover,.drawer .dgrp:hover{background:var(--panel2)}.drawer .tab.active{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.dgrp{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;cursor:pointer;font-size:16px;font-weight:700;padding:11px 12px;border-radius:10px;color:var(--text)}
+.dgrp .chev{transition:transform .15s;color:var(--muted)}.dgrp[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.dsub{margin:0 0 6px 14px;padding-left:8px;border-left:2px solid var(--accent-line)}.dsub[hidden]{display:none}.dsub .tab{color:var(--accent);font-weight:600;padding:9px 12px}
+.soon{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--panel2);color:var(--muted);border-radius:6px;padding:2px 6px;margin-left:8px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}.ctl label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:9px 16px;font-weight:700;cursor:pointer}.btn.ghost{background:none;color:var(--text);border-color:var(--line)}
+.bar{height:8px;border-radius:4px;background:var(--accent);min-width:2px}.hero{padding:26px 0 10px}.hero h1{font-size:30px;margin:0 0 6px;letter-spacing:-.03em}
+svg text{font-family:Inter,sans-serif}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="wrap">
+  <button class="menubtn" id="menuBtn" aria-label="Open menu" aria-expanded="false" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <a class="brand" href="nfl.html"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>New-Stat</a>
   <span class="lg" role="group" aria-label="League"><a href="index.html">NBA</a><a href="nfl.html" class="on">NFL</a></span>
-  <div class="spacer"></div>
+  <span class="curtab" id="curTab"></span><div class="spacer"></div>
   <input class="s" id="q" placeholder="Search players…" list="ql" style="width:min(240px,40vw)"><datalist id="ql"></datalist>
   <button class="iconbtn" id="themeBtn" aria-label="Switch light or dark theme">◐</button>
 </div></header>
+<div class="scrim" id="scrim"></div><nav class="drawer" id="drawer" aria-label="Sections" aria-hidden="true"><div class="dhead"><span>Menu</span><button class="menubtn" id="menuClose" aria-label="Close menu" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><button class="tab" data-view="scores">Scores</button><button class="tab" data-view="home">Explore</button><button type="button" class="dgrp" aria-expanded="false" data-g="Players and teams"><span>Players and teams</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Players and teams" hidden><button class="tab" data-view="leaders">Leaders</button><button class="tab" data-view="standings">Standings</button><button class="tab" data-view="players">Players</button><button class="tab" data-view="teams">Teams</button><button class="tab" data-view="rankings">Rankings</button><button class="tab" data-view="form">Hot &amp; Cold<span class=soon>soon</span></button><button class="tab" data-view="alltime">All-Time<span class=soon>soon</span></button><button class="tab" data-view="stretch">Stretches<span class=soon>soon</span></button><button class="tab" data-view="streaks">Streaks<span class=soon>soon</span></button><button class="tab" data-view="archive">Archive<span class=soon>soon</span></button></div><button type="button" class="dgrp" aria-expanded="false" data-g="Make a picture"><span>Make a picture</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Make a picture" hidden><button class="tab" data-view="create">Create</button><button class="tab" data-view="creator">Stat Creator</button><button class="tab" data-view="finder">Stat Finder</button><button class="tab" data-view="graph">Graph</button></div><a class="tab" href="posts.html" style="text-decoration:none">Daily post</a><button type="button" class="dgrp" aria-expanded="false" data-g="Fun and learn"><span>Fun and learn</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Fun and learn" hidden><button class="tab" data-view="guide">Stat Guide</button></div></nav>
 <div class="wrap">
-<nav class="tabs" id="tabs"></nav>
-<section class="view" id="v-scores"></section>
+<section class="view" id="v-home"></section><section class="view" id="v-rankings"></section><section class="view" id="v-create"></section><section class="view" id="v-creator"></section><section class="view" id="v-finder"></section><section class="view" id="v-graph"></section><section class="view" id="v-guide"></section><section class="view" id="v-soon"></section><section class="view" id="v-scores"></section>
 <section class="view" id="v-standings"></section>
 <section class="view" id="v-leaders"></section>
 <section class="view" id="v-players"></section>
@@ -87,7 +105,7 @@ const G = {
   DL: { pos: ["DE", "DT", "NT", "DL"], cols: [["GP", "general", "gamesPlayed"], ["TKL", "defensive", "totalTackles"], ["SOLO", "defensive", "soloTackles"], ["SACK", "defensive", "sacks"], ["TFL", "defensive", "tacklesForLoss"], ["PD", "defensive", "passesDefended"], ["FF", "general", "fumblesForced"], ["FR", "general", "fumblesRecovered"]], sort: 3 },
   LB: { pos: ["LB", "ILB", "OLB", "MLB"], cols: null, same: "DL", sort: 1 },
   DB: { pos: ["CB", "S", "DB", "FS", "SS"], cols: [["GP", "general", "gamesPlayed"], ["TKL", "defensive", "totalTackles"], ["SOLO", "defensive", "soloTackles"], ["INT", "defensiveinterceptions", "interceptions"], ["INT YDS", "defensiveinterceptions", "interceptionYards"], ["INT TD", "defensiveinterceptions", "interceptionTouchdowns"], ["PD", "defensive", "passesDefended"], ["SACK", "defensive", "sacks"], ["TFL", "defensive", "tacklesForLoss"]], sort: 1 },
-  K: { pos: ["K"], cols: [["GP", "general", "gamesPlayed"], ["FGM", "kicking", "fieldGoalsMade"], ["FGA", "kicking", "fieldGoalAttempts"], ["FG%", "kicking", "fieldGoalPct"], ["LNG", "kicking", "longFieldGoalMade"], ["50+", "kicking", "fieldGoalsMade50"], ["XPM", "kicking", "extraPointsMade"], ["XPA", "kicking", "extraPointAttempts"], ["PTS", "scoring", "totalPoints"]], sort: 1 },
+  K: { pos: ["K", "PK"], cols: [["GP", "general", "gamesPlayed"], ["FGM", "kicking", "fieldGoalsMade"], ["FGA", "kicking", "fieldGoalAttempts"], ["FG%", "kicking", "fieldGoalPct"], ["LNG", "kicking", "longFieldGoalMade"], ["50+", "kicking", "fieldGoalsMade50"], ["XPM", "kicking", "extraPointsMade"], ["XPA", "kicking", "extraPointAttempts"], ["PTS", "scoring", "totalPoints"]], sort: 1 },
   P: { pos: ["P"], cols: [["GP", "general", "gamesPlayed"], ["PUNTS", "punting", "punts"], ["YDS", "punting", "puntYards"], ["AVG", "punting", "grossAvgPuntYards"], ["NET", "punting", "netAvgPuntYards"], ["LNG", "punting", "longPunt"], ["IN20", "punting", "puntsInside20"], ["TB", "punting", "touchbacks"]], sort: 2 },
   OL: { pos: ["OT", "G", "C", "OL", "T", "OG"], cols: [["GP", "general", "gamesPlayed"]], sort: 0 },
 };
@@ -103,8 +121,7 @@ async function boot() {
   for (const k in PL.cats) { cidx[k] = {}; PL.cats[k].names.forEach((n, i) => cidx[k][n] = i); }
   PL.players.forEach(p => { byId[p.id] = p; byName[p.name.toLowerCase()] = p; });
   $("ql").innerHTML = PL.players.filter(p => ["QB", "RB", "WR", "TE"].includes(p.pos) || (sv(p, "defensive", "sacks") || 0) > 0 || (sv(p, "defensive", "totalTackles") || 0) > 20 || p.pos === "K").map(p => `<option value="${esc(p.name)}">`).join("");
-  $("tabs").innerHTML = TABS.map(([k, l]) => `<button data-v="${k}">${l}</button>`).join("");
-  $("tabs").onclick = e => { const b = e.target.closest("button"); if (b) location.hash = b.dataset.v; };
+  buildStats(); initDrawer();
   route();
 }
 window.addEventListener("hashchange", route);
@@ -114,10 +131,14 @@ $("q").onchange = () => { const p = byName[$("q").value.toLowerCase()]; if (p) {
 function route() {
   if (!PL) return;
   const [v, arg] = location.hash.replace("#", "").split("=");
-  const view = v || "scores";
+  const view = v || "home";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "v-" + view));
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.v === view));
-  ({ scores: rScores, standings: rStandings, leaders: rLeaders, players: rPlayers, teams: rTeams, player: () => rPlayer(arg), team: () => rTeam(arg) }[view] || rScores)();
+  document.querySelectorAll("#drawer .tab[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  const at = document.querySelector("#drawer .tab.active"); $("curTab").textContent = at ? at.childNodes[0].textContent.trim() : view === "player" ? "Player" : view === "team" ? "Team" : "";
+  closeDrawer();
+  const SOON = ["form", "alltime", "stretch", "streaks", "archive"];
+  if (SOON.includes(view)) { rSoon(view); document.querySelectorAll(".view").forEach(x => x.classList.toggle("active", x.id === "v-soon")); return; }
+  ({ home: rHome, rankings: rRankings, create: rCreate, creator: rCreator, finder: rFinder, graph: rGraph, guide: rGuide, scores: rScores, standings: rStandings, leaders: rLeaders, players: rPlayers, teams: rTeams, player: () => rPlayer(arg), team: () => rTeam(arg) }[view] || rScores)();
   window.scrollTo(0, 0);
 }
 
@@ -139,9 +160,9 @@ function rScores() {
 function rStandings() {
   const grp = TM.standings.slice().sort((a, b) => (a.group || "").localeCompare(b.group || ""));
   const tab = g => { const rows = g.rows.slice().sort((a, b) => parseFloat(b.s.winPercent) - parseFloat(a.s.winPercent) || b.s.wins - a.s.wins);
-    return `<h2 style="font-size:16px;margin-top:18px">${esc(g.group)}</h2><div class="tw"><table><thead><tr><th class="l">Team</th><th>W-L-T</th><th>PCT</th><th>PF</th><th>PA</th><th>DIFF</th><th>HOME</th><th>ROAD</th><th>DIV</th><th>STRK</th></tr></thead><tbody>${rows.map(r => { const s = r.s; return `<tr><td class="l"><a href="#team=${esc(r.ab)}">${logo(r.ab)}${esc(r.name)}${s.clincher ? ` <span class="muted">${esc(s.clincher)}</span>` : ""}</a></td><td>${esc(s.wins)}-${esc(s.losses)}${+s.ties ? "-" + esc(s.ties) : ""}</td><td>${esc(s.winPercent)}</td><td>${esc(s.pointsFor)}</td><td>${esc(s.pointsAgainst)}</td><td class="${+s.pointDifferential > 0 ? "w" : +s.pointDifferential < 0 ? "lo" : ""}">${+s.pointDifferential > 0 ? "+" : ""}${esc(s.pointDifferential)}</td><td>${esc(s.Home)}</td><td>${esc(s.Road)}</td><td>${esc(s.divisionRecord)}</td><td>${esc(s.streak)}</td></tr>`; }).join("")}</tbody></table></div>`; };
-  $("v-standings").innerHTML = `<h2>Standings</h2><div class="chips"><button class="chip on" data-c="">Both</button><button class="chip" data-c="AFC">AFC</button><button class="chip" data-c="NFC">NFC</button></div><div id="stBody">${grp.map(tab).join("")}</div>`;
-  $("v-standings").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; document.querySelectorAll("#v-standings .chip").forEach(c => c.classList.toggle("on", c === b)); $("stBody").innerHTML = grp.filter(g => !b.dataset.c || (g.group || "").startsWith(b.dataset.c)).map(tab).join(""); };
+    return `<h2 style="font-size:16px;margin-top:18px">${esc(g.group)}</h2><div class="tw"><table><thead><tr><th class="l">Team</th><th>W-L-T</th><th>PCT</th><th>PF</th><th>PA</th><th>DIFF</th><th>HOME</th><th>ROAD</th><th>DIV</th><th>STRK</th></tr></thead><tbody>${rows.map(r => { const s = r.s; return `<tr><td class="l"><a href="#team=${esc(r.ab)}">${logo(r.ab)}${esc(r.name)}${s.clincher ? ` <span class="muted">${esc(s.clincher)}</span>` : ""}</a></td><td>${esc(s.wins)}-${esc(s.losses)}${+s.ties ? "-" + esc(s.ties) : ""}</td><td>${esc(s.winPercent)}</td><td>${esc(s.pointsFor)}</td><td>${esc(s.pointsAgainst)}</td><td class="${+s.pointDifferential > 0 ? "w" : +s.pointDifferential < 0 ? "lo" : ""}">${esc(String(s.pointDifferential).replace(/^(\d)/, "+$1"))}</td><td>${esc(s.Home)}</td><td>${esc(s.Road)}</td><td>${esc(s.divisionRecord)}</td><td>${esc(s.streak)}</td></tr>`; }).join("")}</tbody></table></div>`; };
+  $("v-standings").innerHTML = `<h2>Standings</h2><div class="chips"><button class="chip on" data-c="">Both</button><button class="chip" data-c="AFC">AFC</button><button class="chip" data-c="NFC">NFC</button><button class="chip" data-c="PO">Playoff picture</button></div><div id="stBody">${grp.map(tab).join("")}</div>`;
+  $("v-standings").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; document.querySelectorAll("#v-standings .chip").forEach(c => c.classList.toggle("on", c === b)); if (b.dataset.c === "PO") { $("stBody").innerHTML = playoffPic(); return; } $("stBody").innerHTML = grp.filter(g => !b.dataset.c || (g.group || "").startsWith(b.dataset.c)).map(tab).join(""); };
 }
 
 /* ---------- leaders ---------- */
@@ -213,6 +234,141 @@ function rTeam(ab) {
   <div class="sec">Schedule &amp; results</div><div class="tw"><table><thead><tr><th class="l">WK</th><th class="l">OPP</th><th>RESULT</th></tr></thead><tbody>${games.map(g => { const home = g.home.ab === ab, me = home ? g.home : g.away, op = home ? g.away : g.home; const done = g.state === "post"; return `<tr><td class="l">${g.wk}</td><td class="l">${home ? "vs" : "@"} <a href="#team=${esc(op.ab)}">${logo(op.ab)}${esc(op.ab)}</a></td><td class="${done ? (me.win ? "w" : "lo") : "muted"}">${done ? (me.win ? "W " : "L ") + esc(me.score) + "-" + esc(op.score) : esc(new Date(g.date).toLocaleDateString([], { month: "short", day: "numeric" }))}</td></tr>`; }).join("")}</tbody></table></div>
   <div class="sec">Key players</div><div class="tw"><table><thead><tr><th class="l">Player</th><th>POS</th><th>PASS YDS</th><th>RUSH YDS</th><th>REC YDS</th><th>TKL</th><th>SACK</th></tr></thead><tbody>${roster.map(p => `<tr><td class="l"><a href="#player=${p.id}">${esc(p.name)}</a></td><td>${esc(p.pos)}</td><td>${f1(sv(p, "passing", "passingYards"))}</td><td>${f1(sv(p, "rushing", "rushingYards"))}</td><td>${f1(sv(p, "receiving", "receivingYards"))}</td><td>${f1(sv(p, "defensive", "totalTackles"))}</td><td>${f1(sv(p, "defensive", "sacks"))}</td></tr>`).join("")}</tbody></table></div>`;
 }
+
+/* ---------- playoff picture ---------- */
+function playoffPic() {
+  const conf = c => { const rows = []; TM.standings.filter(g => (g.group || "").startsWith(c)).forEach(g => g.rows.forEach(r => rows.push({ ...r, div: g.group })));
+    rows.sort((a, b) => (+a.s.playoffSeed || 99) - (+b.s.playoffSeed || 99) || parseFloat(b.s.winPercent) - parseFloat(a.s.winPercent));
+    return rows; };
+  const tab = c => { const rows = conf(c); let out = `<h2 style="font-size:16px;margin-top:18px">${c} playoff picture</h2><div class="tw"><table><thead><tr><th class="l">Seed</th><th class="l">Team</th><th>W-L-T</th><th>PCT</th><th>DIFF</th><th>DIV</th><th>CONF</th><th>STRK</th><th>STATUS</th></tr></thead><tbody>`;
+    rows.forEach((r, i) => { const s = r.s, cl = { x: "Clinched playoff spot", y: "Clinched division", z: "Clinched #1 seed", "*": "Clinched #1 seed", e: "Eliminated" }[s.clincher] || (i < 7 ? "In position" : "In the hunt");
+      out += `<tr style="${i === 6 ? "border-bottom:2px solid var(--accent)" : ""}${s.clincher === "e" ? ";opacity:.55" : ""}"><td class="l"><b>${i < 7 ? i + 1 : "–"}</b></td><td class="l"><a href="#team=${esc(r.ab)}">${logo(r.ab)}${esc(r.name)}</a> <span class="muted">${esc(r.div.replace(c + " ", ""))}${i < 4 && i < 7 ? "" : ""}</span></td><td>${esc(s.wins)}-${esc(s.losses)}${+s.ties ? "-" + esc(s.ties) : ""}</td><td>${esc(s.winPercent)}</td><td>${esc(String(s.pointDifferential).replace(/^(\d)/, "+$1"))}</td><td>${esc(s.divisionRecord)}</td><td>${esc(s["vs. Conf."])}</td><td>${esc(s.streak)}</td><td class="${s.clincher && s.clincher !== "e" ? "w" : s.clincher === "e" ? "lo" : "muted"}">${cl}</td></tr>`; });
+    return out + `</tbody></table></div>`; };
+  return tab("AFC") + tab("NFC") + `<p class="muted" style="margin-top:10px">Seeds 1–7 make the playoffs: four division winners, then three wild cards. Seeds come from ESPN's current standings.</p>`;
+}
+
+/* ---------- drawer ---------- */
+function openDrawer() { $("drawer").classList.add("open"); $("scrim").classList.add("on"); $("menuBtn").setAttribute("aria-expanded", "true"); }
+function closeDrawer() { $("drawer").classList.remove("open"); $("scrim").classList.remove("on"); $("menuBtn").setAttribute("aria-expanded", "false"); }
+function initDrawer() {
+  $("menuBtn").onclick = openDrawer; $("menuClose").onclick = closeDrawer; $("scrim").onclick = closeDrawer;
+  document.querySelectorAll("#drawer .dgrp").forEach(g => g.onclick = () => { const sub = document.querySelector('#drawer .dsub[data-g="' + g.dataset.g + '"]'); sub.hidden = !sub.hidden; g.setAttribute("aria-expanded", String(!sub.hidden)); });
+  document.querySelectorAll("#drawer .tab[data-view]").forEach(b => b.onclick = () => { location.hash = b.dataset.view; closeDrawer(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+}
+
+/* ---------- stat registry (powers Finder, Graph, Rankings, Creator, Create, Guide) ---------- */
+const human = n => n.replace(/([A-Z]+)(?=[A-Z][a-z])|([a-z0-9])(?=[A-Z])/g, "$1$2 ").replace(/_/g, "–").replace(/^./, c => c.toUpperCase());
+let STATS = [], SBY = {};
+function buildStats() {
+  for (const c in PL.cats) PL.cats[c].names.forEach((n, i) => { const st = { id: c + "." + n, c, n, i, label: PL.cats[c].labels[i], full: (CATNAME[c] || c) + ": " + human(n) }; STATS.push(st); SBY[st.id] = st; });
+}
+function gpOf(p) { return sv(p, "general", "gamesPlayed") || 0; }
+function sval(p, id, pg) { const st = SBY[id]; if (!st) return null; const a = p.st[st.c]; const v = a ? a[st.i] : null; if (v == null) return null; if (pg) { const g = gpOf(p); return g ? v / g : null; } return v; }
+function statSel(idn, cur) { const by = {}; STATS.forEach(s => (by[s.c] = by[s.c] || []).push(s)); return `<select class="s" id="${idn}">${Object.keys(by).map(c => `<optgroup label="${esc(CATNAME[c] || c)}">${by[c].map(s => `<option value="${s.id}" ${s.id === cur ? "selected" : ""}>${esc(human(s.n))}</option>`).join("")}</optgroup>`).join("")}</select>`; }
+function posSel(idn, cur) { return `<select class="s" id="${idn}">${GKEYS.map(k => `<option value="${k}" ${k === cur ? "selected" : ""}>${k === "ALL" ? "All positions" : k}</option>`).join("")}</select>`; }
+function inPos(p, k) { return k === "ALL" || (G[k].pos || []).includes(p.pos); }
+const fmt = (v, pg) => v == null ? "–" : pg ? (Math.round(v * 100) / 100).toFixed(2) : f1(v);
+const PCOL = { QB: "#3b9cff", RB: "#34d399", WR: "#f5a623", TE: "#c084fc", PK: "#f87171", K: "#f87171", P: "#94a3b8" };
+
+/* ---------- Explore ---------- */
+function rHome() {
+  const top = (c, n, t) => { const a = PL.players.filter(p => (sv(p, c, n) || 0) > 0).sort((x, y) => sv(y, c, n) - sv(x, c, n)).slice(0, 5); return `<div class="card lead"><h3>${t}</h3><ol>${a.map((p, i) => `<li><span class="rk">${i + 1}</span><a class="n" href="#player=${p.id}">${logo(p.team)}${esc(p.name)}</a><span class="v">${f1(sv(p, c, n))}</span></li>`).join("")}</ol></div>`; };
+  const wkg = GM.games.filter(g => g.wk === curWeek()).length;
+  $("v-home").innerHTML = `<div class="hero"><h1>Every NFL stat, in one place.</h1><p class="muted">Look up a player, check the scores, or turn any stat into a picture you can post. Free.</p><div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn" href="#leaders">League leaders</a><a class="btn ghost" href="#standings">Standings</a><a class="btn ghost" href="#finder">Stat Finder</a><a class="btn ghost" href="#graph">Graph</a></div></div><div class="grid" style="margin-top:14px">${top("passing", "passingYards", "Passing yards")}${top("rushing", "rushingYards", "Rushing yards")}${top("receiving", "receivingYards", "Receiving yards")}${top("defensive", "sacks", "Sacks")}</div><p class="muted" style="margin-top:14px">${wkg} games in week ${curWeek()}.</p>`;
+}
+
+/* ---------- Rankings ---------- */
+let RK = { id: "passing.passingYards", pos: "ALL", pg: false, min: 4, dir: -1 };
+function rRankings() {
+  const el = $("v-rankings");
+  el.innerHTML = `<h2>Rankings</h2><div class="ctl"><label>Stat${statSel("rkS", RK.id)}</label><label>Position${posSel("rkP", RK.pos)}</label><label>Min games<input class="s" id="rkM" type="number" min="0" max="18" value="${RK.min}" style="width:80px"></label><label>Per game<select class="s" id="rkG"><option value="0">Totals</option><option value="1" ${RK.pg ? "selected" : ""}>Per game</option></select></label><label>Order<select class="s" id="rkD"><option value="-1">High to low</option><option value="1" ${RK.dir === 1 ? "selected" : ""}>Low to high</option></select></label></div><div id="rkB"></div>`;
+  const draw = () => { RK = { id: $("rkS").value, pos: $("rkP").value, pg: $("rkG").value === "1", min: +$("rkM").value || 0, dir: +$("rkD").value };
+    const rows = PL.players.filter(p => inPos(p, RK.pos) && gpOf(p) >= RK.min).map(p => [p, sval(p, RK.id, RK.pg)]).filter(x => x[1] != null && (x[1] !== 0 || RK.dir === 1)).sort((a, b) => (b[1] - a[1]) * -RK.dir).slice(0, 50), mx = Math.max(...rows.map(r => Math.abs(r[1])), 1e-9);
+    $("rkB").innerHTML = `<div class="tw"><table><thead><tr><th class="l">#</th><th class="l">Player</th><th>POS</th><th>${esc(SBY[RK.id].full)}</th><th class="l" style="width:30%"></th></tr></thead><tbody>${rows.map((r, i) => `<tr><td class="l">${i + 1}</td><td class="l"><a href="#player=${r[0].id}">${logo(r[0].team)}${esc(r[0].name)}</a></td><td>${esc(r[0].pos)}</td><td><b>${fmt(r[1], RK.pg)}</b></td><td class="l"><div class="bar" style="width:${Math.max(2, Math.abs(r[1]) / mx * 100)}%"></div></td></tr>`).join("")}</tbody></table></div>`; };
+  el.querySelectorAll("select,input").forEach(x => x.onchange = draw); draw();
+}
+
+/* ---------- Stat Finder ---------- */
+let FN = { pos: "ALL", conds: [{ id: "receiving.receptions", op: ">=", v: 50 }], sort: "receiving.receivingYards", min: 4 };
+function rFinder() {
+  const el = $("v-finder");
+  const condRow = (c, i) => `<div class="ctl" data-i="${i}" style="margin-bottom:8px"><label>${i ? "And" : "Where"}${statSel("fs" + i, c.id)}</label><label>&nbsp;<select class="s" id="fo${i}"><option ${c.op === ">=" ? "selected" : ""}>&gt;=</option><option ${c.op === "<=" ? "selected" : ""}>&lt;=</option></select></label><label>Value<input class="s" id="fv${i}" type="number" step="any" value="${c.v}" style="width:100px"></label>${FN.conds.length > 1 ? `<button class="btn ghost" data-rm="${i}">✕</button>` : ""}</div>`;
+  el.innerHTML = `<h2>Stat Finder</h2><p class="muted">Find every player who meets all the conditions you set.</p>${FN.conds.map(condRow).join("")}<div class="ctl"><button class="btn ghost" id="fAdd">+ Add condition</button><label>Position${posSel("fP", FN.pos)}</label><label>Min games<input class="s" id="fM" type="number" value="${FN.min}" style="width:80px"></label><label>Sort by${statSel("fSort", FN.sort)}</label></div><div id="fOut"></div>`;
+  const read = () => { FN.conds = FN.conds.map((c, i) => ({ id: $("fs" + i).value, op: $("fo" + i).value, v: parseFloat($("fv" + i).value) || 0 })); FN.pos = $("fP").value; FN.min = +$("fM").value || 0; FN.sort = $("fSort").value; };
+  const run = () => { read(); const ids = [...new Set([...FN.conds.map(c => c.id), FN.sort])];
+    const rows = PL.players.filter(p => inPos(p, FN.pos) && gpOf(p) >= FN.min && FN.conds.every(c => { const v = sval(p, c.id); return v != null && (c.op === ">=" ? v >= c.v : v <= c.v); })).sort((a, b) => (sval(b, FN.sort) ?? -1e9) - (sval(a, FN.sort) ?? -1e9));
+    $("fOut").innerHTML = `<p class="muted">${rows.length} players match</p><div class="tw"><table><thead><tr><th class="l">Player</th><th>POS</th><th>GP</th>${ids.map(i => `<th>${esc(SBY[i].full)}</th>`).join("")}</tr></thead><tbody>${rows.slice(0, 200).map(p => `<tr><td class="l"><a href="#player=${p.id}">${logo(p.team)}${esc(p.name)}</a></td><td>${esc(p.pos)}</td><td>${gpOf(p)}</td>${ids.map(i => `<td>${f1(sval(p, i))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
+  el.querySelectorAll("select,input").forEach(x => x.onchange = () => { read(); run(); });
+  $("fAdd").onclick = () => { read(); FN.conds.push({ id: "passing.passingYards", op: ">=", v: 0 }); rFinder(); };
+  el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { read(); FN.conds.splice(+b.dataset.rm, 1); rFinder(); });
+  run();
+}
+
+/* ---------- Graph (scatter) ---------- */
+let GR = { x: "receiving.receptions", y: "receiving.receivingYards", pos: "WR", min: 6, pg: false };
+function rGraph() {
+  const el = $("v-graph");
+  el.innerHTML = `<h2>Graph</h2><p class="muted">Pick any two stats and see every player. Click a dot to open them.</p><div class="ctl"><label>X axis${statSel("gx", GR.x)}</label><label>Y axis${statSel("gy", GR.y)}</label><label>Position${posSel("gp", GR.pos)}</label><label>Min games<input class="s" id="gm" type="number" value="${GR.min}" style="width:80px"></label><label>Values<select class="s" id="gg"><option value="0">Totals</option><option value="1" ${GR.pg ? "selected" : ""}>Per game</option></select></label></div><div class="card" id="gOut" style="padding:8px"></div>`;
+  const draw = () => { GR = { x: $("gx").value, y: $("gy").value, pos: $("gp").value, min: +$("gm").value || 0, pg: $("gg").value === "1" };
+    const pts = PL.players.filter(p => inPos(p, GR.pos) && gpOf(p) >= GR.min).map(p => ({ p, x: sval(p, GR.x, GR.pg), y: sval(p, GR.y, GR.pg) })).filter(d => d.x != null && d.y != null && (d.x || d.y));
+    const W = 980, H = 560, m = { l: 70, r: 20, t: 20, b: 56 }; const xs = pts.map(d => d.x), ys = pts.map(d => d.y);
+    const x0 = Math.min(0, ...xs), x1 = Math.max(1, ...xs), y0 = Math.min(0, ...ys), y1 = Math.max(1, ...ys);
+    const X = v => m.l + (v - x0) / (x1 - x0 || 1) * (W - m.l - m.r), Y = v => H - m.b - (v - y0) / (y1 - y0 || 1) * (H - m.t - m.b);
+    const tk = (a, b) => Array.from({ length: 6 }, (_, i) => a + (b - a) * i / 5);
+    const lab = pts.slice().sort((a, b) => (b.x / (x1 || 1) + b.y / (y1 || 1)) - (a.x / (x1 || 1) + a.y / (y1 || 1))).slice(0, 10);
+    $("gOut").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${tk(x0, x1).map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H - m.b}" stroke="var(--line)"/><text x="${X(v)}" y="${H - m.b + 18}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmt(v, GR.pg)}</text>`).join("")}${tk(y0, y1).map(v => `<line y1="${Y(v)}" y2="${Y(v)}" x1="${m.l}" x2="${W - m.r}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(v, GR.pg)}</text>`).join("")}<text x="${W / 2}" y="${H - 10}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">${esc(SBY[GR.x].full)}${GR.pg ? " per game" : ""}</text><text transform="translate(16 ${H / 2}) rotate(-90)" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">${esc(SBY[GR.y].full)}${GR.pg ? " per game" : ""}</text>${pts.map(d => `<a href="#player=${d.p.id}"><circle cx="${X(d.x)}" cy="${Y(d.y)}" r="5" fill="${PCOL[d.p.pos] || "#8ab4ff"}" fill-opacity=".75"><title>${esc(d.p.name)} (${esc(d.p.pos)}, ${esc(d.p.team)}): ${fmt(d.x, GR.pg)}, ${fmt(d.y, GR.pg)}</title></circle></a>`).join("")}${lab.map(d => `<text x="${X(d.x) + (X(d.x) > W - 170 ? -7 : 7)}" text-anchor="${X(d.x) > W - 170 ? "end" : "start"}" y="${Y(d.y) - 7}" font-size="11" font-weight="700" fill="var(--text)">${esc(d.p.name)}</text>`).join("")}</svg><p class="muted" style="margin:6px 10px">${pts.length} players</p>`; };
+  el.querySelectorAll("select,input").forEach(x => x.onchange = draw); draw();
+}
+
+/* ---------- Stat Creator (your own formula) ---------- */
+let CR = { a: "receiving.receivingYards", b: "receiving.receivingTargets", op: "/", pos: "ALL", min: 6, name: "Yards per target", mult: 1 };
+function rCreator() {
+  const el = $("v-creator");
+  el.innerHTML = `<h2>Stat Creator</h2><p class="muted">Invent your own stat: combine two stats and rank everyone by it.</p><div class="ctl"><label>Stat A${statSel("ca", CR.a)}</label><label>Operation<select class="s" id="co"><option value="/" ${CR.op === "/" ? "selected" : ""}>A ÷ B</option><option value="+" ${CR.op === "+" ? "selected" : ""}>A + B</option><option value="-" ${CR.op === "-" ? "selected" : ""}>A − B</option><option value="*" ${CR.op === "*" ? "selected" : ""}>A × B</option></select></label><label>Stat B${statSel("cb", CR.b)}</label><label>Name your stat<input class="s" id="cn" value="${esc(CR.name)}"></label><label>Position${posSel("cp", CR.pos)}</label><label>Min games<input class="s" id="cm" type="number" value="${CR.min}" style="width:80px"></label></div><div id="cOut"></div>`;
+  const draw = () => { CR = { a: $("ca").value, b: $("cb").value, op: $("co").value, name: $("cn").value || "My stat", pos: $("cp").value, min: +$("cm").value || 0 };
+    const f = p => { const a = sval(p, CR.a), b = sval(p, CR.b); if (a == null || b == null) return null; if (CR.op === "/") return b ? a / b : null; return CR.op === "+" ? a + b : CR.op === "-" ? a - b : a * b; };
+    const minB = CR.op === "/" ? 1 : -1e9; const rows = PL.players.filter(p => inPos(p, CR.pos) && gpOf(p) >= CR.min && (CR.op !== "/" || (sval(p, CR.b) || 0) >= minB)).map(p => [p, f(p)]).filter(x => x[1] != null && isFinite(x[1])).sort((a, b) => b[1] - a[1]).slice(0, 40);
+    window.__crRows = rows; $("cOut").innerHTML = `<div class="tw"><table><thead><tr><th class="l">#</th><th class="l">Player</th><th>POS</th><th>${esc(CR.name)}</th><th>${esc(SBY[CR.a].full)}</th><th>${esc(SBY[CR.b].full)}</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td class="l">${i + 1}</td><td class="l"><a href="#player=${r[0].id}">${logo(r[0].team)}${esc(r[0].name)}</a></td><td>${esc(r[0].pos)}</td><td><b>${fmt(r[1], true)}</b></td><td>${f1(sval(r[0], CR.a))}</td><td>${f1(sval(r[0], CR.b))}</td></tr>`).join("")}</tbody></table></div>`; };
+  el.querySelectorAll("select,input").forEach(x => x.onchange = draw); draw();
+}
+
+/* ---------- Create (a postable picture) ---------- */
+let CT = { kind: "leaders", id: "passing.passingYards", pos: "ALL", player: "" };
+function rCreate() {
+  const el = $("v-create");
+  el.innerHTML = `<h2>Create a picture</h2><p class="muted">Make a 1080×1350 image you can post. Pick a leaderboard or a player card, then download it.</p><div class="ctl"><label>Type<select class="s" id="tk"><option value="leaders">Top 10 leaderboard</option><option value="player" ${CT.kind === "player" ? "selected" : ""}>Player card</option></select></label><label id="l1">Stat${statSel("ts", CT.id)}</label><label id="l2">Position${posSel("tp", CT.pos)}</label><label id="l3">Player<input class="s" id="tn" list="ql" value="${esc(CT.player)}" placeholder="Start typing a name"></label><button class="btn" id="tdl">Download PNG</button></div><canvas id="cv" width="1080" height="1350" style="width:min(100%,540px);border-radius:12px;border:1px solid var(--line)"></canvas>`;
+  const draw = () => { CT = { kind: $("tk").value, id: $("ts").value, pos: $("tp").value, player: $("tn").value };
+    $("l1").style.display = $("l2").style.display = CT.kind === "leaders" ? "" : "none"; $("l3").style.display = CT.kind === "player" ? "" : "none";
+    const cv = $("cv"), g = cv.getContext("2d"); g.clearRect(0, 0, 1080, 1350); g.fillStyle = "#0a0e16"; g.fillRect(0, 0, 1080, 1350);
+    const grad = g.createLinearGradient(0, 0, 1080, 400); grad.addColorStop(0, "#1b4f8f"); grad.addColorStop(1, "#0a0e16"); g.fillStyle = grad; g.fillRect(0, 0, 1080, 340);
+    g.fillStyle = "#e9eef7"; g.font = "800 28px Inter,sans-serif"; g.fillText("NEW-STAT · NFL " + PL.year, 60, 80);
+    if (CT.kind === "leaders") { const st = SBY[CT.id]; const rows = PL.players.filter(p => inPos(p, CT.pos) && (sval(p, CT.id) || 0) > 0).sort((a, b) => sval(b, CT.id) - sval(a, CT.id)).slice(0, 10), mx = rows.length ? sval(rows[0], CT.id) : 1;
+      g.font = "800 64px Inter,sans-serif"; g.fillText(st.full.split(": ")[1] + " leaders", 60, 200); g.font = "600 30px Inter,sans-serif"; g.fillStyle = "#9db4d6"; g.fillText((CT.pos === "ALL" ? "All positions" : CT.pos) + " · " + PL.year + " regular season", 60, 260);
+      rows.forEach((p, i) => { const y = 400 + i * 86, v = sval(p, CT.id); g.fillStyle = "#172033"; g.fillRect(60, y, 960, 70); g.fillStyle = "#3b9cff"; g.fillRect(60, y, Math.max(8, 960 * v / mx), 70); g.fillStyle = "#fff"; g.font = "800 32px Inter,sans-serif"; g.fillText((i + 1) + "  " + p.name, 80, y + 45); g.textAlign = "right"; g.fillText(fmt(v), 1000, y + 45); g.textAlign = "left"; g.font = "600 22px Inter,sans-serif"; g.fillStyle = "#cfe0ff"; });
+    } else { const p = byName[CT.player.toLowerCase()];
+      if (!p) { g.fillStyle = "#9db4d6"; g.font = "600 36px Inter,sans-serif"; g.fillText("Type a player's name above", 60, 500); return; }
+      g.font = "800 80px Inter,sans-serif"; g.fillStyle = "#fff"; g.fillText(p.name, 60, 200); g.font = "600 34px Inter,sans-serif"; g.fillStyle = "#9db4d6"; g.fillText(p.pos + " · " + p.team + " · " + gpOf(p) + " games", 60, 260);
+      const order = { QB: ["passing.passingYards", "passing.passingTouchdowns", "passing.interceptions", "passing.QBRating", "passing.completionPct", "rushing.rushingYards"], RB: ["rushing.rushingYards", "rushing.rushingTouchdowns", "rushing.yardsPerRushAttempt", "receiving.receptions", "receiving.receivingYards", "scoring.totalTouchdowns"], WR: ["receiving.receptions", "receiving.receivingYards", "receiving.receivingTouchdowns", "receiving.receivingTargets", "receiving.yardsPerReception", "receiving.receivingYardsAfterCatch"], PK: ["kicking.fieldGoalsMade", "kicking.fieldGoalPct", "kicking.longFieldGoalMade", "kicking.fieldGoalsMade50", "kicking.extraPointsMade", "scoring.totalPoints"], P: ["punting.punts", "punting.grossAvgPuntYards", "punting.netAvgPuntYards", "punting.puntsInside20", "punting.longPunt", "punting.puntYards"] };
+      order.TE = order.WR; order.FB = order.RB; const def = ["defensive.totalTackles", "defensive.soloTackles", "defensive.sacks", "defensive.tacklesForLoss", "defensive.passesDefended", "defensiveinterceptions.interceptions"];
+      const ids = order[p.pos] || def;
+      ids.forEach((id, i) => { const x = 60 + (i % 2) * 490, y = 360 + Math.floor(i / 2) * 290; g.fillStyle = "#121927"; g.fillRect(x, y, 470, 260); g.fillStyle = "#3b9cff"; g.fillRect(x, y, 8, 260); g.fillStyle = "#fff"; g.font = "800 110px Inter,sans-serif"; g.fillText(fmt(sval(p, id) || 0), x + 34, y + 140); g.font = "600 28px Inter,sans-serif"; g.fillStyle = "#9db4d6"; g.fillText(SBY[id].full.split(": ")[1], x + 34, y + 200); }); }
+    g.font = "600 26px Inter,sans-serif"; g.fillStyle = "#6f82a3"; g.fillText("newstat.app/nfl.html", 60, 1310); };
+  el.querySelectorAll("select,input").forEach(x => x.onchange = draw); $("tn").oninput = draw;
+  $("tdl").onclick = () => $("cv").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "new-stat-nfl.png"; a.click(); });
+  draw();
+}
+
+/* ---------- Stat Guide ---------- */
+function rGuide() {
+  const by = {}; STATS.forEach(s => (by[s.c] = by[s.c] || []).push(s));
+  $("v-guide").innerHTML = `<h2>Stat Guide</h2><p class="muted">Every stat on this site, by category.</p>${Object.keys(by).map(c => `<div class="sec">${esc(CATNAME[c] || c)}</div><div class="tw"><table><thead><tr><th class="l">Short</th><th class="l">Stat</th></tr></thead><tbody>${by[c].map(s => `<tr><td class="l"><b>${esc(s.label)}</b></td><td class="l">${esc(human(s.n))}</td></tr>`).join("")}</tbody></table></div>`).join("")}`;
+}
+
+/* ---------- not built yet ---------- */
+const SOONTXT = { form: ["Hot & Cold", "Compares each player's last three games with their season average."], alltime: ["All-Time", "Career and single-season records."], stretch: ["Stretches", "Best multi-game stretches, from every player's game log."], streaks: ["Streaks", "Longest runs of games hitting a stat line."], archive: ["Archive", "Past seasons."] };
+function rSoon(v) { $("v-soon").innerHTML = `<h2>${SOONTXT[v][0]}</h2><div class="card"><p>This one is coming next for the NFL. It needs every player's game-by-game data, which I'm adding to the nightly update.</p><p class="muted">${SOONTXT[v][1]}</p><a class="btn" href="#finder">Try the Stat Finder meanwhile</a></div>`; }
+
 boot().catch(e => { document.querySelector(".wrap:last-of-type").insertAdjacentHTML("afterbegin", '<p class="muted">NFL data is not available yet. Check back soon.</p>'); console.error(e); });
 </script>
 </body>
