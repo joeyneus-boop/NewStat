@@ -1,0 +1,53 @@
+{
+ "byathlete_passing": "HTTP Error 400: Bad Request",
+ "byathlete_default": {
+  "status": 200,
+  "bytes": 87084
+ },
+ "byathlete_rushing": "HTTP Error 400: Bad Request",
+ "byathlete_defense": "HTTP Error 400: Bad Request",
+ "byteam": {
+  "status": 200,
+  "bytes": 368179
+ },
+ "standings": {
+  "status": 200,
+  "bytes": 163431
+ },
+ "teams": {
+  "status": 200,
+  "bytes": 148848
+ },
+ "scoreboard": {
+  "status": 200,
+  "bytes": 253393
+ },
+ "summary_game": {
+  "status": 200,
+  "bytes": 538864
+ },
+ "scoreboard_week": {
+  "status": 200,
+  "bytes": 253393
+ },
+ "roster": {
+  "status": 200,
+  "bytes": 384755
+ },
+ "gamelog_mahomes": {
+  "status": 200,
+  "bytes": 126944
+ },
+ "athlete_mahomes": {
+  "status": 200,
+  "bytes": 60846
+ },
+ "core_stats_mahomes": {
+  "status": 200,
+  "bytes": 42155
+ },
+ "core_season": {
+  "status": 200,
+  "bytes": 2251
+ }
+}
