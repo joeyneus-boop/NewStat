@@ -5856,8 +5856,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&Dat
 <script>
 /* NBA | NFL switch keeps you on the same tab */
 (function(){var SH=["scores","home","leaders","form","teams","alltime","stretch","streaks","rankings","archive","create","creator","finder","graph","guide"];
-function fix(){var v=(location.hash||"").replace("#","").split("=")[0];document.querySelectorAll(".lg a").forEach(function(a){var base=a.getAttribute("href").split("#")[0];a.setAttribute("href",SH.indexOf(v)>=0?base+"#"+v:base);});}
-fix();window.addEventListener("hashchange",fix);})();
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".lg a");if(!a)return;var v=(location.hash||"").replace("#","").split("=")[0];var base=a.getAttribute("href").split("#")[0];e.preventDefault();location.href=SH.indexOf(v)>=0?base+"#"+v:base;},true);})();
 </script>
 </body>
 </html>
