@@ -20,4 +20,4 @@ jobs:
       - run: python probe_nfl.py
       - run: |
           git config user.name stats-bot; git config user.email stats-bot@users.noreply.github.com
-          git add data/probe_nfl; git commit -m "NFL probe" ; git pull --rebase --autostash origin main; git push
+          git add data/probe_nfl22; git commit -m "NFL probe" ; git pull --rebase --autostash origin main; git push
