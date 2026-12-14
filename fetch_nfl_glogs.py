@@ -70,4 +70,5 @@ def main():
     print("got", len(out))
 
 
-main()
+if __name__ == "__main__":
+    main()
