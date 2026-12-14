@@ -1358,7 +1358,7 @@ async function rForm2() {
 
 
 /* ---------------- Stretches (matched to the NBA: one player, a stat, last N games vs career) ---------------- */
-let STR = LS.get("nflStretch", { id: null, n: 4, s: null });
+let STR = Object.assign({ id: null, n: 4, s: null, sc: "career", since: 2020 }, LS.get("nflStretch", {}));
 const GLC = {}; let ATC = null;
 const grpOf = p => GL_GROUPS.find(k => G[k].pos && G[k].pos.includes(p.pos));
 async function pastLog(id, y, stat) {
@@ -1375,11 +1375,12 @@ async function rStretch() {
   el.innerHTML = `<h1>Stretches</h1><p class="lead">Pick a player, how many games, and a stat. See how that stretch compares to their season, their career, and their best stretches ever.</p>
   <div class="sc-date"><input class="control" id="stP" list="ql" placeholder="Type a player's name…" value="${p ? esc(p.name) : ""}" autocomplete="off" style="flex:1;min-width:220px"><span style="font-weight:700">Last</span><input class="control" id="stN" type="number" min="2" max="17" value="${STR.n}" style="width:72px"><span style="font-weight:700">games</span></div>
   <div class="sc-seg">${[2, 3, 4, 5, 8].map(n => `<button class="btn sm ${n === STR.n ? "primary" : ""}" data-n="${n}">Last ${n}</button>`).join("")}</div>
+  <div class="sc-seg"><b style="align-self:center;margin-right:4px">Compare with</b>${[["season", "This season only"], ["since", "Since a year you pick"], ["career", "Whole career"]].map(([k, t]) => `<button class="btn sm ${k === STR.sc ? "primary" : ""}" data-sc="${k}">${t}</button>`).join("")}${STR.sc === "since" ? `<input class="control" id="stSince" inputmode="numeric" maxlength="4" value="${STR.since}" style="width:84px;height:34px">` : ""}</div>
   <div class="sc-seg">${stats.map(s => `<button class="btn sm ${s === STR.s ? "primary" : ""}" data-s="${s}">${esc(human(s))}</button>`).join("")}</div><div id="stOut">${p ? '<p class="rk-note">Loading…</p>' : '<p class="rk-note">Search for any player above to start. Try Patrick Mahomes or Ja\'Marr Chase.</p>'}</div>`;
   const redo = () => { LS.set("nflStretch", STR); rStretch(); };
   $("stP").onchange = e => { const q = byName[e.target.value.toLowerCase()]; if (q) { STR.id = q.id; STR.s = null; redo(); } };
   $("stN").onchange = e => { STR.n = Math.max(2, Math.min(17, +e.target.value || 4)); redo(); };
-  el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { STR.n = +b.dataset.n; redo(); }); el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { STR.s = b.dataset.s; redo(); });
+  el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { STR.n = +b.dataset.n; redo(); }); el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { STR.s = b.dataset.s; redo(); }); el.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => { STR.sc = b.dataset.sc; redo(); }); if ($("stSince")) $("stSince").onchange = e => { const y = parseInt(e.target.value, 10); if (y >= 2002 && y < LIVE_Y) { STR.since = y; redo(); } };
   if (!p) return; const out = $("stOut");
   const cur = ((await glRows(grp, STR.s)).find(r => r.p.id === p.id) || { rows: [] }).rows.map(r => ({ wk: r.wk, v: r.v })).sort((a, b) => a.wk - b.wk);
   if (cur.length < STR.n) { out.innerHTML = `<p class="rk-note">${esc(p.name)} has only ${cur.length} games with this stat in ${PL.year}. Try fewer games.</p>`; return; }
@@ -1392,13 +1393,13 @@ async function rStretch() {
     <h3 style="margin:18px 0 8px">Game by game <span class="dim" style="font-weight:500;font-size:13px">(${PL.year}; the last ${STR.n} are highlighted)</span></h3><div class="panel" style="padding:14px 14px 8px"><div style="display:flex;align-items:flex-end;gap:6px;height:150px">${cur.map((x, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0"><small class="dim" style="font-size:11px">${f1(x.v)}</small><div style="width:100%;height:${Math.max(3, x.v / mx * 110)}px;border-radius:4px 4px 0 0;background:${i >= cur.length - STR.n ? "var(--accent)" : "var(--line)"}"></div><small class="dim" style="font-size:10px;margin-top:3px">${x.wk}</small></div>`).join("")}</div></div>
     ${seasons.length > 1 ? `<h3 style="margin:18px 0 8px">Every season <span class="dim" style="font-weight:500;font-size:13px">(average per game; line = career)</span></h3><div class="panel" style="padding:12px 14px">${seasons.filter(s => s.rows.length).map(s => { const a = mean(s.rows.map(x => x.v)), m2 = Math.max(...seasons.map(z => z.rows.length ? mean(z.rows.map(x => x.v)) : 0), 1); return `<div style="display:flex;align-items:center;gap:10px;padding:3px 0"><span style="width:48px" class="dim">${s.y}</span><div style="flex:1;position:relative;height:16px;background:var(--panel2);border-radius:8px"><div style="width:${a / m2 * 100}%;height:100%;background:${s.y === PL.year ? "var(--accent)" : "#8fa0c0"};border-radius:8px"></div>${careerAvg != null ? `<i style="position:absolute;top:-2px;bottom:-2px;left:${careerAvg / m2 * 100}%;width:2px;background:var(--text)"></i>` : ""}</div><b style="width:60px;text-align:right">${f1(a)}</b></div>`; }).join("")}</div>` : ""}`;
   };
-  draw([{ y: PL.year, rows: cur }], true);
-  try { if (!ATC) ATC = await j("data/nfl/alltime.json"); } catch (e) { draw([{ y: PL.year, rows: cur }], false); return; }
-  let y0 = PL.year; for (const k in ATC.career) { const r = ATC.career[k].find(x => x[0] === p.id); if (r) { y0 = Math.min(y0, r[3]); } }
-  y0 = Math.max(y0, 2002); const ys = []; for (let y = PL.year - 1; y >= y0; y--) ys.push(y);
-  const past = await Promise.all(ys.map(async y => ({ y, rows: await pastLog(p.id, y, STR.s) })));
+  draw([{ y: PL.year, rows: cur }], STR.sc !== "season");
+  if (STR.sc === "season") return;
+  const num = v => { const n = parseFloat(String(v).replace(/,/g, "")); return isNaN(n) ? null : n; }, K = ["K", "PK"].includes(p.pos);
+  const all = (await histYears()).filter(y => y !== PL.year && y >= 2002 && (STR.sc !== "since" || y >= (STR.since || 2020)));
+  const past = await Promise.all(all.map(async y => { const d = await glYear(y), gl = d && d.p && d.p[p.id]; let rows = []; if (gl) { if (/^fantasy/.test(STR.s)) addFantasy(gl, K); const i = gl.n.indexOf(STR.s); if (i >= 0) rows = gl.g.map(r => ({ wk: +r[0], v: num(r[5][i]) })).filter(x => x.v != null).sort((a, b) => a.wk - b.wk); } return { y, rows }; }));
   if (location.hash.replace("#", "") !== "stretch" || STR.id !== p.id || !$("stOut")) return;
-  draw([...past.filter(s => s.rows.length).reverse(), { y: PL.year, rows: cur }], false);
+  draw([...past.filter(s => s.rows.length).sort((a, b) => a.y - b.y), { y: PL.year, rows: cur }].sort((a, b) => a.y - b.y), false);
 }
 
 </script>
