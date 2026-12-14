@@ -48,12 +48,15 @@ def players(year):
     return cats, list(out.values())
 
 
-def find_entries(o, acc):
+def find_entries(o, acc, parent=None):
+    """Collect every standings table, remembering the name of the group it belongs to."""
     if isinstance(o, dict):
-        if isinstance(o.get("entries"), list): acc.append(o)
-        for v in o.values(): find_entries(v, acc)
+        st = o.get("standings")
+        if isinstance(st, dict) and isinstance(st.get("entries"), list):
+            acc.append({"name": o.get("name"), "entries": st["entries"]})
+        for v in o.values(): find_entries(v, acc, o)
     elif isinstance(o, list):
-        for v in o: find_entries(v, acc)
+        for v in o: find_entries(v, acc, parent)
 
 
 def teams(year):
