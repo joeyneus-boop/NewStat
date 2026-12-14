@@ -36,7 +36,7 @@ def page(title, desc, path, body, ld=None):
 players = [p for p in S["players"] if p.get("PLAYER") and p.get("PTS") is not None and (p.get("GP") or 0) >= 3]
 players.sort(key=lambda p: -(p.get("PTS") or 0))
 os.makedirs("players", exist_ok=True); os.makedirs("teams", exist_ok=True)
-urls = [("", "daily"), ("posts.html", "daily"), ("players/", "daily"), ("teams/", "daily")]
+urls = [("", "daily"), ("posts.html", "daily"), ("nfl.html", "daily"), ("players/", "daily"), ("teams/", "daily")]
 used = set(); links = []
 tn = {t["TEAM"]: t["NAME"] for t in T["teams"].values()} if isinstance(T["teams"], dict) else {t["TEAM"]: t["NAME"] for t in T["teams"]}
 for p in players:

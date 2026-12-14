@@ -54,6 +54,9 @@
   .topbar .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
   .logo { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); }
+  .lg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+  .lg a { padding: 6px 12px; font-weight: 700; font-size: 13px; color: var(--muted); text-decoration: none; }
+  .lg a.on { background: var(--accent); color: var(--accent-ink); }
   .menubtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; flex: none; }
   .menubtn:hover { border-color: var(--accent-line); }
   .curtab { font-weight: 700; color: var(--muted); font-size: 15px; white-space: nowrap; }
@@ -643,6 +646,7 @@
       </div>
       <span class="t">New-Stat</span>
     </div>
+    <span class="lg" role="group" aria-label="League"><a href="index.html" class="on">NBA</a><a href="nfl.html">NFL</a></span>
     <span class="curtab" id="curTab">Home</span>
     <div class="spacer"></div>
     <div class="pill" id="status"><i></i>Loading…</div>
