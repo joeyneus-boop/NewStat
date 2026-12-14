@@ -1087,6 +1087,32 @@ async function rStreaks() {
   }
   calc();
 }
+/* ---- Good game watch + Top performances (NFL) ---- */
+const GW = {}; 
+function gwCands(d, live) {
+  const out = {}; const num = v => { const n = parseFloat(String(v).replace(/,/g, "")); return isNaN(n) ? 0 : n; };
+  (d.boxscore.players || []).forEach(t => (t.statistics || []).forEach(cat => cat.athletes.forEach(a => {
+    const id = a.athlete.id, o = out[id] = out[id] || { id, nm: a.athlete.displayName, ab: t.team.abbreviation, hs: (a.athlete.headshot || {}).href || "", gs: 0, l: {}, tags: [] }, g = l => num(a.stats[cat.labels.indexOf(l)]);
+    if (cat.name === "passing") { o.gs += g("YDS") * .04 + g("TD") * 4 - g("INT") * 2; o.l.pass = [g("YDS"), g("TD"), g("INT")]; if (g("YDS") >= 300) o.tags.push(g("YDS") + " pass yds"); if (g("TD") >= 3) o.tags.push(g("TD") + " pass TD"); }
+    else if (cat.name === "rushing") { o.gs += g("YDS") * .1 + g("TD") * 6; o.l.rush = [g("CAR"), g("YDS"), g("TD")]; if (g("YDS") >= 100) o.tags.push(g("YDS") + " rush yds"); }
+    else if (cat.name === "receiving") { o.gs += g("REC") * .5 + g("YDS") * .1 + g("TD") * 6; o.l.rec = [g("REC"), g("YDS"), g("TD")]; if (g("YDS") >= 100) o.tags.push(g("YDS") + " rec yds"); }
+    else if (cat.name === "defensive") { o.gs += g("SACKS") * 4 + g("TFL") * 1.5 + g("PD") + g("TOT") * .3; o.l.def = [g("TOT"), g("SACKS")]; if (g("SACKS") >= 2) o.tags.push(g("SACKS") + " sacks"); }
+    else if (cat.name === "interceptions") { o.gs += g("INT") * 5; if (g("INT")) o.tags.push(g("INT") + " INT"); }
+    else if (cat.name === "kicking") { const fg = String(a.stats[cat.labels.indexOf("FG")] || "0/0").split("/")[0]; o.gs += num(fg) * 3; }
+  })));
+  return Object.values(out).filter(o => o.gs >= (live ? 14 : 18)).map(o => { const l = o.l, line = l.pass && l.pass[0] >= 100 ? `${l.pass[0]}/${l.pass[1]}/${l.pass[2]}` : l.rec && l.rec[1] >= (l.rush ? l.rush[1] : 0) && l.rec[0] ? `${l.rec[0]}/${l.rec[1]}/${l.rec[2]}` : l.rush && l.rush[0] ? `${l.rush[0]}/${l.rush[1]}/${l.rush[2]}` : l.def ? `${l.def[0]} tkl` : ""; return { ...o, line }; });
+}
+async function scWatch(games) {
+  const el = $("scWatch"); if (!el) return; const started = games.filter(g => g.state === "in" || g.state === "post"); if (!started.length) { el.innerHTML = ""; return; }
+  const get = async g => { if (GW[g.id] && g.state === "post") return GW[g.id]; try { const d = await j(`${SITE}/summary?event=${g.id}`); if (g.state === "post") GW[g.id] = d; return d; } catch (e) { return null; } };
+  const ds = await Promise.all(started.map(get)); const live = [], top = [];
+  ds.forEach((d, i) => { if (!d) return; const g = started[i]; gwCands(d, g.state === "in").forEach(c => { c.gid = g.id; if (g.state === "in") live.push(c); top.push(c); }); });
+  live.sort((a, b) => b.gs - a.gs); top.sort((a, b) => b.gs - a.gs);
+  const item = (c, i) => `<a class="gw2-i" data-gid="${esc(c.gid)}" href="#scores" role="button"><div class="gw2-av${i < 3 ? " top" : ""}"><span class="gw2-rk">${i + 1}</span>${c.hs ? `<img src="${esc(c.hs)}" alt="" loading="lazy">` : `<u>${esc(c.nm.split(" ").map(x => x[0]).slice(0, 2).join(""))}</u>`}<i>${esc(c.ab)}</i></div><b>${esc(c.nm.split(" ").slice(1).join(" ") || c.nm)}</b><small>${esc(c.line)}</small><em>${esc(c.tags.slice(0, 2).join(" · "))}</em></a>`;
+  let h = ""; if (started.some(g => g.state === "in")) h += live.length ? `<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3><span>live · big days happening now</span></div><div class="gw2-row">${live.slice(0, 30).map(item).join("")}</div></div>` : '<div class="gw2"><div class="gw2-h"><h3>🔥 Good game watch</h3></div><p class="rk-note" style="margin:0">Nobody is having a big day yet in the live games.</p></div>';
+  if (top.length) h += `<div class="gw2" style="margin-top:14px"><div class="gw2-h"><h3>⭐ Top performances</h3><span>big games this week, ranked by a fantasy-style score · tap for the box score</span></div><div class="gw2-row">${top.slice(0, 30).map(item).join("")}</div></div>`;
+  el.innerHTML = h; el.onclick = e => { const a = e.target.closest("[data-gid]"); if (!a) return; e.preventDefault(); SC.open = a.dataset.gid; SC.bx = null; if (SC.seg !== "games") { SC.seg = "games"; } rScores(); };
+}
 </script>
 </body>
 </html>
