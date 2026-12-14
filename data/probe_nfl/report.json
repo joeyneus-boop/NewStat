@@ -20,15 +20,15 @@
  },
  "scoreboard": {
   "status": 200,
-  "bytes": 253393
+  "bytes": 253346
  },
  "summary_game": {
   "status": 200,
-  "bytes": 538864
+  "bytes": 546827
  },
  "scoreboard_week": {
   "status": 200,
-  "bytes": 253393
+  "bytes": 253346
  },
  "roster": {
   "status": 200,
