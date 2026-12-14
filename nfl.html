@@ -764,7 +764,7 @@ async function rStreaks() {
 }
 
 let ST = { g: "WR", s: "receivingYards", n: 4, m: "best" };
-async function rStretch() {
+async function rStretchOld() {
   const el = $("v-stretch"); el.innerHTML = `<h2>Stretches</h2><p class="sub">The best (or worst) run of consecutive games for a stat, from every player's game log.</p>` + glControls(ST, `<label>Games in a row<select class="s" data-k="n">${[2, 3, 4, 5, 6, 8].map(n => `<option ${n === ST.n ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Which<select class="s" data-k="m"><option value="best" ${ST.m === "best" ? "selected" : ""}>Best</option><option value="worst" ${ST.m === "worst" ? "selected" : ""}>Worst</option></select></label>`) + `<div id="stB" class="muted">Loading…</div>`; glBind(el, ST, rStretch);
   const rows = (await glRows(ST.g, ST.s)).filter(r => r.rows.length >= ST.n).map(r => { let b = null; for (let i = 0; i + ST.n <= r.rows.length; i++) { const w = r.rows.slice(i, i + ST.n), sum = w.reduce((a, x) => a + x.v, 0); if (!b || (ST.m === "best" ? sum > b.sum : sum < b.sum)) b = { sum, a: w[0].wk, z: w[w.length - 1].wk }; } return { p: r.p, ...b }; }).filter(r => r.sum != null).sort((a, b) => ST.m === "best" ? b.sum - a.sum : a.sum - b.sum).slice(0, 30);
   $("stB").className = ""; $("stB").innerHTML = `<div class="tw"><table><thead><tr><th class="l">#</th><th class="l">Player</th><th>${esc(glLabel(ST.s))} total</th><th>Per game</th><th class="l">Weeks</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td class="l">${i + 1}</td><td class="l">${pLink(r.p)}</td><td><b>${f1(r.sum)}</b></td><td>${fmt(r.sum / ST.n, true)}</td><td class="l muted">Wk ${r.a}–${r.z}</td></tr>`).join("")}</tbody></table></div>`;
@@ -954,6 +954,57 @@ async function rForm2() {
   $("fmHot").className = ""; $("fmHot").innerHTML = pool.slice().sort((a, b) => b.d / (b.avg || 1) - a.d / (a.avg || 1)).slice(0, 12).map(r => row(r, true)).join(""); $("fmCold").innerHTML = pool.slice().sort((a, b) => a.d / (a.avg || 1) - b.d / (b.avg || 1)).slice(0, 12).map(r => row(r, false)).join("");
 }
 
+
+/* ---------------- Stretches (matched to the NBA: one player, a stat, last N games vs career) ---------------- */
+let STR = LS.get("nflStretch", { id: null, n: 4, s: null });
+const GLC = {}; let ATC = null;
+const grpOf = p => GL_GROUPS.find(k => G[k].pos && G[k].pos.includes(p.pos));
+async function pastLog(id, y, stat) {
+  const key = id + ":" + y; if (!GLC[key]) GLC[key] = j(`https://site.web.api.espn.com/apis/common/v3/sports/football/nfl/athletes/${id}/gamelog?season=${y}`).catch(() => null);
+  const g = await GLC[key]; if (!g) return [];
+  const st = (g.seasonTypes || []).find(s => /Regular/.test(s.displayName)), ca = st && (st.categories || []).find(c => c.type === "event" && c.events && c.events.length), i = (g.names || []).indexOf(stat);
+  if (!ca || i < 0) return [];
+  return ca.events.map(e => ({ wk: +((g.events[e.eventId] || {}).week || 0), v: parseFloat(String(e.stats[i]).replace(/,/g, "")) })).filter(r => !isNaN(r.v)).sort((a, b) => a.wk - b.wk);
+}
+const wins = (rows, n) => { const o = []; for (let i = 0; i + n <= rows.length; i++) { const w = rows.slice(i, i + n); o.push({ avg: mean(w.map(x => x.v)), a: w[0].wk, z: w[n - 1].wk }); } return o; };
+async function rStretch() {
+  const el = $("v-stretch"); const p = byId[STR.id] || null, grp = p && grpOf(p);
+  const stats = grp ? GL_STATS[grp] : []; if (p && (!STR.s || !stats.includes(STR.s))) STR.s = stats[0];
+  el.innerHTML = `<h1>Stretches</h1><p class="lead">Pick a player, how many games, and a stat. See how that stretch compares to their season, their career, and their best stretches ever.</p>
+  <div class="sc-date"><input class="control" id="stP" list="ql" placeholder="Type a player's name…" value="${p ? esc(p.name) : ""}" autocomplete="off" style="flex:1;min-width:220px"><span style="font-weight:700">Last</span><input class="control" id="stN" type="number" min="2" max="17" value="${STR.n}" style="width:72px"><span style="font-weight:700">games</span></div>
+  <div class="sc-seg">${[2, 3, 4, 5, 8].map(n => `<button class="btn sm ${n === STR.n ? "primary" : ""}" data-n="${n}">Last ${n}</button>`).join("")}</div>
+  <div class="sc-seg">${stats.map(s => `<button class="btn sm ${s === STR.s ? "primary" : ""}" data-s="${s}">${esc(human(s))}</button>`).join("")}</div><div id="stOut">${p ? '<p class="rk-note">Loading…</p>' : '<p class="rk-note">Search for any player above to start. Try Patrick Mahomes or Ja\'Marr Chase.</p>'}</div>`;
+  const redo = () => { LS.set("nflStretch", STR); rStretch(); };
+  $("stP").onchange = e => { const q = byName[e.target.value.toLowerCase()]; if (q) { STR.id = q.id; STR.s = null; redo(); } };
+  $("stN").onchange = e => { STR.n = Math.max(2, Math.min(17, +e.target.value || 4)); redo(); };
+  el.querySelectorAll("[data-n]").forEach(b => b.onclick = () => { STR.n = +b.dataset.n; redo(); }); el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { STR.s = b.dataset.s; redo(); });
+  if (!p) return; const out = $("stOut");
+  const cur = ((await glRows(grp, STR.s)).find(r => r.p.id === p.id) || { rows: [] }).rows.map(r => ({ wk: r.wk, v: r.v })).sort((a, b) => a.wk - b.wk);
+  if (cur.length < STR.n) { out.innerHTML = `<p class="rk-note">${esc(p.name)} has only ${cur.length} games with this stat in ${PL.year}. Try fewer games.</p>`; return; }
+  const last = cur.slice(-STR.n), lastAvg = mean(last.map(x => x.v)), seasonAvg = mean(cur.map(x => x.v)), W = wins(cur, STR.n), best = W.reduce((a, b) => b.avg > a.avg ? b : a), pct = W.filter(w => w.avg < lastAvg).length / W.length;
+  const draw = (seasons, loading) => {
+    const all = [].concat(...seasons.map(s => s.rows)), careerAvg = all.length ? mean(all.map(x => x.v)) : null, AW = [].concat(...seasons.map(s => wins(s.rows, STR.n).map(w => ({ ...w, y: s.y })))), bestEver = AW.length ? AW.reduce((a, b) => b.avg > a.avg ? b : a) : null, pctAll = AW.length ? AW.filter(w => w.avg < lastAvg).length / AW.length : null;
+    const top = pctAll != null ? pctAll : pct, mx = Math.max(...cur.map(x => x.v), 1), L = human(STR.s), card = (a, b, c, hot) => `<div class="panel lcard" style="${hot ? "border-color:var(--accent)" : ""}"><div class="lname" style="margin-bottom:6px">${a}</div><div style="font-size:30px;font-weight:800">${b}</div><div class="dim" style="font-size:13px">${c}</div></div>`;
+    const d = careerAvg != null ? lastAvg - careerAvg : lastAvg - seasonAvg;
+    out.innerHTML = `<h3 style="margin:18px 0 10px">${esc(p.name)} · last ${STR.n} games · ${esc(L)}</h3><div class="cards">${card(`Last ${STR.n} games`, f1(lastAvg), `Wk ${last[0].wk} – Wk ${last[last.length - 1].wk} · per game`, true)}${careerAvg != null ? card("Career average", f1(careerAvg), `${d >= 0 ? "+" : ""}${f1(d)} ${d >= 0 ? "above" : "below"} career${loading ? " (loading more seasons…)" : ""}`) : ""}${card(`${PL.year} season`, f1(seasonAvg), `${cur.length} games`)}${card(`Best ${STR.n}-game stretch ${bestEver ? "ever" : "this year"}`, f1((bestEver || best).avg), bestEver ? `${bestEver.y}, Wk ${bestEver.a}–${bestEver.z}` : `Wk ${best.a}–${best.z}`)}${card("Rank of this stretch", top >= .5 ? "Top " + Math.max(1, Math.round((1 - top) * 100)) + "%" : "Bottom " + Math.max(1, Math.round(top * 100)) + "%", `better than ${Math.round(top * 100)}% of their ${STR.n}-game stretches`)}</div>
+    <h3 style="margin:18px 0 8px">Game by game <span class="dim" style="font-weight:500;font-size:13px">(${PL.year}; the last ${STR.n} are highlighted)</span></h3><div class="panel" style="padding:14px 14px 8px"><div style="display:flex;align-items:flex-end;gap:6px;height:150px">${cur.map((x, i) => `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0"><small class="dim" style="font-size:11px">${f1(x.v)}</small><div style="width:100%;height:${Math.max(3, x.v / mx * 110)}px;border-radius:4px 4px 0 0;background:${i >= cur.length - STR.n ? "var(--accent)" : "var(--line)"}"></div><small class="dim" style="font-size:10px;margin-top:3px">${x.wk}</small></div>`).join("")}</div></div>
+    ${seasons.length > 1 ? `<h3 style="margin:18px 0 8px">Every season <span class="dim" style="font-weight:500;font-size:13px">(average per game; line = career)</span></h3><div class="panel" style="padding:12px 14px">${seasons.filter(s => s.rows.length).map(s => { const a = mean(s.rows.map(x => x.v)), m2 = Math.max(...seasons.map(z => z.rows.length ? mean(z.rows.map(x => x.v)) : 0), 1); return `<div style="display:flex;align-items:center;gap:10px;padding:3px 0"><span style="width:48px" class="dim">${s.y}</span><div style="flex:1;position:relative;height:16px;background:var(--panel2);border-radius:8px"><div style="width:${a / m2 * 100}%;height:100%;background:${s.y === PL.year ? "var(--accent)" : "#8fa0c0"};border-radius:8px"></div>${careerAvg != null ? `<i style="position:absolute;top:-2px;bottom:-2px;left:${careerAvg / m2 * 100}%;width:2px;background:var(--text)"></i>` : ""}</div><b style="width:60px;text-align:right">${f1(a)}</b></div>`; }).join("")}</div>` : ""}`;
+  };
+  draw([{ y: PL.year, rows: cur }], true);
+  try { if (!ATC) ATC = await j("data/nfl/alltime.json"); } catch (e) { draw([{ y: PL.year, rows: cur }], false); return; }
+  let y0 = PL.year; for (const k in ATC.career) { const r = ATC.career[k].find(x => x[0] === p.id); if (r) { y0 = Math.min(y0, r[3]); } }
+  y0 = Math.max(y0, 2002); const ys = []; for (let y = PL.year - 1; y >= y0; y--) ys.push(y);
+  const past = await Promise.all(ys.map(async y => ({ y, rows: await pastLog(p.id, y, STR.s) })));
+  if (location.hash.replace("#", "") !== "stretch" || STR.id !== p.id || !$("stOut")) return;
+  draw([...past.filter(s => s.rows.length).reverse(), { y: PL.year, rows: cur }], false);
+}
+
+</script>
+<script>
+/* NBA | NFL switch keeps you on the same tab */
+(function(){var SH=["scores","home","leaders","form","teams","alltime","stretch","streaks","rankings","archive","create","creator","finder","graph","guide"];
+function fix(){var v=(location.hash||"").replace("#","").split("=")[0];document.querySelectorAll(".lg a").forEach(function(a){var base=a.getAttribute("href").split("#")[0];a.setAttribute("href",SH.indexOf(v)>=0?base+"#"+v:base);});}
+fix();window.addEventListener("hashchange",fix);})();
 </script>
 </body>
 </html>
