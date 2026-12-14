@@ -1063,21 +1063,23 @@ async function rStretch() {
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".lg a");if(!a)return;var v=(location.hash||"").replace("#","").split("=")[0];var base=a.getAttribute("href").split("#")[0];e.preventDefault();location.href=SH.indexOf(v)>=0?base+"#"+v:base;},true);})();
 
 /* ---------------- Streaks (matched to the NBA: type any stat line) ---------------- */
-let SKS = LS.get("nflStreaks2", { mode: "streak", pos: "WR", conds: [{ s: "receivingYards", op: ">=", v: 100 }], age: "" });
+let SKS = LS.get("nflStreaks2", { yr: String(2026), mode: "streak", pos: "WR", conds: [{ s: "receivingYards", op: ">=", v: 100 }], age: "" });
 const OPS = { ">=": "at least", "<=": "at most", ">": "more than", "<": "less than", "=": "exactly" }, opf = { ">=": (a, b) => a >= b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, "<": (a, b) => a < b, "=": (a, b) => a === b };
 async function rStreaks() {
-  const el = $("v-streaks"), G2 = await glogs(), pos = G[SKS.pos].pos, ps = PL.players.filter(p => pos.includes(p.pos) && G2[p.id]);
+  if (!HY.length) await probeYears(); SKS.yr = SKS.yr || String(PL.year); const el = $("v-streaks"), pos = G[SKS.pos].pos; el.innerHTML = '<p class="rk-note">Loading game logs…</p>';
+  const yrs = SKS.yr === "all" ? await histYears() : [+SKS.yr || PL.year], ps = [], G2 = {};
+  for (const y of yrs) { const d = await glYear(y); if (!d) continue; for (const id in d.p) { const m = d.m[id]; if (!m || !pos.includes(m[1])) continue; const key = id + ":" + y; G2[key] = d.p[id]; ps.push({ id: key, pid: id, y, name: m[0], team: m[2], age: m[3], pos: m[1] }); } }
   const names = []; ps.forEach(p => G2[p.id].n.forEach(n => names.includes(n) || names.push(n))); const pref = GL_STATS[SKS.pos] || [], list = [...pref.filter(n => names.includes(n)), ...names.filter(n => !pref.includes(n)).sort()];
   SKS.conds = SKS.conds.filter(c => list.includes(c.s)); if (!SKS.conds.length) SKS.conds = [{ s: list[0], op: ">=", v: 1 }];
   const sel = (id, opts, cur, f) => `<select class="control" id="${id}">${opts.map(o => `<option value="${o[0]}" ${o[0] === cur ? "selected" : ""}>${esc(f ? o[1] : o[1])}</option>`).join("")}</select>`;
   el.innerHTML = `<h1>Streaks</h1><p class="lead">Type any stat line and age. Find the longest streak of games, the most games, or the best average. Results update as you type.</p>
-  <div class="sc-date" style="flex-wrap:wrap"><b style="min-width:0">What to find</b>${sel("skM", [["streak", "Longest streak of games"], ["most", "Most games"], ["avg", "Best average"]], SKS.mode)}<b style="min-width:0;margin-left:10px">Position</b>${sel("skP", GL_GROUPS.map(k => [k, k]), SKS.pos)}</div>
+  <div class="sc-date" style="flex-wrap:wrap"><b style="min-width:0">What to find</b>${sel("skM", [["streak", "Longest streak of games"], ["most", "Most games"], ["avg", "Best average"]], SKS.mode)}<b style="min-width:0;margin-left:10px">Position</b>${sel("skP", GL_GROUPS.map(k => [k, k]), SKS.pos)}<b style="min-width:0;margin-left:10px">Season</b>${sel("skY", [[String(PL.year), PL.year + " (this season)"], ...HY.slice().reverse().map(y => [String(y), String(y)]), ["all", "All seasons since " + (HY[0] || PL.year)]], String(SKS.yr))}</div>
   <div id="skC">${SKS.conds.map((c, i) => `<div class="sc-date" style="margin-bottom:8px">${sel("skS" + i, list.map(n => [n, human(n)]), c.s)}${sel("skO" + i, Object.entries(OPS), c.op)}<input class="control" id="skV${i}" type="number" value="${c.v}" style="width:90px"><button class="btn" data-rm="${i}" aria-label="Remove">✕</button></div>`).join("")}</div>
   <button class="btn sm" id="skAdd" type="button">+ Add a condition</button>
   <div class="sc-date" style="margin-top:14px"><b style="min-width:0">Younger than</b><input class="control" id="skA" type="number" min="18" max="45" value="${esc(SKS.age)}" style="width:90px"><b style="min-width:0">years old</b><span class="dim">(blank = any age)</span></div>
   <h3 style="margin:18px 0 10px" id="skT"></h3><div id="skOut"></div>`;
   const save = () => LS.set("nflStreaks2", SKS), read = () => { SKS.conds = SKS.conds.map((c, i) => ({ s: $("skS" + i).value, op: $("skO" + i).value, v: +$("skV" + i).value })); SKS.age = $("skA").value; save(); };
-  $("skM").onchange = e => { SKS.mode = e.target.value; save(); calc(); }; $("skP").onchange = e => { SKS.pos = e.target.value; SKS.conds = [{ s: (GL_STATS[SKS.pos] || ["x"])[0], op: ">=", v: 1 }]; save(); rStreaks(); };
+  $("skM").onchange = e => { SKS.mode = e.target.value; save(); calc(); }; $("skY").onchange = e => { SKS.yr = e.target.value; save(); rStreaks(); }; $("skP").onchange = e => { SKS.pos = e.target.value; SKS.conds = [{ s: (GL_STATS[SKS.pos] || ["x"])[0], op: ">=", v: 1 }]; save(); rStreaks(); };
   $("skAdd").onclick = () => { read(); SKS.conds.push({ s: list[0], op: ">=", v: 1 }); save(); rStreaks(); };
   el.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { read(); SKS.conds.splice(+b.dataset.rm, 1); save(); rStreaks(); });
   el.querySelectorAll("#skC select,#skC input,#skA").forEach(x => x.oninput = x.onchange = () => { read(); calc(); });
@@ -1086,11 +1088,11 @@ async function rStreaks() {
     ps.forEach(p => { if (age && !(+p.age && +p.age < age)) return; const gl = G2[p.id], idx = SKS.conds.map(c => gl.n.indexOf(c.s)); if (idx.some(i => i < 0)) return;
       const ok = gl.g.map(r => SKS.conds.every((c, k) => { const v = r[5][idx[k]]; return v != null && opf[c.op](v, c.v); })); let best = 0, bs = 0, be = 0, run = 0, rs = 0, cnt = 0, vals = [];
       ok.forEach((o, i) => { if (o) { if (!run) rs = i; run++; cnt++; vals.push(gl.g[i][5][idx[0]]); if (run > best) { best = run; bs = rs; be = i; } } else run = 0; });
-      if (SKS.mode === "streak" && best) rows.push({ p, big: best, sub: `Wk ${gl.g[bs][0]} – Wk ${gl.g[be][0]}`, k: best }); else if (SKS.mode === "most" && cnt) rows.push({ p, big: cnt, sub: `of ${gl.g.length} games`, k: cnt });
-      else if (SKS.mode === "avg" && cnt >= 3) { const a = mean(vals); rows.push({ p, big: f1(a), sub: `avg over ${cnt} games`, k: a }); } });
+      if (SKS.mode === "streak" && best) rows.push({ p, big: best, sub: `${p.y} · Wk ${gl.g[bs][0]} – Wk ${gl.g[be][0]}`, k: best }); else if (SKS.mode === "most" && cnt) rows.push({ p, big: cnt, sub: `${p.y} · of ${gl.g.length} games`, k: cnt });
+      else if (SKS.mode === "avg" && cnt >= 3) { const a = mean(vals); rows.push({ p, big: f1(a), sub: `${p.y} · avg over ${cnt} games`, k: a }); } });
     rows.sort((a, b) => b.k - a.k); const top = rows.slice(0, 40);
     $("skT").textContent = SKS.conds.map(c => `${human(c.s)} ${c.op === ">=" ? "≥" : c.op === "<=" ? "≤" : c.op} ${c.v}`).join(" and ") + (age ? ` · younger than ${age}` : "");
-    $("skOut").innerHTML = top.length ? top.map((r, i) => `<a class="panel" href="#player=${r.p.id}" style="display:flex;align-items:center;gap:14px;padding:10px 16px;margin-bottom:8px;text-decoration:none;color:inherit"><span class="dim" style="width:22px">${i + 1}</span><img alt="" loading="lazy" src="https://a.espncdn.com/i/headshots/nfl/players/full/${esc(r.p.id)}.png" onerror="this.style.visibility='hidden'" style="width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;background:rgba(148,163,184,.2)"><span style="flex:1;min-width:0"><b style="font-size:16px">${esc(r.p.name)}</b><br><small class="dim">${esc(r.p.team)} · ${esc(r.sub)}</small></span><b style="font-size:22px">${r.big}</b></a>`).join("") : '<p class="rk-note">Nobody matches yet. Loosen a condition.</p>';
+    $("skOut").innerHTML = top.length ? top.map((r, i) => `<a class="panel" href="#player=${r.p.pid}" style="display:flex;align-items:center;gap:14px;padding:10px 16px;margin-bottom:8px;text-decoration:none;color:inherit"><span class="dim" style="width:22px">${i + 1}</span><img alt="" loading="lazy" src="https://a.espncdn.com/i/headshots/nfl/players/full/${esc(r.p.pid)}.png" onerror="this.style.visibility='hidden'" style="width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;background:rgba(148,163,184,.2)"><span style="flex:1;min-width:0"><b style="font-size:16px">${esc(r.p.name)}</b><br><small class="dim">${esc(r.p.team)} · ${esc(r.sub)}</small></span><b style="font-size:22px">${r.big}</b></a>`).join("") : '<p class="rk-note">Nobody matches yet. Loosen a condition.</p>';
   }
   calc();
 }
@@ -1123,6 +1125,17 @@ async function scWatch(games) {
 
 function fpGame(names, stats, p) { const n = x => { const i = names.indexOf(x); if (i < 0) return 0; const v = parseFloat(String(stats[i]).replace(/,/g, "")); return isNaN(v) ? 0 : v; }, k = ["K", "PK"].includes(p.pos);
   return k ? (n("fieldGoalsMade1_19") + n("fieldGoalsMade20_29") + n("fieldGoalsMade30_39")) * 3 + n("fieldGoalsMade40_49") * 4 + n("fieldGoalsMade50") * 5 + n("extraPointsMade") - (n("fieldGoalAttempts") - n("fieldGoalsMade")) : n("passingYards") * .04 + n("passingTouchdowns") * 4 - n("interceptions") * 2 + n("rushingYards") * .1 + n("rushingTouchdowns") * 6 + n("receptions") + n("receivingYards") * .1 + n("receivingTouchdowns") * 6 - n("fumblesLost") * 2; }
+
+let HY = []; const GLY = {};
+async function histYears() { if (!HY.length) await probeYears(); return HY.concat([PL.year]); }
+async function probeYears() { const ys = []; for (let y = PL.year - 1; y >= 2010; y--) ys.push(y); const ok = await Promise.all(ys.map(y => fetch(`data/nfl/glogs/${y}.json`, { method: "HEAD" }).then(r => r.ok ? y : null).catch(() => null))); HY = ok.filter(Boolean).sort(); }
+function addFantasy(gl, k) { const ix = n => gl.n.indexOf(n); if (ix("fantasyPPR") >= 0) return; const I = { py: ix("passingYards"), pt: ix("passingTouchdowns"), pi: ix("interceptions"), ry: ix("rushingYards"), rt: ix("rushingTouchdowns"), re: ix("receptions"), vy: ix("receivingYards"), vt: ix("receivingTouchdowns"), fl: ix("fumblesLost"), a: ix("fieldGoalsMade1_19"), b: ix("fieldGoalsMade20_29"), c: ix("fieldGoalsMade30_39"), d: ix("fieldGoalsMade40_49"), e: ix("fieldGoalsMade50"), xp: ix("extraPointsMade"), fa: ix("fieldGoalAttempts"), fm: ix("fieldGoalsMade") }; gl.n.push("fantasyPPR", "fantasyHalfPPR", "fantasyStandard");
+  gl.g.forEach(r => { const v = r[5], g = i => i < 0 ? 0 : (v[i] || 0); const base = k ? (g(I.a) + g(I.b) + g(I.c)) * 3 + g(I.d) * 4 + g(I.e) * 5 + g(I.xp) - (g(I.fa) - g(I.fm)) : g(I.py) * .04 + g(I.pt) * 4 - g(I.pi) * 2 + g(I.ry) * .1 + g(I.rt) * 6 + g(I.vy) * .1 + g(I.vt) * 6 - g(I.fl) * 2, rc = k ? 0 : g(I.re), q = x => Math.round(x * 10) / 10; v.push(q(base + rc), q(base + rc * .5), q(base)); }); }
+async function glYear(y) {
+  if (GLY[y]) return GLY[y];
+  if (y === PL.year) { const G0 = await glogs(), m = {}; PL.players.forEach(p => { if (G0[p.id]) m[p.id] = [p.name, p.pos, p.team, p.age]; }); return GLY[y] = { p: G0, m }; }
+  try { const d = await j(`data/nfl/glogs/${y}.json`); for (const id in d.p) addFantasy(d.p[id], ["K", "PK"].includes((d.m[id] || [])[1])); return GLY[y] = d; } catch (e) { return null; }
+}
 </script>
 </body>
 </html>
