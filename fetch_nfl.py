@@ -3,7 +3,7 @@ players.json (season stats per player), teams.json (team stats + standings), gam
 Run: python fetch_nfl.py [year]"""
 import json, os, sys, time, urllib.request
 
-YEAR = int(sys.argv[1]) if len(sys.argv) > 1 else None
+YEAR = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].isdigit() else None
 OUT = os.path.join("data", "nfl"); os.makedirs(OUT, exist_ok=True)
 W = "https://site.web.api.espn.com/apis"
 S = "https://site.api.espn.com/apis/site/v2/sports/football/nfl"
@@ -117,4 +117,5 @@ def main():
     print("players", len(pl), "teams", len(tm), "standings groups", len(stand), "games", len(gm))
 
 
-main()
+if __name__ == "__main__":
+    main()

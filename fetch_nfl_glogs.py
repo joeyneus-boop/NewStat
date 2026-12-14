@@ -44,9 +44,16 @@ def one(p, y):
     rows = []
     for e in cat["events"]:
         m = ev.get(e["eventId"], {})
-        rows.append([m.get("week"), m.get("atVs"), (m.get("opponent") or {}).get("abbreviation"), m.get("gameResult"), m.get("score"), [num(v) for v in e["stats"]]])
+        vals = []
+        for v in e["stats"]:
+            if isinstance(v, str) and v.count("-") == 1 and v[0].isdigit():   # "3-4" (made-attempted) -> two numbers
+                a, b = v.split("-"); vals += [num(a), num(b)]
+            else: vals.append(num(v))
+        rows.append([m.get("week"), m.get("atVs"), (m.get("opponent") or {}).get("abbreviation"), m.get("gameResult"), m.get("score"), vals])
     rows.sort(key=lambda r: r[0] or 0)
-    return p["id"], {"n": g.get("names"), "l": g.get("labels"), "g": rows}
+    names = []
+    for n in g.get("names") or []: names += n.split("-") if "-" in n else [n]
+    return p["id"], {"n": names, "g": rows}
 
 
 def main():
