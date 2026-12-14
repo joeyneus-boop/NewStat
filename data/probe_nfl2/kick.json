@@ -1,0 +1,725 @@
+{
+ "pagination": {
+  "count": 2072,
+  "limit": 3,
+  "page": 1,
+  "pages": 691,
+  "first": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=kicking.fieldGoalsMade%3Adesc&limit=3",
+  "next": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=kicking.fieldGoalsMade%3Adesc&limit=3&page=2",
+  "last": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=kicking.fieldGoalsMade%3Adesc&limit=3&page=691"
+ },
+ "league": {
+  "id": "28",
+  "name": "National Football League",
+  "abbreviation": "NFL",
+  "slug": "nfl",
+  "shortName": "NFL"
+ },
+ "athletes": [
+  {
+   "athlete": {
+    "id": "3124679",
+    "type": "football",
+    "firstName": "Jason",
+    "lastName": "Sanders",
+    "displayName": "Jason Sanders",
+    "shortName": "J. Sanders",
+    "debutYear": 2018,
+    "position": {
+     "id": "22",
+     "name": "Place kicker",
+     "displayName": "Place Kicker",
+     "abbreviation": "PK",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "place-kicker"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 31,
+    "teamName": "Jets",
+    "teamShortName": "NYJ",
+    "teams": [
+     {
+      "id": "20",
+      "slug": "new-york-jets",
+      "name": "Jets",
+      "nickname": "Jets",
+      "abbreviation": "NYJ",
+      "displayName": "New York Jets",
+      "shortDisplayName": "Jets",
+      "color": "115740",
+      "alternateColor": "ffffff"
+     }
+    ],
+    "slug": "jason-sanders",
+    "teamId": "20",
+    "teamUId": "s:20~l:28~t:20",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/nyj.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyj.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/nyj.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "totals": [
+      "12",
+      "0",
+      "0",
+      "0"
+     ],
+     "values": [
+      12.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "6",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "totals": [
+      "0",
+      "0",
+      "0",
+      "0.0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "4567104",
+    "type": "football",
+    "firstName": "Will",
+    "lastName": "Reichard",
+    "displayName": "Will Reichard",
+    "shortName": "W. Reichard",
+    "position": {
+     "id": "22",
+     "name": "Place kicker",
+     "displayName": "Place Kicker",
+     "abbreviation": "PK",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "place-kicker"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 25,
+    "teamName": "Vikings",
+    "teamShortName": "MIN",
+    "teams": [
+     {
+      "id": "16",
+      "slug": "minnesota-vikings",
+      "name": "Vikings",
+      "nickname": "Vikings",
+      "abbreviation": "MIN",
+      "displayName": "Minnesota Vikings",
+      "shortDisplayName": "Vikings",
+      "color": "4f2683",
+      "alternateColor": "ffc62f"
+     }
+    ],
+    "slug": "will-reichard",
+    "teamId": "16",
+    "teamUId": "s:20~l:28~t:16",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "13",
+      "0",
+      "0",
+      "0"
+     ],
+     "values": [
+      13.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "1",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0",
+      "0.0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "3917232",
+    "type": "football",
+    "firstName": "Tyler",
+    "lastName": "Bass",
+    "displayName": "Tyler Bass",
+    "shortName": "T. Bass",
+    "debutYear": 2020,
+    "position": {
+     "id": "22",
+     "name": "Place kicker",
+     "displayName": "Place Kicker",
+     "abbreviation": "PK",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "place-kicker"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 29,
+    "teamName": "Bills",
+    "teamShortName": "BUF",
+    "teams": [
+     {
+      "id": "2",
+      "slug": "buffalo-bills",
+      "name": "Bills",
+      "nickname": "Bills",
+      "abbreviation": "BUF",
+      "displayName": "Buffalo Bills",
+      "shortDisplayName": "Bills",
+      "color": "00338d",
+      "alternateColor": "d50a0a"
+     }
+    ],
+    "slug": "tyler-bass",
+    "teamId": "2",
+    "teamUId": "s:20~l:28~t:2",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "0",
+      "0",
+      "0"
+     ],
+     "values": [
+      12.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "6",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0",
+      "0.0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    }
+   ]
+  }
+ ],
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "glossary": [
+  {
+   "abbreviation": "2PT",
+   "displayName": "Total Two Point Conversions"
+  },
+  {
+   "abbreviation": "50+",
+   "displayName": "Field Goals Made 50+"
+  },
+  {
+   "abbreviation": "AST",
+   "displayName": "Assist Tackles"
+  },
+  {
+   "abbreviation": "ATT",
+   "displayName": "Passing Attempts"
+  }
+ ],
+ "categories": [
+  {
+   "name": "general",
+   "displayName": "Own General",
+   "labels": [
+    "GP",
+    "FF",
+    "FR",
+    "FTD"
+   ],
+   "names": [
+    "gamesPlayed",
+    "fumblesForced",
+    "fumblesRecovered",
+    "fumblesTouchdowns"
+   ],
+   "displayNames": [
+    "Games Played",
+    "Forced Fumbles",
+    "Fumbles Recovered",
+    "Fumbles Touchdowns"
+   ],
+   "descriptions": [
+    "Games Played",
+    "The total number of forced fumbles.",
+    "The number of fumbles recovered.",
+    "The number of times a fumbles is recovered and returned for a touchdown."
+   ]
+  },
+  {
+   "name": "passing",
+   "displayName": "Own Passing",
+   "labels": [
+    "CMP",
+    "ATT",
+    "CMP%",
+    "YDS"
+   ],
+   "names": [
+    "completions",
+    "passingAttempts",
+    "completionPct",
+    "passingYards"
+   ],
+   "displayNames": [
+    "Completions",
+    "Passing Attempts",
+    "Completion Percentage",
+    "Passing Yards"
+   ],
+   "descriptions": [
+    "The times a player completes a pass to another player who is eligible to catch a pass.",
+    "The number of times a pass is attempted.",
+    "The percentage of completed passes.",
+    "The total passing yards."
+   ]
+  },
+  {
+   "name": "rushing",
+   "displayName": "Own Rushing",
+   "labels": [
+    "CAR",
+    "YDS",
+    "AVG",
+    "LNG"
+   ],
+   "names": [
+    "rushingAttempts",
+    "rushingYards",
+    "yardsPerRushAttempt",
+    "longRushing"
+   ],
+   "displayNames": [
+    "Rushing Attempts",
+    "Rushing Yards",
+    "Yards Per Rush Attempt",
+    "Long Rushing"
+   ],
+   "descriptions": [
+    "The total number of attempted rushes.",
+    "The total rushing yards.",
+    "The average number of yards per rush attempt.",
+    "The amount of yards for the longest run."
+   ]
+  },
+  {
+   "name": "receiving",
+   "displayName": "Own Receiving",
+   "labels": [
+    "REC",
+    "TGTS",
+    "YDS",
+    "AVG"
+   ],
+   "names": [
+    "receptions",
+    "receivingTargets",
+    "receivingYards",
+    "yardsPerReception"
+   ],
+   "displayNames": [
+    "Receptions",
+    "Receiving Targets",
+    "Receiving Yards",
+    "Yards Per Reception"
+   ],
+   "descriptions": [
+    "The total number of receptions.",
+    "The number of times a receiver is thrown to.",
+    "The total receiving yards.",
+    "The average number of yards per reception."
+   ]
+  }
+ ]
+}

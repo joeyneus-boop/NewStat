@@ -1,0 +1,132 @@
+{
+ "all": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2072
+ },
+ "pass": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2072
+ },
+ "rush": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2072
+ },
+ "rec": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2072
+ },
+ "def": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2072
+ },
+ "kick": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2072
+ },
+ "cat_param": "HTTP Error 400: Bad Request",
+ "page2": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2072
+ },
+ "season2025": {
+  "keys": [
+   "pagination",
+   "league",
+   "athletes",
+   "currentSeason",
+   "requestedSeason",
+   "glossary",
+   "categories"
+  ],
+  "n": 3,
+  "pag": 2185
+ },
+ "byteam": {
+  "keys": [
+   "currentSeason",
+   "requestedSeason",
+   "teams",
+   "glossary",
+   "categories"
+  ],
+  "n": 32,
+  "pag": null
+ },
+ "gamelog": {
+  "keys": [
+   "categories",
+   "filters",
+   "labels",
+   "names",
+   "displayNames",
+   "events",
+   "seasonTypes",
+   "glossary"
+  ],
+  "n": 0,
+  "pag": null
+ }
+}

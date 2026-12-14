@@ -1,0 +1,723 @@
+{
+ "pagination": {
+  "count": 2072,
+  "limit": 3,
+  "page": 1,
+  "pages": 691,
+  "first": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=rushing.rushingYards%3Adesc&limit=3",
+  "next": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=rushing.rushingYards%3Adesc&limit=3&page=2",
+  "last": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=rushing.rushingYards%3Adesc&limit=3&page=691"
+ },
+ "league": {
+  "id": "28",
+  "name": "National Football League",
+  "abbreviation": "NFL",
+  "slug": "nfl",
+  "shortName": "NFL"
+ },
+ "athletes": [
+  {
+   "athlete": {
+    "id": "4429795",
+    "type": "football",
+    "firstName": "Jahmyr",
+    "lastName": "Gibbs",
+    "displayName": "Jahmyr Gibbs",
+    "shortName": "J. Gibbs",
+    "position": {
+     "id": "9",
+     "name": "Running Back",
+     "displayName": "Running Back",
+     "abbreviation": "RB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "running-back"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 24,
+    "teamName": "Lions",
+    "teamShortName": "DET",
+    "teams": [
+     {
+      "id": "8",
+      "slug": "detroit-lions",
+      "name": "Lions",
+      "nickname": "Lions",
+      "abbreviation": "DET",
+      "displayName": "Detroit Lions",
+      "shortDisplayName": "Lions",
+      "color": "0076b6",
+      "alternateColor": "bbbbbb"
+     }
+    ],
+    "slug": "jahmyr-gibbs",
+    "teamId": "8",
+    "teamUId": "s:20~l:28~t:8",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/det.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/det.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "totals": [
+      "12",
+      "-",
+      "-",
+      "0"
+     ],
+     "values": [
+      12.0,
+      null,
+      null,
+      0.0
+     ],
+     "ranks": [
+      "18",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "75",
+      "78",
+      "75",
+      "74"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "totals": [
+      "260",
+      "1,337",
+      "5.1",
+      "70"
+     ],
+     "values": [
+      260.0,
+      1337.0,
+      5.142000198364258,
+      70.0
+     ],
+     "ranks": [
+      "1",
+      "1",
+      "64",
+      "5"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "totals": [
+      "55",
+      "68",
+      "542",
+      "9.9"
+     ],
+     "values": [
+      55.0,
+      68.0,
+      542.0,
+      9.854999542236328
+     ],
+     "ranks": [
+      "13",
+      "30",
+      "28",
+      "84"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "4379399",
+    "type": "football",
+    "firstName": "James",
+    "lastName": "Cook III",
+    "displayName": "James Cook III",
+    "shortName": "J. Cook III",
+    "position": {
+     "id": "9",
+     "name": "Running Back",
+     "displayName": "Running Back",
+     "abbreviation": "RB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "running-back"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 27,
+    "teamName": "Bills",
+    "teamShortName": "BUF",
+    "teams": [
+     {
+      "id": "2",
+      "slug": "buffalo-bills",
+      "name": "Bills",
+      "nickname": "Bills",
+      "abbreviation": "BUF",
+      "displayName": "Buffalo Bills",
+      "shortDisplayName": "Bills",
+      "color": "00338d",
+      "alternateColor": "d50a0a"
+     }
+    ],
+    "slug": "james-cook-iii",
+    "teamId": "2",
+    "teamUId": "s:20~l:28~t:2",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/buf.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "0",
+      "1",
+      "0"
+     ],
+     "values": [
+      12.0,
+      0.0,
+      1.0,
+      0.0
+     ],
+     "ranks": [
+      "18",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "75",
+      "78",
+      "75",
+      "74"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "256",
+      "1,230",
+      "4.8",
+      "74"
+     ],
+     "values": [
+      256.0,
+      1230.0,
+      4.804999828338623,
+      74.0
+     ],
+     "ranks": [
+      "2",
+      "2",
+      "84",
+      "2"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "17",
+      "25",
+      "131",
+      "7.7"
+     ],
+     "values": [
+      17.0,
+      25.0,
+      131.0,
+      7.705999851226807
+     ],
+     "ranks": [
+      "100",
+      "102",
+      "108",
+      "130"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "4596448",
+    "type": "football",
+    "firstName": "Bucky",
+    "lastName": "Irving",
+    "displayName": "Bucky Irving",
+    "shortName": "B. Irving",
+    "position": {
+     "id": "9",
+     "name": "Running Back",
+     "displayName": "Running Back",
+     "abbreviation": "RB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "running-back"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 24,
+    "teamName": "Buccaneers",
+    "teamShortName": "TB",
+    "teams": [
+     {
+      "id": "27",
+      "slug": "tampa-bay-buccaneers",
+      "name": "Buccaneers",
+      "nickname": "Buccaneers",
+      "abbreviation": "TB",
+      "displayName": "Tampa Bay Buccaneers",
+      "shortDisplayName": "Buccaneers",
+      "color": "bd1c36",
+      "alternateColor": "3e3a35"
+     }
+    ],
+    "slug": "bucky-irving",
+    "teamId": "27",
+    "teamUId": "s:20~l:28~t:27",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/tb.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/tb.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/tb.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/tb.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "-",
+      "-",
+      "0"
+     ],
+     "values": [
+      12.0,
+      null,
+      null,
+      0.0
+     ],
+     "ranks": [
+      "18",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "75",
+      "78",
+      "75",
+      "74"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "230",
+      "1,122",
+      "4.9",
+      "72"
+     ],
+     "values": [
+      230.0,
+      1122.0,
+      4.877999782562256,
+      72.0
+     ],
+     "ranks": [
+      "4",
+      "3",
+      "80",
+      "3"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "30",
+      "37",
+      "184",
+      "6.1"
+     ],
+     "values": [
+      30.0,
+      37.0,
+      184.0,
+      6.132999897003174
+     ],
+     "ranks": [
+      "61",
+      "65",
+      "89",
+      "162"
+     ]
+    }
+   ]
+  }
+ ],
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "glossary": [
+  {
+   "abbreviation": "2PT",
+   "displayName": "Total Two Point Conversions"
+  },
+  {
+   "abbreviation": "50+",
+   "displayName": "Field Goals Made 50+"
+  },
+  {
+   "abbreviation": "AST",
+   "displayName": "Assist Tackles"
+  },
+  {
+   "abbreviation": "ATT",
+   "displayName": "Passing Attempts"
+  }
+ ],
+ "categories": [
+  {
+   "name": "general",
+   "displayName": "Own General",
+   "labels": [
+    "GP",
+    "FF",
+    "FR",
+    "FTD"
+   ],
+   "names": [
+    "gamesPlayed",
+    "fumblesForced",
+    "fumblesRecovered",
+    "fumblesTouchdowns"
+   ],
+   "displayNames": [
+    "Games Played",
+    "Forced Fumbles",
+    "Fumbles Recovered",
+    "Fumbles Touchdowns"
+   ],
+   "descriptions": [
+    "Games Played",
+    "The total number of forced fumbles.",
+    "The number of fumbles recovered.",
+    "The number of times a fumbles is recovered and returned for a touchdown."
+   ]
+  },
+  {
+   "name": "passing",
+   "displayName": "Own Passing",
+   "labels": [
+    "CMP",
+    "ATT",
+    "CMP%",
+    "YDS"
+   ],
+   "names": [
+    "completions",
+    "passingAttempts",
+    "completionPct",
+    "passingYards"
+   ],
+   "displayNames": [
+    "Completions",
+    "Passing Attempts",
+    "Completion Percentage",
+    "Passing Yards"
+   ],
+   "descriptions": [
+    "The times a player completes a pass to another player who is eligible to catch a pass.",
+    "The number of times a pass is attempted.",
+    "The percentage of completed passes.",
+    "The total passing yards."
+   ]
+  },
+  {
+   "name": "rushing",
+   "displayName": "Own Rushing",
+   "labels": [
+    "CAR",
+    "YDS",
+    "AVG",
+    "LNG"
+   ],
+   "names": [
+    "rushingAttempts",
+    "rushingYards",
+    "yardsPerRushAttempt",
+    "longRushing"
+   ],
+   "displayNames": [
+    "Rushing Attempts",
+    "Rushing Yards",
+    "Yards Per Rush Attempt",
+    "Long Rushing"
+   ],
+   "descriptions": [
+    "The total number of attempted rushes.",
+    "The total rushing yards.",
+    "The average number of yards per rush attempt.",
+    "The amount of yards for the longest run."
+   ]
+  },
+  {
+   "name": "receiving",
+   "displayName": "Own Receiving",
+   "labels": [
+    "REC",
+    "TGTS",
+    "YDS",
+    "AVG"
+   ],
+   "names": [
+    "receptions",
+    "receivingTargets",
+    "receivingYards",
+    "yardsPerReception"
+   ],
+   "displayNames": [
+    "Receptions",
+    "Receiving Targets",
+    "Receiving Yards",
+    "Yards Per Reception"
+   ],
+   "descriptions": [
+    "The total number of receptions.",
+    "The number of times a receiver is thrown to.",
+    "The total receiving yards.",
+    "The average number of yards per reception."
+   ]
+  }
+ ]
+}

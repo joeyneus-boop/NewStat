@@ -1,0 +1,504 @@
+{
+ "categories": [
+  {
+   "name": "passing",
+   "displayName": "Passing",
+   "count": 11
+  },
+  {
+   "name": "rushing",
+   "displayName": "Rushing",
+   "count": 5
+  }
+ ],
+ "filters": [
+  {
+   "displayName": "League",
+   "name": "league",
+   "value": "nfl",
+   "options": [
+    {
+     "value": "college-football",
+     "displayValue": "NCAA - Football",
+     "shortDisplayName": "NCAAF"
+    },
+    {
+     "value": "nfl",
+     "displayValue": "National Football League",
+     "shortDisplayName": "NFL"
+    }
+   ]
+  },
+  {
+   "displayName": "Season",
+   "name": "season",
+   "value": "2026",
+   "options": [
+    {
+     "value": "2026",
+     "displayValue": "2026"
+    },
+    {
+     "value": "2025",
+     "displayValue": "2025"
+    },
+    {
+     "value": "2024",
+     "displayValue": "2024"
+    },
+    {
+     "value": "2023",
+     "displayValue": "2023"
+    }
+   ]
+  }
+ ],
+ "labels": [
+  "CMP",
+  "ATT",
+  "YDS",
+  "CMP%"
+ ],
+ "names": [
+  "completions",
+  "passingAttempts",
+  "passingYards",
+  "completionPct"
+ ],
+ "displayNames": [
+  "Completions",
+  "Passing Attempts",
+  "Passing Yards",
+  "Completion Percentage"
+ ],
+ "events": {
+  "401873119": {
+   "id": "401873119",
+   "week": 14,
+   "atVs": "@",
+   "gameDate": "2026-12-13T18:00:00.000+00:00",
+   "score": "30-20",
+   "homeTeamId": "4",
+   "awayTeamId": "12",
+   "homeTeamScore": "30",
+   "awayTeamScore": "20",
+   "gameResult": "L",
+   "opponent": {
+    "id": "4",
+    "displayName": "Cincinnati Bengals",
+    "abbreviation": "CIN",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/cin.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873096": {
+   "id": "401873096",
+   "week": 13,
+   "atVs": "@",
+   "gameDate": "2026-12-04T01:15:00.000+00:00",
+   "score": "17-10",
+   "homeTeamId": "14",
+   "awayTeamId": "12",
+   "homeTeamScore": "10",
+   "awayTeamScore": "17",
+   "gameResult": "W",
+   "opponent": {
+    "id": "14",
+    "displayName": "Los Angeles Rams",
+    "abbreviation": "LAR",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/lar.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873082": {
+   "id": "401873082",
+   "week": 12,
+   "atVs": "@",
+   "gameDate": "2026-11-27T01:20:00.000+00:00",
+   "score": "13-10",
+   "homeTeamId": "2",
+   "awayTeamId": "12",
+   "homeTeamScore": "13",
+   "awayTeamScore": "10",
+   "gameResult": "L",
+   "opponent": {
+    "id": "2",
+    "displayName": "Buffalo Bills",
+    "abbreviation": "BUF",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873067": {
+   "id": "401873067",
+   "week": 11,
+   "atVs": "vs",
+   "gameDate": "2026-11-22T18:00:00.000+00:00",
+   "score": "34-7",
+   "homeTeamId": "12",
+   "awayTeamId": "22",
+   "homeTeamScore": "34",
+   "awayTeamScore": "7",
+   "gameResult": "W",
+   "opponent": {
+    "id": "22",
+    "displayName": "Arizona Cardinals",
+    "abbreviation": "ARI",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/ari.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873058": {
+   "id": "401873058",
+   "week": 10,
+   "atVs": "@",
+   "gameDate": "2026-11-15T18:00:00.000+00:00",
+   "score": "35-13",
+   "homeTeamId": "1",
+   "awayTeamId": "12",
+   "homeTeamScore": "13",
+   "awayTeamScore": "35",
+   "gameResult": "W",
+   "opponent": {
+    "id": "1",
+    "displayName": "Atlanta Falcons",
+    "abbreviation": "ATL",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/atl.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873045": {
+   "id": "401873045",
+   "week": 9,
+   "atVs": "vs",
+   "gameDate": "2026-11-08T18:00:00.000+00:00",
+   "score": "35-12",
+   "homeTeamId": "12",
+   "awayTeamId": "20",
+   "homeTeamScore": "35",
+   "awayTeamScore": "12",
+   "gameResult": "W",
+   "opponent": {
+    "id": "20",
+    "displayName": "New York Jets",
+    "abbreviation": "NYJ",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/nyj.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873033": {
+   "id": "401873033",
+   "week": 8,
+   "atVs": "@",
+   "gameDate": "2026-11-01T21:25:00.000+00:00",
+   "score": "28-24",
+   "homeTeamId": "7",
+   "awayTeamId": "12",
+   "homeTeamScore": "28",
+   "awayTeamScore": "24",
+   "gameResult": "L",
+   "opponent": {
+    "id": "7",
+    "displayName": "Denver Broncos",
+    "abbreviation": "DEN",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/den.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873022": {
+   "id": "401873022",
+   "week": 7,
+   "atVs": "@",
+   "gameDate": "2026-10-26T00:20:00.000+00:00",
+   "score": "20-3",
+   "homeTeamId": "26",
+   "awayTeamId": "12",
+   "homeTeamScore": "20",
+   "awayTeamScore": "3",
+   "gameResult": "L",
+   "opponent": {
+    "id": "26",
+    "displayName": "Seattle Seahawks",
+    "abbreviation": "SEA",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/sea.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401873006": {
+   "id": "401873006",
+   "week": 6,
+   "atVs": "vs",
+   "gameDate": "2026-10-18T20:25:00.000+00:00",
+   "score": "22-6",
+   "homeTeamId": "12",
+   "awayTeamId": "24",
+   "homeTeamScore": "22",
+   "awayTeamScore": "6",
+   "gameResult": "W",
+   "opponent": {
+    "id": "24",
+    "displayName": "Los Angeles Chargers",
+    "abbreviation": "LAC",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/lac.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401872976": {
+   "id": "401872976",
+   "week": 4,
+   "atVs": "@",
+   "gameDate": "2026-10-04T20:25:00.000+00:00",
+   "score": "30-27",
+   "homeTeamId": "13",
+   "awayTeamId": "12",
+   "homeTeamScore": "27",
+   "awayTeamScore": "30",
+   "gameResult": "W",
+   "opponent": {
+    "id": "13",
+    "displayName": "Las Vegas Raiders",
+    "abbreviation": "LV",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/lv.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401872952": {
+   "id": "401872952",
+   "week": 3,
+   "atVs": "@",
+   "gameDate": "2026-09-27T17:00:00.000+00:00",
+   "score": "24-10",
+   "homeTeamId": "15",
+   "awayTeamId": "12",
+   "homeTeamScore": "10",
+   "awayTeamScore": "24",
+   "gameResult": "W",
+   "opponent": {
+    "id": "15",
+    "displayName": "Miami Dolphins",
+    "abbreviation": "MIA",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/mia.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401872945": {
+   "id": "401872945",
+   "week": 2,
+   "atVs": "vs",
+   "gameDate": "2026-09-21T00:20:00.000+00:00",
+   "score": "33-30 OT",
+   "homeTeamId": "12",
+   "awayTeamId": "11",
+   "homeTeamScore": "33",
+   "awayTeamScore": "30",
+   "gameResult": "W",
+   "opponent": {
+    "id": "11",
+    "displayName": "Indianapolis Colts",
+    "abbreviation": "IND",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/ind.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  },
+  "401872931": {
+   "id": "401872931",
+   "week": 1,
+   "atVs": "vs",
+   "gameDate": "2026-09-15T00:15:00.000+00:00",
+   "score": "31-10",
+   "homeTeamId": "12",
+   "awayTeamId": "7",
+   "homeTeamScore": "31",
+   "awayTeamScore": "10",
+   "gameResult": "W",
+   "opponent": {
+    "id": "7",
+    "displayName": "Denver Broncos",
+    "abbreviation": "DEN",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/den.png"
+   },
+   "leagueName": "National Football League",
+   "leagueAbbreviation": "NFL",
+   "leagueShortName": "NFL",
+   "team": {
+    "id": "12",
+    "abbreviation": "KC",
+    "isAllStar": false
+   }
+  }
+ },
+ "seasonTypes": [
+  {
+   "displayName": "2026 Regular Season",
+   "displayTeam": "KC",
+   "categories": [
+    {
+     "displayName": "Regular Season Stats",
+     "type": "event",
+     "splitType": "2",
+     "events": [
+      {
+       "eventId": "401873119",
+       "stats": [
+        "19",
+        "34",
+        "243",
+        "55.9"
+       ]
+      },
+      {
+       "eventId": "401873096",
+       "stats": [
+        "28",
+        "43",
+        "315",
+        "65.1"
+       ]
+      },
+      {
+       "eventId": "401873082",
+       "stats": [
+        "16",
+        "29",
+        "174",
+        "55.2"
+       ]
+      },
+      {
+       "eventId": "401873067",
+       "stats": [
+        "27",
+        "39",
+        "324",
+        "69.2"
+       ]
+      }
+     ],
+     "totals": [
+      "270",
+      "409",
+      "3,198",
+      "66.0"
+     ]
+    }
+   ],
+   "summary": {
+    "displayName": "Regular Season Stats",
+    "stats": [
+     {
+      "displayName": "Totals",
+      "stats": [
+       "270",
+       "409",
+       "3,198",
+       "66.0"
+      ],
+      "type": "total"
+     }
+    ]
+   }
+  }
+ ],
+ "glossary": [
+  {
+   "abbreviation": "ATT",
+   "displayName": "Passing Attempts"
+  },
+  {
+   "abbreviation": "AVG",
+   "displayName": "Yards Per Pass Attempt"
+  },
+  {
+   "abbreviation": "CAR",
+   "displayName": "Rushing Attempts"
+  },
+  {
+   "abbreviation": "CMP",
+   "displayName": "Completions"
+  }
+ ]
+}

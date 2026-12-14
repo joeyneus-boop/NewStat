@@ -1,0 +1,737 @@
+{
+ "pagination": {
+  "count": 2072,
+  "limit": 3,
+  "page": 1,
+  "pages": 691,
+  "first": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=passing.passingYards%3Adesc&limit=3",
+  "next": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=passing.passingYards%3Adesc&limit=3&page=2",
+  "last": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=passing.passingYards%3Adesc&limit=3&page=691"
+ },
+ "league": {
+  "id": "28",
+  "name": "National Football League",
+  "abbreviation": "NFL",
+  "slug": "nfl",
+  "shortName": "NFL"
+ },
+ "athletes": [
+  {
+   "athlete": {
+    "id": "14880",
+    "type": "football",
+    "firstName": "Kirk",
+    "lastName": "Cousins",
+    "displayName": "Kirk Cousins",
+    "shortName": "K. Cousins",
+    "debutYear": 2012,
+    "position": {
+     "id": "8",
+     "name": "Quarterback",
+     "displayName": "Quarterback",
+     "abbreviation": "QB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "quarterback"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 38,
+    "teamName": "Vikings",
+    "teamShortName": "MIN",
+    "teams": [
+     {
+      "id": "13",
+      "slug": "las-vegas-raiders",
+      "name": "Raiders",
+      "nickname": "Raiders",
+      "abbreviation": "LV",
+      "displayName": "Las Vegas Raiders",
+      "shortDisplayName": "Raiders",
+      "color": "000000",
+      "alternateColor": "a5acaf"
+     },
+     {
+      "id": "16",
+      "slug": "minnesota-vikings",
+      "name": "Vikings",
+      "nickname": "Vikings",
+      "abbreviation": "MIN",
+      "displayName": "Minnesota Vikings",
+      "shortDisplayName": "Vikings",
+      "color": "4f2683",
+      "alternateColor": "ffc62f"
+     }
+    ],
+    "slug": "kirk-cousins",
+    "teamId": "16",
+    "teamUId": "s:20~l:28~t:16",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/min.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "totals": [
+      "14",
+      "0",
+      "2",
+      "0"
+     ],
+     "values": [
+      14.0,
+      0.0,
+      2.0,
+      0.0
+     ],
+     "ranks": [
+      "1",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "totals": [
+      "320",
+      "493",
+      "64.9",
+      "3,616"
+     ],
+     "values": [
+      320.0,
+      493.0,
+      64.90899658203125,
+      3616.0
+     ],
+     "ranks": [
+      "1",
+      "1",
+      "36",
+      "1"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "totals": [
+      "39",
+      "19",
+      "0.5",
+      "8"
+     ],
+     "values": [
+      39.0,
+      19.0,
+      0.4869999885559082,
+      8.0
+     ],
+     "ranks": [
+      "12",
+      "55",
+      "73",
+      "62"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "totals": [
+      "0",
+      "0",
+      "0",
+      "0.0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "17",
+      "20",
+      "16",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "3915511",
+    "type": "football",
+    "firstName": "Joe",
+    "lastName": "Burrow",
+    "displayName": "Joe Burrow",
+    "shortName": "J. Burrow",
+    "debutYear": 2020,
+    "position": {
+     "id": "8",
+     "name": "Quarterback",
+     "displayName": "Quarterback",
+     "abbreviation": "QB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "quarterback"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 30,
+    "teamName": "Bengals",
+    "teamShortName": "CIN",
+    "teams": [
+     {
+      "id": "4",
+      "slug": "cincinnati-bengals",
+      "name": "Bengals",
+      "nickname": "Bengals",
+      "abbreviation": "CIN",
+      "displayName": "Cincinnati Bengals",
+      "shortDisplayName": "Bengals",
+      "color": "fb4f14",
+      "alternateColor": "000000"
+     }
+    ],
+    "slug": "joe-burrow",
+    "teamId": "4",
+    "teamUId": "s:20~l:28~t:4",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/cin.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/cin.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "-",
+      "-",
+      "0"
+     ],
+     "values": [
+      12.0,
+      null,
+      null,
+      0.0
+     ],
+     "ranks": [
+      "3",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "317",
+      "445",
+      "71.2",
+      "3,542"
+     ],
+     "values": [
+      317.0,
+      445.0,
+      71.23600006103516,
+      3542.0
+     ],
+     "ranks": [
+      "2",
+      "3",
+      "18",
+      "2"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "35",
+      "119",
+      "3.4",
+      "12"
+     ],
+     "values": [
+      35.0,
+      119.0,
+      3.4000000953674316,
+      12.0
+     ],
+     "ranks": [
+      "17",
+      "22",
+      "51",
+      "48"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "0",
+      "0",
+      "0.0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "17",
+      "20",
+      "16",
+      "15"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "2577417",
+    "type": "football",
+    "firstName": "Dak",
+    "lastName": "Prescott",
+    "displayName": "Dak Prescott",
+    "shortName": "D. Prescott",
+    "debutYear": 2016,
+    "position": {
+     "id": "8",
+     "name": "Quarterback",
+     "displayName": "Quarterback",
+     "abbreviation": "QB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "quarterback"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 33,
+    "teamName": "Cowboys",
+    "teamShortName": "DAL",
+    "teams": [
+     {
+      "id": "6",
+      "slug": "dallas-cowboys",
+      "name": "Cowboys",
+      "nickname": "Cowboys",
+      "abbreviation": "DAL",
+      "displayName": "Dallas Cowboys",
+      "shortDisplayName": "Cowboys",
+      "color": "002a5c",
+      "alternateColor": "b0b7bc"
+     }
+    ],
+    "slug": "dak-prescott",
+    "teamId": "6",
+    "teamUId": "s:20~l:28~t:6",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/dal.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/dal.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/dal.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "13",
+      "-",
+      "-",
+      "0"
+     ],
+     "values": [
+      13.0,
+      null,
+      null,
+      0.0
+     ],
+     "ranks": [
+      "2",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "311",
+      "472",
+      "65.9",
+      "3,533"
+     ],
+     "values": [
+      311.0,
+      472.0,
+      65.88999938964844,
+      3533.0
+     ],
+     "ranks": [
+      "3",
+      "2",
+      "31",
+      "3"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "39",
+      "158",
+      "4.1",
+      "14"
+     ],
+     "values": [
+      39.0,
+      158.0,
+      4.051000118255615,
+      14.0
+     ],
+     "ranks": [
+      "12",
+      "15",
+      "40",
+      "42"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "0",
+      "1",
+      "0",
+      "0.0"
+     ],
+     "values": [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "17",
+      "13",
+      "16",
+      "15"
+     ]
+    }
+   ]
+  }
+ ],
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "glossary": [
+  {
+   "abbreviation": "2PT",
+   "displayName": "Total Two Point Conversions"
+  },
+  {
+   "abbreviation": "50+",
+   "displayName": "Field Goals Made 50+"
+  },
+  {
+   "abbreviation": "AST",
+   "displayName": "Assist Tackles"
+  },
+  {
+   "abbreviation": "ATT",
+   "displayName": "Passing Attempts"
+  }
+ ],
+ "categories": [
+  {
+   "name": "general",
+   "displayName": "Own General",
+   "labels": [
+    "GP",
+    "FF",
+    "FR",
+    "FTD"
+   ],
+   "names": [
+    "gamesPlayed",
+    "fumblesForced",
+    "fumblesRecovered",
+    "fumblesTouchdowns"
+   ],
+   "displayNames": [
+    "Games Played",
+    "Forced Fumbles",
+    "Fumbles Recovered",
+    "Fumbles Touchdowns"
+   ],
+   "descriptions": [
+    "Games Played",
+    "The total number of forced fumbles.",
+    "The number of fumbles recovered.",
+    "The number of times a fumbles is recovered and returned for a touchdown."
+   ]
+  },
+  {
+   "name": "passing",
+   "displayName": "Own Passing",
+   "labels": [
+    "CMP",
+    "ATT",
+    "CMP%",
+    "YDS"
+   ],
+   "names": [
+    "completions",
+    "passingAttempts",
+    "completionPct",
+    "passingYards"
+   ],
+   "displayNames": [
+    "Completions",
+    "Passing Attempts",
+    "Completion Percentage",
+    "Passing Yards"
+   ],
+   "descriptions": [
+    "The times a player completes a pass to another player who is eligible to catch a pass.",
+    "The number of times a pass is attempted.",
+    "The percentage of completed passes.",
+    "The total passing yards."
+   ]
+  },
+  {
+   "name": "rushing",
+   "displayName": "Own Rushing",
+   "labels": [
+    "CAR",
+    "YDS",
+    "AVG",
+    "LNG"
+   ],
+   "names": [
+    "rushingAttempts",
+    "rushingYards",
+    "yardsPerRushAttempt",
+    "longRushing"
+   ],
+   "displayNames": [
+    "Rushing Attempts",
+    "Rushing Yards",
+    "Yards Per Rush Attempt",
+    "Long Rushing"
+   ],
+   "descriptions": [
+    "The total number of attempted rushes.",
+    "The total rushing yards.",
+    "The average number of yards per rush attempt.",
+    "The amount of yards for the longest run."
+   ]
+  },
+  {
+   "name": "receiving",
+   "displayName": "Own Receiving",
+   "labels": [
+    "REC",
+    "TGTS",
+    "YDS",
+    "AVG"
+   ],
+   "names": [
+    "receptions",
+    "receivingTargets",
+    "receivingYards",
+    "yardsPerReception"
+   ],
+   "displayNames": [
+    "Receptions",
+    "Receiving Targets",
+    "Receiving Yards",
+    "Yards Per Reception"
+   ],
+   "descriptions": [
+    "The total number of receptions.",
+    "The number of times a receiver is thrown to.",
+    "The total receiving yards.",
+    "The average number of yards per reception."
+   ]
+  }
+ ]
+}

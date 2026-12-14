@@ -1,0 +1,724 @@
+{
+ "pagination": {
+  "count": 2072,
+  "limit": 3,
+  "page": 1,
+  "pages": 691,
+  "first": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=defensive.totalTackles%3Adesc&limit=3",
+  "next": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=defensive.totalTackles%3Adesc&limit=3&page=2",
+  "last": "http://site.api.espn.com:80/apis/common/v3/sports/football/nfl/statistics/byathlete?isqualified=false&season=2026&seasontype=2&sort=defensive.totalTackles%3Adesc&limit=3&page=691"
+ },
+ "league": {
+  "id": "28",
+  "name": "National Football League",
+  "abbreviation": "NFL",
+  "slug": "nfl",
+  "shortName": "NFL"
+ },
+ "athletes": [
+  {
+   "athlete": {
+    "id": "2612151",
+    "type": "football",
+    "firstName": "Alex",
+    "lastName": "Singleton",
+    "displayName": "Alex Singleton",
+    "shortName": "A. Singleton",
+    "debutYear": 2015,
+    "position": {
+     "id": "30",
+     "name": "Linebacker",
+     "displayName": "Linebacker",
+     "abbreviation": "LB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "linebacker"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 33,
+    "teamName": "Broncos",
+    "teamShortName": "DEN",
+    "teams": [
+     {
+      "id": "7",
+      "slug": "denver-broncos",
+      "name": "Broncos",
+      "nickname": "Broncos",
+      "abbreviation": "DEN",
+      "displayName": "Denver Broncos",
+      "shortDisplayName": "Broncos",
+      "color": "0a2343",
+      "alternateColor": "fc4c02"
+     }
+    ],
+    "slug": "alex-singleton",
+    "teamId": "7",
+    "teamUId": "s:20~l:28~t:7",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/den.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/den.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/den.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "totals": [
+      "12",
+      "0",
+      "0",
+      "0"
+     ],
+     "values": [
+      12.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "81",
+      "234",
+      "339",
+      "11"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "totals": [
+      "0",
+      "0",
+      "0.0",
+      "0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "totals": [
+      "0",
+      "0",
+      "0",
+      "0.0"
+     ],
+     "values": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "4426340",
+    "type": "football",
+    "firstName": "Nakobe",
+    "lastName": "Dean",
+    "displayName": "Nakobe Dean",
+    "shortName": "N. Dean",
+    "position": {
+     "id": "30",
+     "name": "Linebacker",
+     "displayName": "Linebacker",
+     "abbreviation": "LB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "linebacker"
+    },
+    "status": {
+     "id": "1",
+     "name": "Active",
+     "type": "active",
+     "abbreviation": "Active"
+    },
+    "age": 25,
+    "teamName": "Raiders",
+    "teamShortName": "LV",
+    "teams": [
+     {
+      "id": "13",
+      "slug": "las-vegas-raiders",
+      "name": "Raiders",
+      "nickname": "Raiders",
+      "abbreviation": "LV",
+      "displayName": "Las Vegas Raiders",
+      "shortDisplayName": "Raiders",
+      "color": "000000",
+      "alternateColor": "a5acaf"
+     }
+    ],
+    "slug": "nakobe-dean",
+    "teamId": "13",
+    "teamUId": "s:20~l:28~t:13",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/lv.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/lv.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lv.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/lv.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "3",
+      "1",
+      "0"
+     ],
+     "values": [
+      12.0,
+      3.0,
+      1.0,
+      0.0
+     ],
+     "ranks": [
+      "81",
+      "10",
+      "53",
+      "11"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ],
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ],
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ],
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    }
+   ]
+  },
+  {
+   "athlete": {
+    "id": "4876017",
+    "type": "football",
+    "firstName": "Carson",
+    "lastName": "Schwesinger",
+    "displayName": "Carson Schwesinger",
+    "shortName": "C. Schwesinger",
+    "position": {
+     "id": "30",
+     "name": "Linebacker",
+     "displayName": "Linebacker",
+     "abbreviation": "LB",
+     "leaf": true,
+     "parent": {
+      "leaf": false
+     },
+     "slug": "linebacker"
+    },
+    "status": {
+     "id": "13",
+     "name": "Day-To-Day",
+     "type": "day-to-day",
+     "abbreviation": "Day-To-Day"
+    },
+    "age": 23,
+    "teamName": "Browns",
+    "teamShortName": "CLE",
+    "teams": [
+     {
+      "id": "5",
+      "slug": "cleveland-browns",
+      "name": "Browns",
+      "nickname": "Browns",
+      "abbreviation": "CLE",
+      "displayName": "Cleveland Browns",
+      "shortDisplayName": "Browns",
+      "color": "472a08",
+      "alternateColor": "ff3c00"
+     }
+    ],
+    "slug": "carson-schwesinger",
+    "teamId": "5",
+    "teamUId": "s:20~l:28~t:5",
+    "teamLogos": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "default"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/cle.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "dark"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cle.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard"
+      ]
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/cle.png",
+      "width": 500,
+      "height": 500,
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ]
+     }
+    ]
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "3",
+      "0",
+      "0"
+     ],
+     "values": [
+      12.0,
+      3.0,
+      0.0,
+      0.0
+     ],
+     "ranks": [
+      "81",
+      "10",
+      "339",
+      "11"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ],
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "rushing",
+     "displayName": "Own Rushing",
+     "splitId": "0",
+     "totals": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ],
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    },
+    {
+     "name": "receiving",
+     "displayName": "Own Receiving",
+     "splitId": "0",
+     "totals": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ],
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "ranks": [
+      "-",
+      "-",
+      "-",
+      "-"
+     ]
+    }
+   ]
+  }
+ ],
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "glossary": [
+  {
+   "abbreviation": "2PT",
+   "displayName": "Total Two Point Conversions"
+  },
+  {
+   "abbreviation": "50+",
+   "displayName": "Field Goals Made 50+"
+  },
+  {
+   "abbreviation": "AST",
+   "displayName": "Assist Tackles"
+  },
+  {
+   "abbreviation": "ATT",
+   "displayName": "Passing Attempts"
+  }
+ ],
+ "categories": [
+  {
+   "name": "general",
+   "displayName": "Own General",
+   "labels": [
+    "GP",
+    "FF",
+    "FR",
+    "FTD"
+   ],
+   "names": [
+    "gamesPlayed",
+    "fumblesForced",
+    "fumblesRecovered",
+    "fumblesTouchdowns"
+   ],
+   "displayNames": [
+    "Games Played",
+    "Forced Fumbles",
+    "Fumbles Recovered",
+    "Fumbles Touchdowns"
+   ],
+   "descriptions": [
+    "Games Played",
+    "The total number of forced fumbles.",
+    "The number of fumbles recovered.",
+    "The number of times a fumbles is recovered and returned for a touchdown."
+   ]
+  },
+  {
+   "name": "passing",
+   "displayName": "Own Passing",
+   "labels": [
+    "CMP",
+    "ATT",
+    "CMP%",
+    "YDS"
+   ],
+   "names": [
+    "completions",
+    "passingAttempts",
+    "completionPct",
+    "passingYards"
+   ],
+   "displayNames": [
+    "Completions",
+    "Passing Attempts",
+    "Completion Percentage",
+    "Passing Yards"
+   ],
+   "descriptions": [
+    "The times a player completes a pass to another player who is eligible to catch a pass.",
+    "The number of times a pass is attempted.",
+    "The percentage of completed passes.",
+    "The total passing yards."
+   ]
+  },
+  {
+   "name": "rushing",
+   "displayName": "Own Rushing",
+   "labels": [
+    "CAR",
+    "YDS",
+    "AVG",
+    "LNG"
+   ],
+   "names": [
+    "rushingAttempts",
+    "rushingYards",
+    "yardsPerRushAttempt",
+    "longRushing"
+   ],
+   "displayNames": [
+    "Rushing Attempts",
+    "Rushing Yards",
+    "Yards Per Rush Attempt",
+    "Long Rushing"
+   ],
+   "descriptions": [
+    "The total number of attempted rushes.",
+    "The total rushing yards.",
+    "The average number of yards per rush attempt.",
+    "The amount of yards for the longest run."
+   ]
+  },
+  {
+   "name": "receiving",
+   "displayName": "Own Receiving",
+   "labels": [
+    "REC",
+    "TGTS",
+    "YDS",
+    "AVG"
+   ],
+   "names": [
+    "receptions",
+    "receivingTargets",
+    "receivingYards",
+    "yardsPerReception"
+   ],
+   "displayNames": [
+    "Receptions",
+    "Receiving Targets",
+    "Receiving Yards",
+    "Yards Per Reception"
+   ],
+   "descriptions": [
+    "The total number of receptions.",
+    "The number of times a receiver is thrown to.",
+    "The total receiving yards.",
+    "The average number of yards per reception."
+   ]
+  }
+ ]
+}

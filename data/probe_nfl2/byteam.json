@@ -1,0 +1,570 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 14,
+    "startDate": "2026-12-09T08:00:00.000+00:00",
+    "endDate": "2026-12-16T07:59:00.000+00:00",
+    "text": "Week 14"
+   }
+  }
+ },
+ "teams": [
+  {
+   "team": {
+    "id": "22",
+    "name": "Cardinals",
+    "nickname": "Cardinals",
+    "abbreviation": "ARI",
+    "displayName": "Arizona Cardinals",
+    "shortDisplayName": "Cardinals",
+    "slug": "arizona-cardinals",
+    "group": {},
+    "ranks": {}
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "13",
+      "6",
+      "5"
+     ],
+     "values": [
+      13.0,
+      6.0,
+      5.0
+     ],
+     "ranks": [
+      "1",
+      "21",
+      "19"
+     ]
+    },
+    {
+     "name": "general",
+     "displayName": "Opponent General",
+     "splitId": "900",
+     "totals": [
+      "13",
+      "5",
+      "6"
+     ],
+     "values": [
+      13.0,
+      5.0,
+      6.0
+     ],
+     "ranks": [
+      "1",
+      "9",
+      "13"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "4,180",
+      "321.5",
+      "2,603",
+      "200.2"
+     ],
+     "values": [
+      4180.0,
+      321.538,
+      2603.0,
+      200.23077
+     ],
+     "ranks": [
+      "15",
+      "25",
+      "17",
+      "22"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Opponent Passing",
+     "splitId": "900",
+     "totals": [
+      "4,588",
+      "352.9",
+      "2,784",
+      "214.2"
+     ],
+     "values": [
+      4588.0,
+      352.923,
+      2784.0,
+      214.15384
+     ],
+     "ranks": [
+      "28",
+      "19",
+      "24",
+      "23"
+     ]
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": "1",
+    "name": "Falcons",
+    "nickname": "Falcons",
+    "abbreviation": "ATL",
+    "displayName": "Atlanta Falcons",
+    "shortDisplayName": "Falcons",
+    "slug": "atlanta-falcons",
+    "group": {},
+    "ranks": {}
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "6",
+      "7"
+     ],
+     "values": [
+      12.0,
+      6.0,
+      7.0
+     ],
+     "ranks": [
+      "5",
+      "8",
+      "10"
+     ]
+    },
+    {
+     "name": "general",
+     "displayName": "Opponent General",
+     "splitId": "900",
+     "totals": [
+      "12",
+      "7",
+      "7"
+     ],
+     "values": [
+      12.0,
+      7.0,
+      7.0
+     ],
+     "ranks": [
+      "5",
+      "12",
+      "19"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "4,041",
+      "336.8",
+      "2,347",
+      "195.6"
+     ],
+     "values": [
+      4041.0,
+      336.75,
+      2347.0,
+      195.58333
+     ],
+     "ranks": [
+      "22",
+      "20",
+      "25",
+      "24"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Opponent Passing",
+     "splitId": "900",
+     "totals": [
+      "4,351",
+      "362.6",
+      "2,821",
+      "235.1"
+     ],
+     "values": [
+      4351.0,
+      362.583,
+      2821.0,
+      235.08333
+     ],
+     "ranks": [
+      "22",
+      "24",
+      "26",
+      "5"
+     ]
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": "33",
+    "name": "Ravens",
+    "nickname": "Ravens",
+    "abbreviation": "BAL",
+    "displayName": "Baltimore Ravens",
+    "shortDisplayName": "Ravens",
+    "slug": "baltimore-ravens",
+    "group": {},
+    "ranks": {}
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "5",
+      "10"
+     ],
+     "values": [
+      12.0,
+      5.0,
+      10.0
+     ],
+     "ranks": [
+      "5",
+      "15",
+      "2"
+     ]
+    },
+    {
+     "name": "general",
+     "displayName": "Opponent General",
+     "splitId": "900",
+     "totals": [
+      "12",
+      "9",
+      "5"
+     ],
+     "values": [
+      12.0,
+      9.0,
+      5.0
+     ],
+     "ranks": [
+      "5",
+      "24",
+      "7"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "4,250",
+      "354.2",
+      "2,542",
+      "211.8"
+     ],
+     "values": [
+      4250.0,
+      354.167,
+      2542.0,
+      211.83333
+     ],
+     "ranks": [
+      "13",
+      "12",
+      "19",
+      "18"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Opponent Passing",
+     "splitId": "900",
+     "totals": [
+      "4,187",
+      "348.9",
+      "2,736",
+      "228.0"
+     ],
+     "values": [
+      4187.0,
+      348.917,
+      2736.0,
+      228.0
+     ],
+     "ranks": [
+      "16",
+      "16",
+      "21",
+      "11"
+     ]
+    }
+   ]
+  },
+  {
+   "team": {
+    "id": "2",
+    "name": "Bills",
+    "nickname": "Bills",
+    "abbreviation": "BUF",
+    "displayName": "Buffalo Bills",
+    "shortDisplayName": "Bills",
+    "slug": "buffalo-bills",
+    "group": {},
+    "ranks": {}
+   },
+   "categories": [
+    {
+     "name": "general",
+     "displayName": "Own General",
+     "splitId": "0",
+     "totals": [
+      "12",
+      "7",
+      "7"
+     ],
+     "values": [
+      12.0,
+      7.0,
+      7.0
+     ],
+     "ranks": [
+      "5",
+      "5",
+      "10"
+     ]
+    },
+    {
+     "name": "general",
+     "displayName": "Opponent General",
+     "splitId": "900",
+     "totals": [
+      "12",
+      "7",
+      "7"
+     ],
+     "values": [
+      12.0,
+      7.0,
+      7.0
+     ],
+     "ranks": [
+      "5",
+      "20",
+      "19"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Own Passing",
+     "splitId": "0",
+     "totals": [
+      "4,626",
+      "385.5",
+      "2,697",
+      "224.8"
+     ],
+     "values": [
+      4626.0,
+      385.5,
+      2697.0,
+      224.75
+     ],
+     "ranks": [
+      "6",
+      "5",
+      "14",
+      "13"
+     ]
+    },
+    {
+     "name": "passing",
+     "displayName": "Opponent Passing",
+     "splitId": "900",
+     "totals": [
+      "4,002",
+      "333.5",
+      "2,652",
+      "221.0"
+     ],
+     "values": [
+      4002.0,
+      333.5,
+      2652.0,
+      221.0
+     ],
+     "ranks": [
+      "9",
+      "9",
+      "13",
+      "19"
+     ]
+    }
+   ]
+  }
+ ],
+ "glossary": [
+  {
+   "abbreviation": "3RDA",
+   "displayName": "Third Down Attempts"
+  },
+  {
+   "abbreviation": "3RDC",
+   "displayName": "Third Down Conversions"
+  },
+  {
+   "abbreviation": "3RDC%",
+   "displayName": "3rd down %"
+  },
+  {
+   "abbreviation": "4THC",
+   "displayName": "Fourth Down Conversions"
+  }
+ ],
+ "categories": [
+  {
+   "name": "general",
+   "labels": [
+    "GP",
+    "FR",
+    "LST"
+   ],
+   "names": [
+    "gamesPlayed",
+    "fumblesRecovered",
+    "fumblesLost"
+   ],
+   "displayNames": [
+    "Games Played",
+    "Fumbles Recovered",
+    "Fumbles Lost"
+   ],
+   "descriptions": [
+    "Games Played",
+    "The number of fumbles recovered.",
+    "The number of times a fumble is recovered by the opposing team"
+   ]
+  },
+  {
+   "name": "passing",
+   "labels": [
+    "TYDS",
+    "YDS/G",
+    "NYDS",
+    "NYDS/G"
+   ],
+   "names": [
+    "totalYards",
+    "yardsPerGame",
+    "netPassingYards",
+    "netPassingYardsPerGame"
+   ],
+   "displayNames": [
+    "Total Yards",
+    "Yards Per Game",
+    "Net Passing Yards",
+    "Net Passing Yards Per Game"
+   ],
+   "descriptions": [
+    "The number of yards accumulated in total.",
+    "The average number of yards per game.",
+    "The amount of net passing yards.",
+    "The amount of net passing yards per game."
+   ]
+  },
+  {
+   "name": "rushing",
+   "labels": [
+    "YDS",
+    "YDS/G",
+    "CAR",
+    "YDS"
+   ],
+   "names": [
+    "rushingYards",
+    "rushingYardsPerGame",
+    "rushingAttempts",
+    "rushingYards"
+   ],
+   "displayNames": [
+    "Rushing Yards",
+    "Rushing Yards Per Game",
+    "Rushing Attempts",
+    "Rushing Yards"
+   ],
+   "descriptions": [
+    "The total rushing yards.",
+    "The average number of rushing yards per game.",
+    "The total number of attempted rushes.",
+    "The total rushing yards."
+   ]
+  },
+  {
+   "name": "receiving",
+   "labels": [
+    "REC",
+    "YDS",
+    "AVG",
+    "YDS/G"
+   ],
+   "names": [
+    "receptions",
+    "receivingYards",
+    "yardsPerReception",
+    "yardsPerGame"
+   ],
+   "displayNames": [
+    "Receptions",
+    "Receiving Yards",
+    "Yards Per Reception",
+    "Yards Per Game"
+   ],
+   "descriptions": [
+    "The total number of receptions.",
+    "The total receiving yards.",
+    "The average number of yards per reception.",
+    "The average number of yards per game."
+   ]
+  }
+ ]
+}
