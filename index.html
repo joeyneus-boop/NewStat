@@ -866,21 +866,16 @@
   <!-- ================= STAT CREATOR ================= -->
   <section class="view" id="view-rankings">
     <h1>Rankings</h1>
-    <p class="lead">Claude's opinion-based top 50 players in the NBA right now, next to your own list. Build yours, then compare the best 5, 10, 20 or 50 on the numbers. Rankings are opinion, the stats are not.</p>
+    <p class="lead">Every player in the NBA, ranked. The top 50 are the New Stat ranking, our opinion of who is best right now, mixing current form, talent and track record. Everyone after that is ordered by an impact score built from this season's numbers. Rankings are opinion, the stats are not.</p>
     <div class="panel filters">
-      <div class="field"><label for="rkWhich">List</label><select class="control" id="rkWhich"></select></div>
-      <div class="field"><label for="rkN">Compare the top</label><select class="control" id="rkN"><option>5</option><option>10</option><option selected>20</option><option>50</option></select></div>
-      <div class="field grow"><label for="rkAdd">Add a player to your list</label><input class="control" id="rkAdd" list="rkDl" placeholder="Type a name, pick one…" autocomplete="off"><datalist id="rkDl"></datalist></div>
+      <div class="field grow"><label for="rkQ">Search</label><input class="control" id="rkQ" type="search" placeholder="Player name…" autocomplete="off"></div>
+      <div class="field"><label for="rkT">Team</label><select class="control" id="rkT"><option value="">All teams</option></select></div>
+      <div class="field"><label for="rkN">Show</label><select class="control" id="rkN"><option value="50">Top 50</option><option value="100">Top 100</option><option value="0" selected>Every player</option></select></div>
     </div>
     <div class="rk-top" style="margin:0 0 10px">
-      <button class="btn sm" id="rkCopy">Start my list from Claude's</button>
-      <button class="btn sm" id="rkSaveShared" hidden>Save shared list as mine</button>
-      <button class="btn sm" id="rkClear">Clear my list</button>
-      <button class="btn sm" id="rkShare">Copy share link</button>
       <button class="btn sm primary" id="rkPic">Make a picture</button>
       <span class="rk-note" id="rkMsg"></span>
     </div>
-    <div id="rkCompare"></div>
     <div class="panel"><div class="scroller"><table id="rkTbl"></table></div></div>
     <p class="rk-note" id="rkFoot"></p>
   </section>
@@ -905,7 +900,7 @@
         <div class="cr-row">
           <div class="field" data-t="scatter bars card compare big table"><label for="cData">Show</label><select class="control" id="cData"><option value="players">Players</option><option value="teams">Teams</option></select></div>
           <div class="field" data-t="scatter bars card compare big table matchup"><label for="cSeason">Season</label><select class="control" id="cSeason"></select><input class="control" id="cChgYr" inputmode="numeric" maxlength="9" placeholder="Compare with which season? e.g. 2025" style="margin-top:6px" hidden autocomplete="off"><label class="cck" id="cChgAllL" hidden style="margin-top:6px"><input type="checkbox" id="cChgAll"> Include players who played little last season</label><input class="control" id="cSinceYr" inputmode="numeric" maxlength="9" placeholder="Since year, e.g. 2015" style="margin-top:6px" autocomplete="off"></div>
-          <div class="field" data-t="list"><label for="cList">List</label><select class="control" id="cList"><option value="claude">Claude's top 50</option><option value="mine">My list</option><option value="shared">Shared list</option></select></div>
+          <div class="field" data-t="list"><label for="cList">List</label><select class="control" id="cList"><option value="claude">New Stat ranking</option></select></div>
         </div>
 
         <div class="cr-row" data-t="line"><div class="field"><label for="cLStat">Stat (up)</label><select class="control" id="cLStat"></select></div></div>
@@ -2965,100 +2960,37 @@ function findPlayer(s) {
   for (const [k, p] of nameMap) if (k.includes(n)) return p;
   return null;
 }
-let rkMine = load("rkMine", []).map(String), rkShared = null;
-function parseShared() {
-  const m = /^#rankings=([0-9-]+)/.exec(location.hash);
-  rkShared = m ? m[1].split("-").filter(Boolean) : null;
+let rkCache = null;
+function rkScore(p) {   // impact score for everyone outside the hand-ranked top 50
+  const g = k => (isNum(p[k]) ? p[k] : 0), raw = g("PTS") + 1.2 * g("REB") + 1.5 * g("AST") + 2 * g("STL") + 2 * g("BLK") - 1.5 * g("TOV"), eff = isNum(p.TS_PCT) ? Math.max(.8, Math.min(1.2, p.TS_PCT / 57)) : 1;
+  return raw * eff * Math.min(1, (g("GP") * g("MIN")) / 500);
 }
-function rkEntries(which) {
-  if (which === "claude") return RK_CLAUDE.map(n => ({ name: n, p: nameMap.get(normName(n)) || null }));
-  const ids = which === "shared" ? (rkShared || []) : rkMine;
-  return ids.map(id => idMap.get(String(id))).filter(Boolean).map(p => ({ name: p.PLAYER, p }));
+function rkAll() {
+  if (rkCache && rkCache.src === curPlayers) return rkCache.list;
+  const named = RK_CLAUDE.map(n => ({ name: n, p: nameMap.get(normName(n)) || null })).filter(e => e.p), used = new Set(named.map(e => e.p.ID));
+  const rest = (curPlayers || []).filter(p => !used.has(p.ID) && isNum(p.GP) && p.GP > 0).map(p => ({ name: p.PLAYER, p, s: rkScore(p) })).sort((a, b) => b.s - a.s);
+  const list = named.concat(rest); rkCache = { src: curPlayers, list }; return list;
 }
-function rkSelected() { const v = $("rkWhich").value; return v || "claude"; }
-function rkFillWhich(keep) {
-  const sel = $("rkWhich"), cur = keep || sel.value || "claude";
-  let h = `<option value="claude">Claude's top 50</option><option value="mine">My list (${rkMine.length})</option>`;
-  if (rkShared) h += `<option value="shared">Shared list (${rkShared.length})</option>`;
-  sel.innerHTML = h;
-  sel.value = [...sel.options].some(o => o.value === cur) ? cur : "claude";
-}
-function rkAvg(entries, k) { const v = entries.map(e => e.p && e.p[k]).filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function rkEntries() { return rkAll(); }
+function rkSelected() { return "claude"; }
 function renderRankings() {
+  if (!renderRankings.b) { renderRankings.b = 1; rkInit(); }
   if (!curPlayers) { $("rkTbl").innerHTML = "<tr><td class='left'>Loading…</td></tr>"; return; }
-  const which = rkSelected(), list = rkEntries(which), mine = which === "mine";
-  const cols = RK_COLS.filter(k => curData && curData.columns && (curData.columns.includes(k)));
-  $("rkSaveShared").hidden = which !== "shared";
-  $("rkCopy").hidden = which !== "claude" && rkMine.length > 0 ? true : false;
-  let h = `<thead><tr><th class="left">#</th><th class="left">PLAYER</th><th class="left">TEAM</th>${cols.map(k => `<th title="${esc((LABELS[k] || [k, k])[1])}">${esc((LABELS[k] || [k])[0].toUpperCase())}</th>`).join("")}${mine ? "<th></th>" : ""}</tr></thead><tbody>`;
-  if (!list.length) h += `<tr><td class="left" colspan="${cols.length + 4}">${mine ? "Your list is empty. Add players above, or press “Start my list from Claude's” and rearrange." : "Nothing here yet."}</td></tr>`;
-  list.forEach((e, i) => {
-    const p = e.p;
-    h += `<tr><td class="left rk-num">${i + 1}</td><td class="left"><b>${esc(e.name)}</b></td><td class="left">${p ? esc(p.TEAM || "") : "–"}</td>${cols.map(k => `<td>${p ? fmt(k, p[k]) : "–"}</td>`).join("")}`;
-    if (mine) h += `<td><div class="rk-acts"><button class="btn sm ghost" data-rk="up" data-i="${i}" title="Move up">▲</button><button class="btn sm ghost" data-rk="dn" data-i="${i}" title="Move down">▼</button><button class="btn sm ghost" data-rk="rm" data-i="${i}" title="Remove">✕</button></div></td>`;
-    h += "</tr>";
-  });
+  const all = rkAll(), cols = RK_COLS.filter(k => curData && curData.columns && (curData.columns.includes(k)));
+  const t = $("rkT"); if (t.options.length < 2) { [...new Set(curPlayers.map(p => p.TEAM).filter(Boolean))].sort().forEach(x => t.add(new Option(x, x))); }
+  const q = normName($("rkQ").value), team = t.value, lim = Number($("rkN").value) || 0;
+  let rows = all.map((e, i) => ({ e, rank: i + 1 })).filter(r => (!lim || r.rank <= lim) && (!team || (r.e.p.TEAM || "") === team) && (!q || normName(r.e.name).includes(q)));
+  let h = `<thead><tr><th class="left">#</th><th class="left">PLAYER</th><th class="left">TEAM</th>${cols.map(k => `<th title="${esc((LABELS[k] || [k, k])[1])}">${esc((LABELS[k] || [k])[0].toUpperCase())}</th>`).join("")}</tr></thead><tbody>`;
+  if (!rows.length) h += `<tr><td class="left" colspan="${cols.length + 3}">Nobody matches that.</td></tr>`;
+  rows.forEach(({ e, rank }) => { const p = e.p; h += `<tr><td class="left rk-num">${rank}</td><td class="left"><b>${esc(e.name)}</b></td><td class="left">${esc(p.TEAM || "")}</td>${cols.map(k => `<td>${fmt(k, p[k])}</td>`).join("")}</tr>`; });
   $("rkTbl").innerHTML = h + "</tbody>";
-  // compare
-  const n = Number($("rkN").value) || 20;
-  const A = rkEntries("claude").slice(0, n);
-  const other = which === "claude" ? (rkShared ? "shared" : "mine") : which;
-  const B = rkEntries(other).slice(0, n);
-  const oname = other === "mine" ? "Your" : "Shared";
-  let c = "";
-  if (!B.length) {
-    c = `<div class="panel" style="padding:14px 16px"><b>Compare the best ${n}.</b> <span class="rk-note">Build your own list (type a name above) and this box will show how your top ${n} stacks up against Claude's on the numbers.</span></div>`;
-  } else {
-    const idsA = new Set(A.map(e => e.name)), idsB = new Set(B.map(e => e.name));
-    const both = [...idsA].filter(x => idsB.has(x)).length;
-    const onlyB = B.filter(e => !idsA.has(e.name)).map(e => e.name), onlyA = A.filter(e => !idsB.has(e.name)).map(e => e.name);
-    const rows = ["PTS","REB","AST","TS_PCT","ORTG","DRTG","OFF_PCTL","DEF_PCTL"].filter(k => cols.includes(k)).map(k => {
-      const a = rkAvg(A, k), b = rkAvg(B, k);
-      return `<tr><td class="left">${esc((LABELS[k] || [k])[0])}</td><td>${a == null ? "–" : fmt(k, a)}</td><td>${b == null ? "–" : fmt(k, b)}</td></tr>`;
-    }).join("");
-    c = `<div class="rk-cmp"><div class="panel"><h3>Average of the top ${n}</h3><table><thead><tr><th class="left">STAT</th><th>CLAUDE'S</th><th>${oname.toUpperCase()}</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="panel"><h3>${both} of ${n} are on both lists</h3>
-      <div class="rk-note">In ${oname.toLowerCase()} top ${n} but not Claude's:</div><div class="tags">${onlyB.map(x => `<span class="tag">${esc(x)}</span>`).join("") || "<span class='rk-note'>none</span>"}</div>
-      <div class="rk-note" style="margin-top:10px">In Claude's top ${n} but not ${other === 'mine' ? 'yours' : 'the shared list'}:</div><div class="tags">${onlyA.map(x => `<span class="tag">${esc(x)}</span>`).join("") || "<span class='rk-note'>none</span>"}</div></div></div>`;
-  }
-  $("rkCompare").innerHTML = c;
   const miss = RK_CLAUDE.filter(n2 => !nameMap.has(normName(n2)));
-  $("rkFoot").textContent = `Claude's list is an opinion written ${"November 2026"}, mixing current form, talent and track record. Stats are ${curData && curData.season ? curData.season.replace(" season", "") : "this season"} per game. OFF/DEF percentiles compare players with 12+ minutes a game (see the Stat Guide).${miss.length ? " Not in the current data: " + miss.join(", ") + "." : ""}`;
+  $("rkFoot").textContent = `${all.length} players ranked. The New Stat ranking (top 50) is an opinion written November 2026. Players after that are ordered by an impact score: points, rebounds, assists, steals and blocks, minus turnovers, adjusted for shooting efficiency and playing time. Stats are ${curData && curData.season ? curData.season.replace(" season", "") : "this season"} per game. OFF/DEF percentiles compare players with 12+ minutes a game (see the Stat Guide).${miss.length ? " Not in the current data: " + miss.join(", ") + "." : ""}`;
 }
-function rkSaveMine() { store("rkMine", rkMine); }
 function rkMsg(t) { $("rkMsg").textContent = t; clearTimeout(rkMsg.t); rkMsg.t = setTimeout(() => { $("rkMsg").textContent = ""; }, 3500); }
 function rkInit() {
-  parseShared(); rkFillWhich(rkShared ? "shared" : "claude");
-  $("rkWhich").onchange = renderRankings; $("rkN").onchange = renderRankings;
-  $("rkAdd").addEventListener("change", () => {
-    const p = findPlayer($("rkAdd").value); $("rkAdd").value = "";
-    if (!p) { rkMsg("Couldn't find that player."); return; }
-    if (rkMine.includes(String(p.ID))) { rkMsg(p.PLAYER + " is already on your list."); }
-    else { rkMine.push(String(p.ID)); rkSaveMine(); rkMsg("Added " + p.PLAYER + "."); }
-    rkFillWhich("mine"); renderRankings();
-  });
-  $("rkTbl").addEventListener("click", ev => {
-    const b = ev.target.closest("[data-rk]"); if (!b) return;
-    const i = Number(b.dataset.i), a = b.dataset.rk;
-    if (a === "rm") rkMine.splice(i, 1);
-    else if (a === "up" && i > 0) [rkMine[i - 1], rkMine[i]] = [rkMine[i], rkMine[i - 1]];
-    else if (a === "dn" && i < rkMine.length - 1) [rkMine[i + 1], rkMine[i]] = [rkMine[i], rkMine[i + 1]];
-    rkSaveMine(); rkFillWhich("mine"); renderRankings();
-  });
-  $("rkCopy").onclick = () => {
-    rkMine = rkEntries("claude").filter(e => e.p).map(e => String(e.p.ID)); rkSaveMine();
-    rkFillWhich("mine"); renderRankings(); rkMsg("Copied. Use ▲ ▼ ✕ to make it yours.");
-  };
-  $("rkClear").onclick = () => { if (rkMine.length && !confirm("Clear your whole list?")) return; rkMine = []; rkSaveMine(); rkFillWhich("mine"); renderRankings(); };
-  $("rkSaveShared").onclick = () => { rkMine = (rkShared || []).slice(); rkSaveMine(); rkFillWhich("mine"); renderRankings(); rkMsg("Saved as your list."); };
-  $("rkShare").onclick = () => {
-    const w = rkSelected(); const ids = w === "shared" ? rkShared : w === "mine" ? rkMine : rkEntries("claude").filter(e => e.p).map(e => e.p.ID);
-    if (!ids || !ids.length) { rkMsg("Add some players first."); return; }
-    const url = location.origin + location.pathname + "#rankings=" + ids.join("-");
-    const done = () => rkMsg("Link copied. Anyone who opens it sees this list.");
-    try { navigator.clipboard.writeText(url).then(done, () => rkMsg(url)); } catch (e) { rkMsg(url); }
-  };
-  $("rkPic").onclick = () => { createSetList(rkSelected()); setView("create"); };
+  $("rkN").onchange = renderRankings; $("rkT").onchange = renderRankings; $("rkQ").oninput = renderRankings;
+  $("rkPic").onclick = () => { createSetList("claude"); setView("create"); };
 }
 
 /* ---- Create v2: flexible canvas pictures ---- */
@@ -3571,9 +3503,8 @@ function drawTableTpl(ctx, W, H, D, title) {
 }
 function drawList(ctx, W, H, D, title) {
   const which = cVal("cList"), n = Number(cVal("cN")) || 10, list = rkEntries(which).slice(0, n), ks = cStatSel(D, "list");
-  const nm = which === "claude" ? "Claude's" : which === "shared" ? "Shared" : "My";
-  drawTable(ctx, W, H, D, title || `${nm} top ${Math.max(1, list.length)} players in the NBA`, list.map(e => ({ r: e.p, name: e.name, sub: e.p ? e.p.TEAM : "" })), ks,
-    { rank: true, sub: cVal("cSub").trim() || (which === "claude" ? "An opinion, not a formula. Numbers are this season, per game." : "A fan-made list. Numbers are this season, per game."), empty: "This list is empty. Build one on the Rankings tab." });
+  drawTable(ctx, W, H, D, title || `New Stat ranking: top ${Math.max(1, list.length)} players in the NBA`, list.map(e => ({ r: e.p, name: e.name, sub: e.p ? e.p.TEAM : "" })), ks,
+    { rank: true, sub: cVal("cSub").trim() || "The top 50 are an opinion, the rest follow by impact score. Numbers are this season, per game.", empty: "Nothing to show yet." });
 }
 function drawText(ctx, W, H, D, title) {
   const f = cFrame(ctx, W, H, null, title || "Your headline here", cVal("cSub").trim());
@@ -5013,7 +4944,7 @@ async function renderAllTime() {
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-at],[data-am]"); if (!a) return; if (a.dataset.at) AT.st = a.dataset.at; if (a.dataset.am) AT.mode = a.dataset.am; renderAllTime(); });
 function gcView(h) { try { if (window.__gcLast === h) return; window.__gcLast = h; const go = () => window.goatcounter && window.goatcounter.count && window.goatcounter.count({ path: "/" + h, title: h }); if (window.goatcounter && window.goatcounter.count) go(); else setTimeout(go, 1500); } catch (e) {} }
 function gcEvent(n) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: n, title: n, event: true }); } catch (e) {} }
-window.addEventListener("hashchange", () => { parseShared(); if (rkReady) rkFillWhich(rkShared ? "shared" : undefined); setView(location.hash.replace("#", "").split("=")[0]); });
+window.addEventListener("hashchange", () => { setView(location.hash.replace("#", "").split("=")[0]); });
 
 $("themeBtn").onclick = () => {
   const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
