@@ -619,7 +619,7 @@ def ch_hustle():
     for q in qual:
         a = A["p"].get(str(q["ID"]))
         if not a: continue
-        pool.append((q, grp(q), [f(q, a) * 36 / q["MIN"] for _, _, _, f in comps]))   # per 36 minutes, so playing time does not decide it
+        pool.append((q, grp(q), [f(q, a) for _, _, _, f in comps]))   # per-game averages
     import statistics as stt
     ms = {}
     for gname in {p[1] for p in pool}:
@@ -657,9 +657,9 @@ def ch_hustle():
     w1 = top[0]
     pc = {}
     for r in top: pc[r[3]] = pc.get(r[3], 0) + 1
-    take = (f'{last(w1[2])} scores {w1[0]:.0f}: how far above his size group he is across six hustle categories, per 36 minutes. '
-            f'Compared by guards, forwards and bigs, so size and playing time do not decide it. Top 10: ' + ", ".join(f'{v} {k[:-1] if v == 1 else k}' for k, v in sorted(pc.items(), key=lambda z: -z[1])) + ".")
-    return ("Who is the biggest<br>hustle player?", "Hustle Index per 36 min vs. his size group (50 = average)", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
+    take = (f'{last(w1[2])} scores {w1[0]:.0f}: how far above his size group he is across six hustle categories, per game. '
+            f'Compared by guards, forwards and bigs, so size does not decide it. Top 10: ' + ", ".join(f'{v} {k[:-1] if v == 1 else k}' for k, v in sorted(pc.items(), key=lambda z: -z[1])) + ".")
+    return ("Who is the biggest<br>hustle player?", "Hustle Index, per game, vs. his size group (50 = average)", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
 
 
 CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies, ch_pies, ch_hustle]
