@@ -4,7 +4,10 @@ from datetime import datetime, timezone
 import numpy as np
 
 W, Hh, FPS = 1080, 1920, 30
-SRC = "_last_post.html"
+SRC = os.environ.get("VID_SRC", "_last_post.html")
+ACC = os.environ.get("VID_ACCENT", "#ff7a2f")
+TAG = os.environ.get("VID_TAGLINE", "Free NBA stats, lineups and charts")
+VID_OUT = os.environ.get("VID_OUT")   # set for a one-off (non-nightly) video
 
 STAGE = r'''<!doctype html><html><head><meta charset="utf-8"><style>
 @import url(https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&display=swap);
@@ -16,23 +19,23 @@ STAGE = r'''<!doctype html><html><head><meta charset="utf-8"><style>
 __CSS__
 #post{width:1080px;height:1350px;position:absolute!important;overflow:hidden}
 #cap{position:absolute;left:46px;right:46px;top:238px;height:222px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-#cap .a{font-size:30px;font-weight:800;letter-spacing:.14em;color:#ff7a2f}
+#cap .a{font-size:30px;font-weight:800;letter-spacing:.14em;color:__ACC__}
 #cap .b{font-size:56px;font-weight:900;line-height:1.05;margin-top:4px}
 #cap .c{font-size:38px;font-weight:800;color:#34d399;margin-top:4px}#cap .d{font-size:28px;font-weight:600;color:#d5def0;margin-top:8px;line-height:1.25}
 #bot{position:absolute;left:0;right:0;top:1560px;text-align:center}
-#bot b{font-size:44px;font-weight:900;color:#ff7a2f}#bot span{display:block;font-size:26px;color:#8995ad;font-weight:600;margin-top:6px}
-#prog{position:absolute;left:60px;right:60px;top:1850px;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}#prog i{display:block;height:100%;width:0;border-radius:3px;background:#ff7a2f}
+#bot b{font-size:44px;font-weight:900;color:__ACC__}#bot span{display:block;font-size:26px;color:#8995ad;font-weight:600;margin-top:6px}
+#prog{position:absolute;left:60px;right:60px;top:1850px;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}#prog i{display:block;height:100%;width:0;border-radius:3px;background:__ACC__}
 #end{position:absolute;inset:0;background:__BG__;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
-#end .sq{width:240px;height:240px;border-radius:56px;background:#ff7a2f;display:flex;align-items:center;justify-content:center;font-size:150px;font-weight:900;color:#0b1220}
-#end h1{font-size:150px;font-weight:900;margin-top:50px;letter-spacing:-4px;position:static;width:auto}#end h1 span{color:#ff7a2f}
-#end p{font-size:50px;color:#b8c6e6;margin-top:24px;font-weight:600}#end .u{font-size:80px;font-weight:900;color:#ff7a2f;margin-top:80px}
+#end .sq{width:240px;height:240px;border-radius:56px;background:__ACC__;display:flex;align-items:center;justify-content:center;font-size:150px;font-weight:900;color:#0b1220}
+#end h1{font-size:150px;font-weight:900;margin-top:50px;letter-spacing:-4px;position:static;width:auto}#end h1 span{color:__ACC__}
+#end p{font-size:50px;color:#b8c6e6;margin-top:24px;font-weight:600}#end .u{font-size:80px;font-weight:900;color:__ACC__;margin-top:80px}
 .ring{fill:none;stroke:#fff;stroke-width:4}
 </style></head><body>
-<div id="glow"><div class="g" id="g1" style="width:700px;height:700px;background:#ff7a2f"></div><div class="g" id="g2" style="width:800px;height:800px;background:#2a4cff"></div></div>
+<div id="glow"><div class="g" id="g1" style="width:700px;height:700px;background:__ACC__"></div><div class="g" id="g2" style="width:800px;height:800px;background:#2a4cff"></div></div>
 <div id="cap"></div>
 <div id="card"><div id="post">__BODY__</div></div>
-<div id="bot"><b>newstat.app</b><span>Free NBA stats, lineups and charts</span></div><div id="prog"><i></i></div>
-<div id="end"><div class="sq">N</div><h1>New<span>-Stat</span></h1><p>Free NBA stats, lineups and charts</p><div class="u">newstat.app</div></div>
+<div id="bot"><b>newstat.app</b><span>__TAG__</span></div><div id="prog"><i></i></div>
+<div id="end"><div class="sq">N</div><h1>New<span>-Stat</span></h1><p>__TAG__</p><div class="u">newstat.app</div></div>
 <script>
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const eo=x=>1-Math.pow(1-clamp(x),3),eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},eb=x=>{x=clamp(x);const c=2.70158;return 1+c*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2)};
@@ -99,7 +102,7 @@ function render(t){
   // highlights + caption
   let active=null;targets.forEach((g,i)=>{const a=g.t0,b=g.t0+SEG-.1;if(t>=a&&t<b)active=g;
     if(rings[i]){const k=clamp((t-a)/(SEG));rings[i].style.opacity=(t>=a&&t<b)?1:0;const p=((t-a)*1.4)%1;rings[i].setAttribute('r',(CH.querySelector('image')?30:12)+22*p);rings[i].style.opacity=(t>=a&&t<b)?(1-p):0;g.c.style.transform=`scale(${(t>=a&&t<b)?1.5:1})`}
-    if(g.row){g.row.style.boxShadow=(t>=a&&t<b)?'0 0 0 4px #ff7a2f,0 0 50px rgba(255,122,47,.7)':'none'}});
+    if(g.row){g.row.style.boxShadow=(t>=a&&t<b)?'0 0 0 4px __ACC__,0 0 50px rgba(__ACCRGB__,.7)':'none'}});
   if(active){const k=eb((t-active.t0)/.4);cap.innerHTML=`<div class="a">${CH?'LOOK AT':'#'+(targets.indexOf(active)+1)}</div><div class="b" style="transform:scale(${.6+.4*k});opacity:${clamp((t-active.t0)/.15)}">${active.name}</div>${active.stat?`<div class="c" style="opacity:${clamp((t-active.t0-.3)/.25)}">${active.stat.replace(/</g,'&lt;')}</div>`:''}${active.why?`<div class="d" style="opacity:${clamp((t-active.t0-.9)/.4)}">${active.why.replace(/</g,'&lt;')}</div>`:''}`}
   else if(t<T.intro+T.reveal){cap.innerHTML=`<div class="a">DAILY NEW-STAT</div><div class="b" style="font-size:60px;opacity:${clamp((t-.3)/.3)}">${CH?'Zoom in 👇':'Today\'s numbers'}</div>`}
   else if(inTake){cap.innerHTML=`<div class="a">THE TAKEAWAY</div>`}
@@ -152,11 +155,11 @@ if(FW){
     const sh=clamp(v/1800,0,1)*7;
     post.style.transform=`translate(${Math.sin(t*95)*sh}px,${Math.cos(t*83)*sh}px)`;
     // highlight hot rows
-    hot.forEach((r,i)=>{const a=i?tH2+1.0:tH1+1.0,b=i?tS:tH2;r.style.boxShadow=(t>=a&&t<b)?'0 0 0 4px #ff7a2f,0 0 50px rgba(255,122,47,.7)':'none'});
+    hot.forEach((r,i)=>{const a=i?tH2+1.0:tH1+1.0,b=i?tS:tH2;r.style.boxShadow=(t>=a&&t<b)?'0 0 0 4px __ACC__,0 0 50px rgba(__ACCRGB__,.7)':'none'});
     let h='';
     if(t<T.intro+T.reveal)h=`<div class="a">DAILY NEW-STAT</div><div class="b" style="font-size:60px;opacity:${clamp((t-.3)/.3)}">Best defense in the league</div>`;
     else if(t<tW)h=`<div class="a">#1 DEFENSE</div><div class="b">${FW.dataset.top}</div><div class="c">Now watch how far down it goes</div>`;
-    else if(t<tB-.05){const z=Math.sin(Math.PI*clamp((t-tW)/dW));h=`<div class="b" style="font-size:${84+30*z}px;color:#ff7a2f;letter-spacing:.02em;transform:scaleX(${1+.15*z})">WHOOOOOOSH</div>`}
+    else if(t<tB-.05){const z=Math.sin(Math.PI*clamp((t-tW)/dW));h=`<div class="b" style="font-size:${84+30*z}px;color:__ACC__;letter-spacing:.02em;transform:scaleX(${1+.15*z})">WHOOOOOOSH</div>`}
     else if(t<tH1)h=`<div class="a">ALL THE WAY DOWN</div><div class="b">${FW.dataset.bot}</div><div class="c">${FW.dataset.bc}</div>`;
     else if(t<tS){const i=t<tH2?0:1,r=hot[i],a=i?tH2+1.0:tH1+1.0;h=`<div class="a">${r.dataset.hot==='A'?'OFFENSE FIRST':'DEFENSE FIRST'}</div><div class="b" style="transform:scale(${.6+.4*eb((t-a)/.4)})">${r.dataset.name}</div><div class="c">${r.dataset.c}</div><div class="d">${r.dataset.d}</div>`}
     else if(t>=tTake2-.2)h=`<div class="a">THE TAKEAWAY</div>`;
@@ -180,7 +183,8 @@ def build_stage():
     bg = re.search(r"body\{[^}]*?background:([^;}]+(?:\([^)]*\))?[^;}]*)", css)
     bgv = bg.group(1) if bg else "linear-gradient(#0b1220,#142241)"
     css = css.replace("body{", "#post{", 1)
-    return STAGE.replace("__BG__", bgv).replace("__CSS__", css).replace("__BODY__", body)
+    h = ACC.lstrip("#"); rgb = ",".join(str(int(h[i:i+2], 16)) for i in (0, 2, 4))
+    return STAGE.replace("__ACCRGB__", rgb).replace("__ACC__", ACC).replace("__TAG__", TAG).replace("__BG__", bgv).replace("__CSS__", css).replace("__BODY__", body)
 
 # ---------------- music ----------------
 SR = 44100
@@ -268,13 +272,15 @@ def main():
         ff.stdin.close(); ff.wait(); b.close()
     make_music(total, events, "_music.wav")
     ds = datetime.now(timezone.utc).date().isoformat()
-    out = f"posts/{ds}.mp4"
+    out = VID_OUT or f"posts/{ds}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "_silent.mp4", "-i", "_music.wav", "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "128k", "-t", f"{total:.2f}", "-movflags", "+faststart", out], check=True)
-    import shutil; shutil.copyfile(out, "posts/latest.mp4")
+    import shutil
+    if not VID_OUT: shutil.copyfile(out, "posts/latest.mp4")
     for f in ("_silent.mp4", "_music.wav", "_stage.html"):
         try: os.remove(f)
         except OSError: pass
+    if VID_OUT: return
     try:
         hist = json.load(open("posts/index.json"))
         for h in hist:

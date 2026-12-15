@@ -36,10 +36,11 @@ net=sorted(qb,key=lambda q:-(q["td"]-q["it"])); best=set(q["n"] for q in net[:4]
 for q in qb:
     c="#34d399" if q["n"] in set(x["n"] for x in net[:4]) else "#f87171" if q["n"] in set(x["n"] for x in net[-3:]) else "#3b9cff"
     r=7+(q["A"]-300)/ (max(x["A"] for x in qb)-300)*8
-    o.append(f'<circle cx="{sx(q["td"]):.0f}" cy="{sy(q["it"]):.0f}" r="{r:.0f}" fill="{c}" fill-opacity=".85" stroke="#0b1220" stroke-width="2"/>')
+    dt = f' data-t="{html.escape(q["ln"])}"' if q["n"] in best else ""
+    o.append(f'<circle cx="{sx(q["td"]):.0f}" cy="{sy(q["it"]):.0f}" r="{r:.0f}" fill="{c}" fill-opacity=".85" stroke="#0b1220" stroke-width="2"{dt}/>')
     if q["n"] in best:
         left = sx(q["td"]) > W-170; dy = 28 if q["ln"] == "Goff" else 7
-        o.append(f'<text x="{sx(q["td"])+(-r-6 if left else r+6):.0f}" y="{sy(q["it"])+dy:.0f}" fill="#e9eef7" font-size="22" font-weight="800" text-anchor="{"end" if left else "start"}">{html.escape(q["ln"])}</text>')
+        o.append(f'<text x="{sx(q["td"])+(-r-6 if left else r+6):.0f}" y="{sy(q["it"])+dy:.0f}" fill="#e9eef7" font-size="22" font-weight="800" stroke="#0b1220" stroke-width="5" paint-order="stroke" text-anchor="{"end" if left else "start"}">{html.escape(q["ln"])}</text>')
 o.append("</svg>")
 top=net[0]; bot=net[-1]
 take=(f'{top["n"]} has {top["T"]:.0f} TD to {top["I"]:.0f} INT ({top["td"]:.1f}% vs {top["it"]:.1f}% per attempt). At the other end, {bot["n"]} has {bot["T"]:.0f} TD and {bot["I"]:.0f} INT. League QB average: {ax:.1f}% TD, {ay:.1f}% INT.')
@@ -57,9 +58,11 @@ h1{position:absolute;left:60px;top:84px;font-size:64px;line-height:1.02;font-wei
 .v{font-size:44px;font-weight:900;color:#34d399;text-align:right;flex:none;margin-left:18px}.v small{display:block;font-size:18px;color:#8995ad;font-weight:600;margin-top:-2px}
 .take{position:absolute;left:60px;right:60px;top:1130px;height:130px;border-radius:20px;background:rgba(59,156,255,.14);border:2px solid #3b9cff;padding:18px 24px;font-size:27px;font-weight:700;line-height:1.28;display:flex;align-items:center}.take i{color:#3b9cff;font-style:normal;font-weight:900;margin-right:10px}
 .ft{position:absolute;left:60px;right:60px;bottom:36px;display:flex;justify-content:space-between;align-items:flex-end;color:#8995ad;font-size:21px;font-weight:600}.ft b{color:#3b9cff;font-size:28px;font-weight:800}'''
+calls = [dict(label=q["ln"], name=q["n"], stat=f'{q["T"]:.0f} TD, {q["I"]:.0f} INT', why=w) for q, w in
+         ((net[0], "The best TD-to-INT rate of any QB with 300+ attempts."), (net[1], "Right behind: huge touchdown numbers with very few picks."), (net[-1], "The other end: more interceptions than touchdowns."))]
 doc = (f'<!doctype html><meta charset=utf-8><style>{css}</style><div class=bar></div><div class=brand>NEW-STAT · NFL</div><h1>Which QBs score big<br>without turning it over?</h1>'
        f'<div class=sub>300+ attempts · green = best TD-minus-INT rate, red = worst</div><div class=chart>{"".join(o)}</div>'
-       f'<div class=take><div><i>TAKEAWAY</i>{html.escape(take)}</div></div><div class=ft><span>Stats: ESPN · 2026 regular season · dot size = attempts</span><b>newstat.app/nfl</b></div>')
+       f'<div class=take><div><i>TAKEAWAY</i>{html.escape(take)}</div></div><script id="calls" type="application/json">{json.dumps(calls)}</script><div class=ft><span>Stats: ESPN · 2026 regular season · dot size = attempts</span><b>newstat.app/nfl</b></div>')
 open("/tmp/_nfl.html", "w").write(doc)
 from playwright.sync_api import sync_playwright
 out = f"posts/nfl-{ds}.png"
