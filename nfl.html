@@ -697,9 +697,9 @@ const FN_GP = [["400-yard passing games", [["passingYards", "ge", 400]]], ["200-
 const FN_DEF = [{ stat: "receiving.receptions", op: "ge", val: 80 }, { stat: "receiving.receivingYards", op: "ge", val: 1000 }];
 const FN_DEFG = [{ stat: "passingYards", op: "ge", val: 300 }, { stat: "passingTouchdowns", op: "ge", val: 3 }];
 let FN = null;
-function fnInit() { if (!FN) { FN = Object.assign({ rows: FN_DEF.map(r => ({ ...r })), scope: null, since: 2015, pos: "ALL", gp: null, key: null, dir: "desc" }, LS.get("nflFinder3", {})); FN.token = 0; FN.timer = null; } }
+function fnInit() { if (!FN) { FN = Object.assign({ rows: FN_DEF.map(r => ({ ...r })), scope: null, since: 2015, pos: "ALL", gp: null, key: null, dir: "desc", pg: false }, LS.get("nflFinder3", {})); FN.token = 0; FN.timer = null; } }
 const FN_ASK = [[/passer rating|qb rating|quarterback rating/, "passing.QBRating", "QBRating"], [/completion (percent|percentage|%|pct)/, "passing.completionPct", null], [/passing (touchdowns?|tds?)|touchdown passes|td passes/, "passing.passingTouchdowns", "passingTouchdowns"], [/rushing (touchdowns?|tds?)/, "rushing.rushingTouchdowns", "rushingTouchdowns"], [/receiving (touchdowns?|tds?)/, "receiving.receivingTouchdowns", "receivingTouchdowns"], [/passing yards?|pass yards?|passing yds/, "passing.passingYards", "passingYards"], [/rushing yards?|rush yards?|yards rushing|rushing yds/, "rushing.rushingYards", "rushingYards"], [/receiving yards?|rec yards?|yards receiving|receiving yds/, "receiving.receivingYards", "receivingYards"], [/yards per carry|ypc/, "rushing.yardsPerRushAttempt", null], [/interceptions? thrown|picks thrown/, "passing.interceptions", "interceptions"], [/interceptions?|picks/, "defensiveinterceptions.interceptions", "interceptions"], [/completions?/, "passing.completions", "completions"], [/carries|rushing attempts/, "rushing.rushingAttempts", "rushingAttempts"], [/receptions?|catches|catch(es)?\b/, "receiving.receptions", "receptions"], [/targets?/, "receiving.receivingTargets", "receivingTargets"], [/sacks?/, "defensive.sacks", "sacks"], [/tackles?/, "defensive.totalTackles", "totalTackles"], [/passes defended|pass breakups/, "defensive.passesDefended", "passesDefended"], [/field goals?/, "kicking.fieldGoalsMade", "fieldGoalsMade"], [/fantasy|ppr/, "fantasy.PPRPoints", "fantasyPPR"], [/touchdowns?|tds\b/, "scoring.totalTouchdowns", null]];
-function fnSaveable() { LS.set("nflFinder3", { rows: FN.rows, scope: FN.scope, since: FN.since, pos: FN.pos }); }
+function fnSaveable() { LS.set("nflFinder3", { rows: FN.rows, scope: FN.scope, since: FN.since, pos: FN.pos, pg: FN.pg }); }
 function fnStatLabel(k) { return FN.scope === "games" ? glLabel(k) : (SBY[k] ? SBY[k].full : k); }
 function fnStatOpts(cur) {
   if (FN.scope === "games") return FN_GAME.map(k => `<option value="${k}"${k === cur ? " selected" : ""}>${esc(glLabel(k))}</option>`).join("");
@@ -722,6 +722,7 @@ function fnRender() {
 }
 function fnUI() {
   const g = FN.scope === "games"; $("xSinceF").hidden = !["since", "chg"].includes(FN.scope); $("xGPField").hidden = g; $("xPosF").hidden = false;
+  $("xPgF").hidden = g || FN.scope === "chg"; $("xPgHint").hidden = !(FN.pg && !g && FN.scope !== "chg"); $("xPg").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.pg === "1") === !!FN.pg));
   $("xSince").value = FN.since; $("xScope").value = FN.scope; $("xPos").value = FN.pos; $("xGP").value = FN.gp == null ? (FN.scope === "current" ? 1 : 8) : FN.gp;
 }
 function fnQueue() { clearTimeout(FN.timer); FN.timer = setTimeout(fnRun, 160); }
@@ -733,9 +734,10 @@ function rFinder() {
   <div class="panel pad"><div class="filters" style="padding:0;margin-bottom:14px"><div class="field grow"><label for="xScope">Look in</label><select class="control" id="xScope">${fnScopeOpts()}</select></div>
   <div class="field" id="xSinceF" hidden><label for="xSince">Year</label><input class="control" id="xSince" inputmode="numeric" maxlength="4" placeholder="e.g. 2015" style="max-width:110px" autocomplete="off"></div>
   <div class="field" id="xPosF"><label for="xPos">Position</label><select class="control" id="xPos">${GKEYS.map(k => `<option value="${k}">${k === "ALL" ? "All positions" : k}</option>`).join("")}</select></div>
+  <div class="field" id="xPgF"><label>Values</label><div class="seg" id="xPg"><button type="button" data-pg="0">Totals</button><button type="button" data-pg="1">Per game</button></div></div>
   <div class="field small" id="xGPField"><label for="xGP">Min games</label><input class="control" id="xGP" type="number" min="0" value="1"></div></div>
   <div class="field" style="margin-bottom:12px"><label for="xAsk">Or just type what you want</label><div style="display:flex;gap:8px"><input class="control" id="xAsk" style="flex:1" placeholder="e.g. 1,000 rushing yards and 10 touchdowns, or 100 catches and 1,200 receiving yards" autocomplete="off"><button class="btn sm primary" id="xAskGo" type="button">Find</button></div><div class="dim" id="xAskMsg" style="font-size:12.5px;margin-top:4px"></div></div>
-  <div id="xRows"></div><div class="fbar"><button class="btn sm primary" id="xAdd">+ Add a stat</button><button class="btn sm ghost" id="xClear">Reset</button><span class="dim" style="font-size:12.5px">Try:</span><span class="chips" id="xPresets" style="margin:0"></span></div></div>
+  <div class="fnote" id="xPgHint" hidden style="margin-bottom:10px">Per game is on, so type per-game numbers, like 80 rushing yards or 7 catches. Rates like completion % and passer rating stay the same.</div><div id="xRows"></div><div class="fbar"><button class="btn sm primary" id="xAdd">+ Add a stat</button><button class="btn sm ghost" id="xClear">Reset</button><span class="dim" style="font-size:12.5px">Try:</span><span class="chips" id="xPresets" style="margin:0"></span></div></div>
   <div class="panel" style="margin-top:14px"><div class="tablebar"><div class="count" id="xCount"></div></div><div id="xNote" class="fnote" hidden></div><div class="scroller"><table id="xTbl"></table></div></div>`;
   fnUI(); fnRender();
   $("xRows").addEventListener("input", e => { const row = e.target.closest(".crit"); if (!row || !e.target.classList.contains("val")) return; FN.rows[+row.dataset.i].val = e.target.value === "" ? "" : Number(e.target.value); fnQueue(); });
@@ -745,6 +747,7 @@ function rFinder() {
   $("xClear").onclick = () => { FN.rows = (FN.scope === "games" ? FN_DEFG : FN_DEF).map(r => ({ ...r })); FN.key = null; fnRender(); fnQueue(); };
   $("xPresets").onclick = e => { const b = e.target.closest("[data-preset]"); if (!b) return; FN.rows = (FN.scope === "games" ? FN_GP : FN_SP)[+b.dataset.preset][1].map(([stat, op, val]) => ({ stat, op, val })); FN.key = null; fnRender(); fnQueue(); };
   $("xScope").onchange = e => { FN.scope = e.target.value; FN.gp = null; FN.key = null; FN.rows = FN.rows.map(r => ({ ...r })); if (FN.scope === "games" ? !FN.rows.every(r => FN_GAME.includes(r.stat)) : !FN.rows.every(r => SBY[r.stat])) FN.rows = (FN.scope === "games" ? FN_DEFG : FN_DEF).map(r => ({ ...r })); fnUI(); fnRender(); fnQueue(); };
+  $("xPg").onclick = e => { const b = e.target.closest("[data-pg]"); if (!b) return; FN.pg = b.dataset.pg === "1"; FN.key = null; fnUI(); fnRender(); fnQueue(); };
   $("xSince").onchange = e => { const y = parseInt(e.target.value, 10); if (y >= 2002 && y <= LIVE_Y) { FN.since = y; fnQueue(); } else e.target.value = FN.since; };
   $("xPos").onchange = e => { FN.pos = e.target.value; fnQueue(); }; $("xGP").oninput = e => { FN.gp = e.target.value === "" ? 0 : +e.target.value; fnQueue(); };
   $("xTbl").onclick = e => { const t = e.target.closest("th[data-key]"); if (!t) return; const k = t.dataset.key; if (FN.key === k) FN.dir = FN.dir === "desc" ? "asc" : "desc"; else { FN.key = k; FN.dir = ["PLAYER", "TEAM", "SEASON", "OPP", "RES", "POS"].includes(k) ? "asc" : "desc"; } fnRun(); };
@@ -761,26 +764,26 @@ function fnAsk(text) {
 }
 async function fnRun() {
   if (!$("xTbl") || !$("v-finder").classList.contains("on") && location.hash.replace("#", "").split("=")[0] !== "finder") return;
-  const token = ++FN.token, crit = fnRows(); fnSaveable();
+  const token = ++FN.token, crit = fnRows(), chg0 = FN.scope === "chg"; fnSaveable();
   if (!crit.length) { $("xCount").textContent = "Add at least one stat and a number to start."; $("xTbl").innerHTML = ""; $("xNote").hidden = true; return; }
   if (FN.scope === "games") return fnGames(token, crit);
   $("xCount").textContent = "Loading…"; let ds;
   try { ds = await datasetFor(FN.scope, FN.since, (i, n) => { if (token === FN.token) $("xCount").textContent = `Loading seasons… ${i} of ${n}`; }); } catch (e) { if (token === FN.token) { $("xCount").textContent = "Couldn't load that data. Try another choice, or refresh the page."; $("xTbl").innerHTML = ""; } return; }
   if (token !== FN.token) return;
   if (crit.some(c => c.stat.startsWith("custom.")) && FORM.length && typeof math !== "undefined") { const vars = fVars(), names = Object.keys(vars), compiled = {}; FORM.forEach(f => { try { compiled[f.name] = math.compile(f.expr); } catch (e) {} }); calcCustom(ds, vars, names, compiled, FORM.map(f => f.name)); }
-  const gp = FN.gp == null ? (FN.scope === "current" ? 1 : 8) : FN.gp, all = FN.scope === "all", chg = FN.scope === "chg";
-  const pool = ds.players.filter(p => inPos(p, FN.pos) && (chg || gpOf(p) >= gp) && crit.every(c => sval(p, c.stat) != null));
-  let hits = pool.filter(p => crit.every(c => fnPass(sval(p, c.stat), c))), closest = false;
-  if (!hits.length && pool.length) { closest = true; hits = pool.map(p => ({ p, d: crit.reduce((a, c) => a + fnMiss(sval(p, c.stat), c), 0) })).sort((a, b) => a.d - b.d).slice(0, 10).map(x => x.p); }
+  const pg = !!FN.pg && !chg0, gp = FN.gp == null ? (FN.scope === "current" ? 1 : 8) : FN.gp, all = FN.scope === "all", chg = FN.scope === "chg";
+  const pool = ds.players.filter(p => inPos(p, FN.pos) && (chg || gpOf(p) >= gp) && crit.every(c => sval(p, c.stat, pg) != null));
+  let hits = pool.filter(p => crit.every(c => fnPass(sval(p, c.stat, pg), c))), closest = false;
+  if (!hits.length && pool.length) { closest = true; hits = pool.map(p => ({ p, d: crit.reduce((a, c) => a + fnMiss(sval(p, c.stat, pg), c), 0) })).sort((a, b) => a.d - b.d).slice(0, 10).map(x => x.p); }
   const stats = [...new Set(crit.map(c => c.stat))], ok = [...stats, "PLAYER", "TEAM", "SEASON", "POS", "GP"];
   if (!FN.key || !ok.includes(FN.key)) { FN.key = stats[0]; FN.dir = crit[0].op === "le" ? "asc" : "desc"; }
-  const key = FN.key, m = FN.dir === "asc" ? 1 : -1, text = ["PLAYER", "TEAM", "SEASON", "POS"].includes(key), val = (p, k) => k === "PLAYER" ? p.name : k === "TEAM" ? p.team : k === "SEASON" ? p.season : k === "POS" ? p.pos : k === "GP" ? gpOf(p) : sval(p, k);
+  const key = FN.key, m = FN.dir === "asc" ? 1 : -1, text = ["PLAYER", "TEAM", "SEASON", "POS"].includes(key), val = (p, k) => k === "PLAYER" ? p.name : k === "TEAM" ? p.team : k === "SEASON" ? p.season : k === "POS" ? p.pos : k === "GP" ? gpOf(p) : sval(p, k, pg);
   hits = hits.slice().sort((a, b) => { const x = val(a, key), y = val(b, key); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (text ? String(x).localeCompare(String(y)) : x - y) * m; });
   const th = (k, cls, t, title) => `<th class="${cls}${key === k ? " sorted" : ""}${k.startsWith("custom.") ? " custom" : ""}" data-key="${esc(k)}" title="${esc(title || "")}">${esc(t)}${key === k ? (FN.dir === "asc" ? " ▲" : " ▼") : ""}</th>`;
   const LIMIT = 500, shown = hits.slice(0, LIMIT);
   let html = `<thead><tr><th class="rank stick1">#</th>${th("PLAYER", "left stick2", "Player")}${all ? th("SEASON", "left", "Season") : ""}${th("TEAM", "left", "Team")}${th("POS", "", "POS")}${th("GP", "", "GP")}${stats.map(k => th(k, "", SBY[k].label, SBY[k].full)).join("")}</tr></thead><tbody>`;
   if (!shown.length) html += `<tr><td colspan="${stats.length + 5 + (all ? 1 : 0)}" class="empty">Nobody has numbers for all of these stats here. Try another stat or a different place to look.</td></tr>`;
-  html += shown.map((p, i) => `<tr><td class="rank stick1">${i + 1}</td><td class="left pname stick2"><a href="#player=${p.id}">${esc(p.name)}</a></td>${all ? `<td class="left">${p.season}</td>` : ""}<td class="left">${esc(p.team)}</td><td>${esc(p.pos)}</td><td>${gpOf(p)}</td>${stats.map(k => { const cr = crit.filter(x => x.stat === k); return `<td class="${k === key ? "sorted" : ""}${cr.length ? (cr.every(x => fnPass(sval(p, k), x)) ? " ok" : " miss") : ""}">${f1(sval(p, k))}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+  html += shown.map((p, i) => `<tr><td class="rank stick1">${i + 1}</td><td class="left pname stick2"><a href="#player=${p.id}">${esc(p.name)}</a></td>${all ? `<td class="left">${p.season}</td>` : ""}<td class="left">${esc(p.team)}</td><td>${esc(p.pos)}</td><td>${gpOf(p)}</td>${stats.map(k => { const cr = crit.filter(x => x.stat === k); return `<td class="${k === key ? "sorted" : ""}${cr.length ? (cr.every(x => fnPass(sval(p, k, pg), x)) ? " ok" : " miss") : ""}">${fmt(sval(p, k, pg), pg)}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
   $("xTbl").innerHTML = html;
   const where = all ? "across every season" : FN.scope === "career" ? "in career totals" : FN.scope === "current" ? "this season" : FN.scope === "since" ? `since ${FN.since}` : chg ? `with this change since ${FN.since}` : "in " + $("xScope").selectedOptions[0].textContent, unit = all ? "player-seasons" : "players";
   if (closest) { $("xCount").innerHTML = `<b>0</b> ${unit} hit all of these ${where}`; $("xNote").hidden = false; $("xNote").textContent = "Nobody matches every number, so here are the 10 closest. Green numbers hit your target."; }
