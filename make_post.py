@@ -605,7 +605,8 @@ def ch_hustle():
     CALLS.clear()
     A = json.load(open("data/adv/2027.json")); ci = {c: i for i, c in enumerate(A["cols"])}
     comps = [("Steals", "STL", None, "#ff7a2f"), ("Blocks", "BLK", None, "#facc15"), ("Deflections", "DEFLECTIONS", "adv", "#38bdf8"),
-             ("Loose balls", "LOOSE_BALLS", "adv", "#34d399"), ("Charges", "CHARGES", "adv", "#f472b6")]
+             ("Loose balls", "LOOSE_BALLS", "adv", "#34d399"), ("Charges", "CHARGES", "adv", "#f472b6"),
+             ("Box outs", "BOX_OUTS", "adv", "#a3e635"), ("Contested shots", "CONTESTED", "adv", "#fb7185"), ("Screen assists", "SCREEN_AST", "adv", "#e5e7eb")]
     rows = []
     for q in qual:
         a = A["p"].get(str(q["ID"]))
@@ -617,15 +618,16 @@ def ch_hustle():
         rows.append((sum(parts), parts, q))
     rows.sort(key=lambda r: -r[0]); top = rows[:10]
     avg = sum(r[0] for r in rows) / len(rows)
-    W, H = 960, 790; lx, bw = 250, 600; mx = top[0][0]
+    W, H = 960, 790; lx, bw = 250, 560; mx = top[0][0]
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter,Helvetica,Arial,sans-serif">']
-    xo = lx
+    xo, yo = 0, 4
     for lab, k, src, col in comps:
-        o.append(f'<rect x="{xo}" y="4" width="18" height="18" rx="4" fill="{col}"/><text x="{xo+26}" y="20" fill="#e9eef7" font-size="20" font-weight="700">{lab}</text>')
+        if xo + 26 + len(lab) * 11 > W and yo == 4: xo, yo = 0, 34
+        o.append(f'<rect x="{xo}" y="{yo}" width="18" height="18" rx="4" fill="{col}"/><text x="{xo+26}" y="{yo+16}" fill="#e9eef7" font-size="20" font-weight="700">{lab}</text>')
         xo += 26 + len(lab) * 11 + 22
-    rh = 70
+    rh = 66
     for i, (tot, parts, q) in enumerate(top):
-        y = 48 + i * rh
+        y = 74 + i * rh
         o.append(f'<text x="0" y="{y+40}" fill="#8995ad" font-size="30" font-weight="900">{i+1}</text>')
         o.append(f'<text x="{lx-14}" y="{y+26}" fill="#e9eef7" font-size="26" font-weight="800" text-anchor="end">{html.escape(last(q))}</text><text x="{lx-14}" y="{y+50}" fill="#8995ad" font-size="19" font-weight="600" text-anchor="end">{html.escape(q["TEAM"])}</text>')
         x = lx
@@ -635,13 +637,13 @@ def ch_hustle():
             x += w
         o.append(f'<text x="{x+12:.0f}" y="{y+40}" fill="#34d399" font-size="34" font-weight="900">{tot:.1f}</text>')
     ax = lx + bw * avg / mx
-    o.append(f'<line x1="{ax:.0f}" x2="{ax:.0f}" y1="40" y2="{48+10*rh}" stroke="#e9eef7" stroke-width="3" stroke-dasharray="6 6"/><text x="{ax+8:.0f}" y="{48+10*rh+22}" fill="#e9eef7" font-size="20" font-weight="700">league avg {avg:.1f}</text>')
+    o.append(f'<line x1="{ax:.0f}" x2="{ax:.0f}" y1="64" y2="{74+10*rh}" stroke="#e9eef7" stroke-width="3" stroke-dasharray="6 6"/><text x="{ax+8:.0f}" y="{74+10*rh+22}" fill="#e9eef7" font-size="20" font-weight="700">league avg {avg:.1f}</text>')
     o.append("</svg>")
     w1, w2 = top[0], top[1]
     big = max(zip([c[0] for c in comps], w1[1]), key=lambda z: z[1])
-    take = (f'{last(w1[2])} makes {w1[0]:.1f} hustle plays a game (steals, blocks, deflections, loose balls and charges), {w1[0]/avg:.1f}x the average qualified player. '
+    take = (f'{last(w1[2])} makes {w1[0]:.1f} hustle plays a game (steals, blocks, deflections, loose balls, charges, box outs, contested shots and screen assists), {w1[0]/avg:.1f}x the average qualified player. '
             f'Most of it is {big[0].lower()}: {big[1]:.1f} a game. {last(w2[2])} is next at {w2[0]:.1f}.')
-    return ("Who makes the most<br>hustle plays?", "Steals + blocks + deflections + loose balls + charges, per game", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
+    return ("Who makes the most<br>hustle plays?", "All 8 hustle stats added together, per game", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
 
 
 CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies, ch_pies, ch_hustle]
