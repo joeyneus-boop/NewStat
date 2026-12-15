@@ -366,6 +366,8 @@ select.pill{appearance:none;-webkit-appearance:none;cursor:pointer;font:inherit;
   .at-rk { width: 24px; text-align: center; font-weight: 800; opacity: .6; } .at-av.sm { width: 44px; height: 44px; flex: none; margin: 0; } .at-nm { flex: 1; min-width: 0; position: relative; } .at-nm b { display: block; font-size: 15px; } .at-nm small { display: block; font-size: 11px; opacity: .65; margin-bottom: 4px; }
   .at-nm i { display: block; height: 4px; border-radius: 2px; background: var(--accent, #3b9cff); opacity: .85; } .at-row em { font-style: normal; font-weight: 900; font-size: 18px; flex: none; }
   a.plink{color:inherit;text-decoration:none}
+  @media (max-width: 900px) { .topbar .wrap { gap: 10px; } .lg { flex: none; } }
+  @media (max-width: 560px) { .wrap { padding: 0 12px; } .topbar .wrap { gap: 8px; } .brand { font-size: 0; gap: 0; } .brand .logo { margin: 0; } .curtab { display: none; } #seasonSel { max-width: 118px; min-width: 0; font-size: 13px; padding-left: 8px; padding-right: 8px; } #sinceYr { width: 62px !important; } .iconbtn { flex: none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.2/lib/browser/math.js"></script>
 </head>
@@ -1227,7 +1229,7 @@ function scCard(g) {
   return `<button class="sc-g ${live ? "live" : ""}" data-g="${esc(g.id)}" type="button"><div class="sc-st"><span>${live ? "● LIVE" : esc(when)}</span><span>${live ? esc(g.detail) : ""}</span></div>${row(a, fin && a.win === false)}${row(h, fin && h.win === false)}</button>`;
 }
 async function scGames() {
-  const body = $("scBody"), gs = () => GM.games.filter(g => g.wk === SC.wk).sort((a, b) => a.date.localeCompare(b.date));
+  const body = $("scBody"), gs = () => GM.games.filter(g => g.wk === SC.wk).sort((a, b) => (b.state === "in") - (a.state === "in") || a.date.localeCompare(b.date));
   const draw = () => { body.innerHTML = `<div class="sc-date"><button class="btn sm" id="scPrev" type="button">←</button><b>Week ${SC.wk}</b><button class="btn sm" id="scNext" type="button">→</button><button class="btn sm" id="scNow" type="button">This week</button></div><div id="scList" class="sc-list">${gs().map(scCard).join("") || '<p class="rk-note">No games.</p>'}</div><div id="scBox" ${SC.open ? "" : "hidden"}></div><div id="scWatch" style="margin-top:18px"></div>`;
     $("scPrev").onclick = () => { SC.wk = Math.max(1, SC.wk - 1); SC.open = null; scGames(); }; $("scNext").onclick = () => { SC.wk = Math.min(18, SC.wk + 1); SC.open = null; scGames(); }; $("scNow").onclick = () => { SC.wk = curWeek(); SC.open = null; scGames(); };
     body.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { SC.open = b.dataset.g; SC.bxD = null; SC.bxTeam = 0; draw(); scBox(); window.scrollTo({ top: $("scBox").offsetTop - 70, behavior: "smooth" }); }); };
