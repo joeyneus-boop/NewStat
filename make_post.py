@@ -604,53 +604,62 @@ def ch_pies():
 def ch_hustle():
     CALLS.clear()
     A = json.load(open("data/adv/2027.json")); ci = {c: i for i, c in enumerate(A["cols"])}
-    comps = [("Steals", "STL", None, "#ff7a2f"), ("Blocks", "BLK", None, "#facc15"), ("Deflections", "DEFLECTIONS", "adv", "#38bdf8"),
-             ("Loose balls", "LOOSE_BALLS", "adv", "#34d399"), ("Charges", "CHARGES", "adv", "#f472b6"),
-             ("Box outs", "BOX_OUTS", "adv", "#a3e635"), ("Contested shots", "CONTESTED", "adv", "#fb7185"), ("Screen assists", "SCREEN_AST", "adv", "#e5e7eb")]
+    g_ = lambda a, k: a[ci[k]] or 0
+    # (label, color, weight, per-game value)   Blocks are already inside contested shots, and steals are a kind of deflection, so each is counted once.
+    comps = [("Steals + deflections", "#38bdf8", 1, lambda q, a: q["STL"] + g_(a, "DEFLECTIONS")),
+             ("Contested shots + blocks", "#fb7185", 1, lambda q, a: g_(a, "CONTESTED")),
+             ("Loose balls", "#34d399", 1, lambda q, a: g_(a, "LOOSE_BALLS")),
+             ("Box outs", "#a3e635", 1, lambda q, a: g_(a, "BOX_OUTS")),
+             ("Screen assists", "#e5e7eb", 1, lambda q, a: g_(a, "SCREEN_AST")),
+             ("Charges (half weight)", "#f472b6", .5, lambda q, a: g_(a, "CHARGES"))]
+    def grp(q):   # three size groups: ESPN's "F" mixes wings and big men, so forwards who rebound like centers go with the bigs
+        if q["POS"] == "C" or (q["POS"] == "F" and q.get("REB40", 0) >= 9): return "bigs"
+        return "guards" if q["POS"] == "G" else "forwards"
     pool = []
     for q in qual:
         a = A["p"].get(str(q["ID"]))
         if not a: continue
-        pool.append((q, [(a[ci[k]] if src else q.get(k)) or 0 for lab, k, src, col in comps]))
-    n = len(comps)
-    grp = {}
-    for q, v in pool: grp.setdefault(q["POS"], []).append(v)
-    def pct(pos, i, x):   # percentile among qualified players at the same position (ties split)
-        col = [g[i] for g in grp[pos]]
-        return 100 * (sum(1 for c in col if c < x) + .5 * sum(1 for c in col if c == x)) / len(col)
+        pool.append((q, grp(q), [f(q, a) * 36 / q["MIN"] for _, _, _, f in comps]))   # per 36 minutes, so playing time does not decide it
+    import statistics as stt
+    ms = {}
+    for gname in {p[1] for p in pool}:
+        cols = [[v[i] for _, gg, v in pool if gg == gname] for i in range(len(comps))]
+        ms[gname] = [(stt.mean(c), stt.pstdev(c) or 1) for c in cols]
+    W_ = sum(c[2] for c in comps)
     rows = []
-    for q, v in pool:
-        parts = [pct(q["POS"], i, v[i]) / n for i in range(n)]   # every stat counts the same, ranked against players at the same position
-        rows.append((sum(parts), parts, q, v))
+    for q, gname, v in pool:
+        z = [max(-2.5, min(2.5, (v[i] - ms[gname][i][0]) / ms[gname][i][1])) for i in range(len(comps))]   # how far above his group's average, in standard deviations (capped), so the size of the gap counts
+        sc = [50 + 20 * zz for zz in z]
+        parts = [sc[i] * comps[i][2] / W_ for i in range(len(comps))]
+        rows.append((sum(parts), parts, q, gname))
     rows.sort(key=lambda r: -r[0]); top = rows[:10]
-    W, H = 960, 790; lx, bw = 250, 540; mx = 100
+    W, H = 960, 790; lx, bw = 250, 540; mx = max(100, top[0][0])
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter,Helvetica,Arial,sans-serif">']
     xo, yo = 0, 4
-    for lab, k, src, col in comps:
+    for lab, col, w_, _ in comps:
         if xo + 26 + len(lab) * 11 > W and yo == 4: xo, yo = 0, 34
         o.append(f'<rect x="{xo}" y="{yo}" width="18" height="18" rx="4" fill="{col}"/><text x="{xo+26}" y="{yo+16}" fill="#e9eef7" font-size="20" font-weight="700">{lab}</text>')
         xo += 26 + len(lab) * 11 + 22
     rh = 66
-    for i, (tot, parts, q, v) in enumerate(top):
+    for i, (tot, parts, q, gname) in enumerate(top):
         y = 74 + i * rh
         o.append(f'<text x="0" y="{y+40}" fill="#8995ad" font-size="30" font-weight="900">{i+1}</text>')
-        o.append(f'<text x="{lx-14}" y="{y+26}" fill="#e9eef7" font-size="{26 if len(last(q)) < 11 else 22}" font-weight="800" text-anchor="end">{html.escape(last(q))}</text><text x="{lx-14}" y="{y+50}" fill="#8995ad" font-size="19" font-weight="600" text-anchor="end">{html.escape(q["TEAM"])} · {q["POS"]}</text>')
+        o.append(f'<text x="{lx-14}" y="{y+26}" fill="#e9eef7" font-size="{26 if len(last(q)) < 11 else 22}" font-weight="800" text-anchor="end">{html.escape(last(q))}</text><text x="{lx-14}" y="{y+50}" fill="#8995ad" font-size="19" font-weight="600" text-anchor="end">{html.escape(q["TEAM"])} · {gname[:-1] if gname != "bigs" else "big"}</text>')
         x = lx
-        for (lab, k, src, col), pv in zip(comps, parts):
+        for (lab, col, w_, _), pv in zip(comps, parts):
             w = bw * pv / mx
             if w > 0: o.append(f'<rect x="{x:.1f}" y="{y+8}" width="{w:.1f}" height="44" fill="{col}"/>')
             x += w
         o.append(f'<text x="{x+12:.0f}" y="{y+40}" fill="#34d399" font-size="34" font-weight="900">{tot:.0f}</text>')
     ax = lx + bw * 50 / mx
-    o.append(f'<line x1="{ax:.0f}" x2="{ax:.0f}" y1="64" y2="{74+10*rh}" stroke="#e9eef7" stroke-width="3" stroke-dasharray="6 6"/><text x="{ax+8:.0f}" y="{74+10*rh+22}" fill="#e9eef7" font-size="20" font-weight="700">50 = average at his position</text>')
+    o.append(f'<line x1="{ax:.0f}" x2="{ax:.0f}" y1="64" y2="{74+10*rh}" stroke="#e9eef7" stroke-width="3" stroke-dasharray="6 6"/><text x="{ax+8:.0f}" y="{74+10*rh+22}" fill="#e9eef7" font-size="20" font-weight="700">50 = average for his size group</text>')
     o.append("</svg>")
-    w1, w2 = top[0], top[1]
-    big = max(zip([c[0] for c in comps], w1[1]), key=lambda z: z[1])
+    w1 = top[0]
     pc = {}
-    for r in top: pc[r[2]["POS"]] = pc.get(r[2]["POS"], 0) + 1
-    take = (f'{last(w1[2])} scores {w1[0]:.0f} out of 100, the best average rank across the 8 hustle stats among {({"G":"guards","F":"forwards","C":"centers"}).get(w1[2]["POS"], "players")}. Every stat counts equally and each player is ranked against others at his position, so size does not decide it. '
-            f'Top 10 by position: ' + ", ".join(f'{v} {k}' for k, v in sorted(pc.items(), key=lambda z: -z[1])) + ".")
-    return ("Who is the biggest<br>hustle player?", "Hustle Index: average rank in 8 hustle stats vs. his position (50 = average)", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
+    for r in top: pc[r[3]] = pc.get(r[3], 0) + 1
+    take = (f'{last(w1[2])} scores {w1[0]:.0f}: how far above his size group he is across six hustle categories, per 36 minutes. '
+            f'Compared by guards, forwards and bigs, so size and playing time do not decide it. Top 10: ' + ", ".join(f'{v} {k[:-1] if v == 1 else k}' for k, v in sorted(pc.items(), key=lambda z: -z[1])) + ".")
+    return ("Who is the biggest<br>hustle player?", "Hustle Index per 36 min vs. his size group (50 = average)", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
 
 
 CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies, ch_pies, ch_hustle]
