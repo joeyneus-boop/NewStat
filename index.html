@@ -758,6 +758,7 @@
       <div class="field"><label>Team</label><div id="fTeam"></div></div>
       <div class="field" id="posField" hidden><label>Position</label><div id="fPos"></div></div>
       <div class="field" id="draftField" hidden><label>Draft class</label><div id="fDraft"></div></div>
+      <div class="field"><label>Values</label><div class="seg" id="fTot"><button type="button" data-t="0">Per game</button><button type="button" data-t="1">Totals</button></div></div>
       <div class="field small"><label for="fGP">Min games</label><input class="control" id="fGP" type="number" min="0" value="1"></div>
       <div class="field small"><label for="fMPG">Min MPG</label><input class="control" id="fMPG" type="number" min="0" value="0"></div>
       <button class="btn ghost" id="fReset">Reset</button>
@@ -1342,6 +1343,8 @@ let formulas = [];      // [{name, expr}]
 let compiled = {};      // name -> compiled expression
 let hidden = new Set(DEFAULT_HIDDEN);
 let sortKey = "PTS", sortDir = "desc";
+let ldTot = false; try { ldTot = localStorage.getItem("leadersTot") === "1"; } catch (e) {}
+const fmtL = (k, v) => ldTot && typeof v === "number" && isFinite(v) && FINDER_TOT.has(k) ? (k.startsWith("DIST_MILES") || Math.abs(v) < 100 && !Number.isInteger(v) ? v.toFixed(1) : Math.round(v).toLocaleString()) : fmt(k, v);
 let previewDir = "desc";
 let editingName = null;
 let draftSeasonYear = null;
@@ -1473,7 +1476,7 @@ function wireMulti(id) {
 function baseRows() {
   const gp = Number($("fGP").value) || 0, mpg = Number($("fMPG").value) || 0;
   const teamAll = isAll("fTeam"), posAll = isAll("fPos"), draftAll = isAll("fDraft");
-  return players.filter(p => {
+  const rows = players.filter(p => {
     if (!teamAll && !multi.fTeam.selected.has(p.TEAM)) return false;
     if (!posAll) {
       const ps = (p.POS || "").split(/[-/ ]/).filter(Boolean);
@@ -1487,6 +1490,7 @@ function baseRows() {
     if ((p.MIN || 0) < mpg) return false;
     return true;
   });
+  return ldTot ? finderTotals(rows) : rows;
 }
 
 /* rank = position in the sorted group; players with the same value share a rank */
@@ -1541,7 +1545,7 @@ function renderCards(rows) {
     const rowsHtml = top.length ? top.map((p, i) => `
       <div class="lrow"><span class="lrank">${i + 1}</span>
         <span class="lplayer">${esc(p.PLAYER)}<small>${esc(p.TEAM)}</small></span>
-        <span class="lval">${fmt(k, p[k])}</span></div>`).join("") : `<div class="dim" style="padding:8px 0">${isCustom(k) ? "No data. Check this stat's formula." : "No players match"}</div>`;
+        <span class="lval">${fmtL(k, p[k])}</span></div>`).join("") : `<div class="dim" style="padding:8px 0">${isCustom(k) ? "No data. Check this stat's formula." : "No players match"}</div>`;
     return `<div class="panel lcard ${isCustom(k) ? "custom" : ""}">
       <div class="lhead"><span class="lname">${esc(label(k))}${isCustom(k) ? " ★" : ""}</span>
       <button class="lsort" data-sort="${esc(k)}" title="Sort the table by this stat">Sort table</button></div>${rowsHtml}</div>`;
@@ -1572,7 +1576,7 @@ function renderTable() {
     for (const c of cols) {
       const cls = [c === sortKey ? "sorted" : "", isCustom(c) ? "custom" : "", c === "POS" ? "left" : ""].join(" ");
       const v = p[c];
-      r += `<td class="${cls}">${c === "POS" ? esc(v || "–") : fmt(c, v)}</td>`;
+      r += `<td class="${cls}">${c === "POS" ? esc(v || "–") : fmtL(c, v)}</td>`;
     }
     out.push(r + "</tr>");
   });
@@ -4955,6 +4959,9 @@ $("themeBtn").onclick = () => {
 };
 
 ["fSearch","fGP","fMPG"].forEach(id => $(id).addEventListener("input", renderTable));
+function syncLdTot() { $("fTot").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.t === "1") === ldTot)); }
+$("fTot").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; ldTot = b.dataset.t === "1"; try { localStorage.setItem("leadersTot", ldTot ? "1" : "0"); } catch (x) {} syncLdTot(); renderTable(); });
+syncLdTot();
 $("fReset").onclick = () => {
   $("fSearch").value = ""; $("fGP").value = 1; $("fMPG").value = 0;
   Object.keys(multi).forEach(id => { multi[id].selected = new Set(multi[id].options.map(o => o.value)); syncMulti(id); });
