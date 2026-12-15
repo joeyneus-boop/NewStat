@@ -1,16 +1,6 @@
 [
  {
   "date": "2026-12-15",
-  "title": "Which QBs score big without turning it over?",
-  "key": "nflqb",
-  "pin": true,
-  "image": "posts/nfl-2026-12-15.png",
-  "long": "Which QBs score big without turning it over? 🏈📊\n\nEvery QB with 300+ attempts, TD rate vs interception rate. Best TD-minus-INT rate:\n1. Brock Purdy (SF) 29 TD, 5 INT\n2. Joe Burrow (CIN) 30 TD, 7 INT\n3. Jared Goff (DET) 24 TD, 5 INT\n4. C.J. Stroud (HOU) 26 TD, 6 INT\n5. Bryce Young (CAR) 26 TD, 7 INT\n\nBrock Purdy has 29 TD to 5 INT (8.2% vs 1.4% per attempt). At the other end, Daniel Jones has 7 TD and 13 INT. League QB average: 4.8% TD, 2.1% INT.\n\nWho is higher or lower than you expected? Tell us in the comments.\n\nSource: ESPN, 2026 season. Every NFL stat since 2002 at newstat.app/nfl (link in bio).",
-  "short": "Which QBs score big without turning it over? 🏈📊\n\nBrock Purdy has 29 TD to 5 INT (8.2% vs 1.4% per attempt). At the other end, Daniel Jones has 7 TD and 13 INT. League QB average: 4.8% TD, 2.1% INT.\n\nnewstat.app/nfl",
-  "video": "posts/nfl-2026-12-15.mp4"
- },
- {
-  "date": "2026-12-15",
   "title": "Who is the biggest hustle player?",
   "key": "hustle",
   "long": "Who is the biggest hustle player? 📊\n\nDaniels scores 85: how far above his size group he is across six hustle categories, per game. Compared by guards, forwards and bigs, so size does not decide it. Top 10: 4 guards, 3 forwards, 3 bigs.\n\nWho surprises you? Tell us in the comments.\n\nStats through 2026-12-15. Source: ESPN. Every stat, every season, at newstat.app (link in bio).",
@@ -113,6 +103,16 @@
   "video": "posts/2026-12-02.mp4"
  },
  {
+  "date": "2026-12-15",
+  "title": "Which QBs score big without turning it over?",
+  "key": "nfl-qb",
+  "league": "NFL",
+  "image": "posts/nfl-2026-12-15.png",
+  "long": "Which QBs score big without turning it over? 🏈📊\n\nTop 5 by TD-minus-INT rate:\n1. Brock Purdy (SF) 29 TD, 5 INT\n2. Joe Burrow (CIN) 30 TD, 7 INT\n3. Jared Goff (DET) 24 TD, 5 INT\n4. C.J. Stroud (HOU) 26 TD, 6 INT\n5. Bryce Young (CAR) 26 TD, 7 INT\n\nBrock Purdy has 29 TD, 5 INT (8.2% TD vs 1.4% INT per attempt). At the other end, Justin Herbert has 11 TD, 14 INT. QB average: 4.7% TD, 2.0% INT.\n\nWho is higher or lower than you expected? Tell us in the comments.\n\nSource: ESPN, 2026 season. Every NFL stat since 2002 at newstat.app/nfl (link in bio).",
+  "short": "Which QBs score big without turning it over? 🏈📊\n\nPurdy: 29 TD, 5 INT.\n\nnewstat.app/nfl",
+  "video": "posts/nfl-2026-12-15.mp4"
+ },
+ {
   "date": "2026-12-14",
   "title": "New: the NFL on New-Stat",
   "key": "nflpromo",
@@ -120,6 +120,7 @@
   "image": "posts/nfl-promo.png",
   "long": "The NFL on New-Stat: every stat, every season since 2002 🏈\n\nSearch it your way:\n🔎 Every 1,000-yard rushing season, ever\n🎯 Every 400-yard passing game since 2002\n🔥 The longest 100-yard receiving streaks (Calvin Johnson had 8 straight in 2012)\n📈 Is your guy hot or cold? Compare any stretch to his whole career\n🧮 Invent your own stat, like scrimmage yards, and rank everyone by it\n\nPPR fantasy points are built into every tab. Free, no sign-up.\n\nWhat stat should we add next? Tell us in the comments 👇\n\nStats from ESPN, 2002 to today. Every stat, every season, at newstat.app (link in bio).",
   "short": "The NFL, every stat, every season since 2002 🏈\n\nStreaks, single games, fantasy points and your own stats. Free.\n\nnewstat.app",
-  "video": "posts/nfl-promo.mp4"
+  "video": "posts/nfl-promo.mp4",
+  "league": "NFL"
  }
 ]

@@ -1,0 +1,45 @@
+name: Make daily NFL post
+on:
+  schedule:
+    - cron: "15 12 * * *"   # about 7:15 AM Eastern, after the NFL stats update (10:00 UTC) and the NBA post
+    - cron: "45 14 * * *"   # backups: GitHub sometimes skips a scheduled run
+    - cron: "30 17 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional: qb, rb, wr or pass_rush (leave empty for the normal rotation)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Already posted today?
+        id: chk
+        run: |
+          if python3 -c "import json,datetime,sys; d=json.load(open('posts/index.json')); t=datetime.datetime.now(datetime.timezone.utc).date().isoformat(); sys.exit(0 if any(h['date']==t and h.get('league')=='NFL' and not h.get('pin') for h in d) else 1)" && [ "${{ github.event_name }}" = "schedule" ]; then echo "done=true" >> $GITHUB_OUTPUT; echo "Today's NFL post already exists, skipping."; else echo "done=false" >> $GITHUB_OUTPUT; fi
+      - uses: actions/setup-python@v5
+        if: steps.chk.outputs.done != 'true'
+        with:
+          python-version: "3.12"
+      - run: pip install playwright numpy && playwright install --with-deps chromium
+        if: steps.chk.outputs.done != 'true'
+      - name: Install ffmpeg
+        if: steps.chk.outputs.done != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Make the NFL post and video
+        if: steps.chk.outputs.done != 'true'
+        run: python nfl_daily.py ${{ github.event.inputs.topic }}
+      - name: Save the post
+        if: steps.chk.outputs.done != 'true'
+        run: |
+          git config user.name "stats-bot"
+          git config user.email "stats-bot@users.noreply.github.com"
+          git add -A posts
+          git diff --staged --quiet || git commit -m "Daily NFL post"
+          for i in 1 2 3; do git pull --rebase --autostash origin main && git push && break; sleep 8; done

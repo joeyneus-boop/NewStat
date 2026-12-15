@@ -284,7 +284,7 @@ def main():
     try:
         hist = json.load(open("posts/index.json"))
         for h in hist:
-            if h["date"] == ds: h["video"] = out
+            if h["date"] == ds and h.get("league") != "NFL" and not str(h.get("key", "")).startswith("nfl"): h["video"] = out
         json.dump(hist, open("posts/index.json", "w"), indent=1, ensure_ascii=False)
         keep = {h["date"] for h in hist}
         for f in glob.glob("posts/2*.mp4"):

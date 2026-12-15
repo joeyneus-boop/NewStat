@@ -1064,9 +1064,11 @@ def main():
         hist = json.load(open("posts/index.json"))
     except Exception:
         pass
+    isn = lambda h: h.get("league") == "NFL" or str(h.get("key", "")).startswith("nfl")   # NFL posts are managed by nfl_daily.py
+    nflh = [h for h in hist if isn(h)]; hist = [h for h in hist if not isn(h)]
     hist = [h for h in hist if h["date"] != ds or h.get("pin")]
     hist.insert(0, meta)
-    pins = [h for h in hist if h.get("pin")]; hist = [h for h in hist if not h.get("pin")][:13] + pins[:2]
+    pins = [h for h in hist if h.get("pin")]; hist = [h for h in hist if not h.get("pin")][:13] + pins[:2] + nflh
     json.dump(hist, open("posts/index.json", "w"), indent=1, ensure_ascii=False)
     keep = {h["date"] for h in hist}
     for f in os.listdir("posts"):
