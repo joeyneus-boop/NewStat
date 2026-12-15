@@ -1037,11 +1037,13 @@
     <div class="panel pad">
       <div class="filters" style="padding:0;margin-bottom:14px">
         <div class="field grow"><label for="xScope">Look in</label><select class="control" id="xScope"></select></div>
+        <div class="field" id="xTotF"><label>Values</label><div class="seg" id="xTot"><button type="button" data-t="0">Per game</button><button type="button" data-t="1">Totals</button></div></div>
         <div class="field small" id="xGPField"><label for="xGP">Min games</label><input class="control" id="xGP" type="number" min="0" value="1"></div>
         <div class="field small" id="xMPGField"><label for="xMPG">Min MPG</label><input class="control" id="xMPG" type="number" min="0" value="0"></div>
         <div class="field" id="xTypeField" hidden><label for="xType">Games</label><select class="control" id="xType"><option value="B">Regular season + playoffs</option><option value="R">Regular season</option><option value="P">Playoffs</option></select></div>
       </div>
       <div class="field" style="margin-bottom:12px"><label for="xAsk">Or just type what you want</label><div style="display:flex;gap:8px"><input class="control" id="xAsk" style="flex:1" placeholder="e.g. 25 points and 8 rebounds, or over 40% from three and 2 steals" autocomplete="off"><button class="btn sm primary" id="xAskGo" type="button">Find</button></div><div class="dim" id="xAskMsg" style="font-size:12.5px;margin-top:4px"></div></div>
+      <div class="fnote" id="xTotHint" hidden style="margin-bottom:10px">Totals is on, so type season totals, like 2,000 points or 700 rebounds. Percentages and per-minute stats stay the same.</div>
       <div id="xRows"></div>
       <div class="fbar">
         <button class="btn sm primary" id="xAdd">+ Add a stat</button>
@@ -2952,7 +2954,7 @@ function indexCurrent() {
   nameMap = new Map(); idMap = new Map();
   (curPlayers || []).forEach(p => { nameMap.set(normName(p.PLAYER), p); idMap.set(String(p.ID), p); });
   const dl = $("rkDl");
-  dl.innerHTML = (curPlayers || []).slice().sort((a, b) => a.PLAYER.localeCompare(b.PLAYER)).map(p => `<option value="${esc(p.PLAYER)}"></option>`).join("");
+  if (dl) dl.innerHTML = (curPlayers || []).slice().sort((a, b) => a.PLAYER.localeCompare(b.PLAYER)).map(p => `<option value="${esc(p.PLAYER)}"></option>`).join("");
 }
 function findPlayer(s) {
   const n = normName(s); if (!n) return null;
@@ -5108,6 +5110,14 @@ const FINDER_PRESETS = [
 const finder = { rows: FINDER_DEFAULT.map(r => ({ ...r })), token: 0, sortKey: null, sortDir: "desc", gpTouched: false, timer: null };
 const finderCache = {};
 const finderRowsCache = {};
+// stats stored as per-game averages: in Totals mode they are multiplied by games played
+const FINDER_TOT = new Set("MIN PTS REB OREB DREB AST STL BLK TOV PF FGM FGA FG3M FG3A FTM FTA OPP_PTS_TOV OPP_PTS_2ND OPP_PTS_FB OPP_PTS_PAINT PTS_OFF_TOV PTS_2ND PTS_FB PTS_PAINT BLKA PFD DEF_FGA RIM_OPP_FGA DEF_3_FGA DEF_2_FGA DEF_15_FGA CONTESTED CONTESTED_2 CONTESTED_3 DEFLECTIONS CHARGES SCREEN_AST SCREEN_AST_PTS LOOSE_BALLS BOX_OUTS DRIVES DRIVE_PTS DRIVE_AST PASSES POT_AST AST_PTS_CREATED SEC_AST TOUCHES PAINT_TOUCHES POST_TOUCHES OREB_CHANCES DREB_CHANCES DIST_MILES DIST_MILES_DEF CS_FGA PU_FGA".split(" "));
+try { finder.tot = localStorage.getItem("finderTot") === "1"; } catch (e) { finder.tot = false; }
+function finderTotals(rows) {
+  return rows.map(p => { const q = Object.assign({}, p), g = p.GP || 0; q._MPG = p.MIN || 0;
+    for (const k of FINDER_TOT) if (typeof p[k] === "number" && isFinite(p[k])) q[k] = Math.round(p[k] * g * 10) / 10;
+    return q; });
+}
 
 try {
   const saved = JSON.parse(localStorage.getItem("finder") || "null");
@@ -5260,8 +5270,9 @@ async function runFinder() {
     }
   }
 
-  const gp = Number($("xGP").value) || 0, mpg = Number($("xMPG").value) || 0;
-  const pool = rows.filter(p => (p.GP || 0) >= gp && (p.MIN || 0) >= mpg &&
+  const gp = Number($("xGP").value) || 0, mpg = Number($("xMPG").value) || 0, tot = !!finder.tot;
+  if (tot) rows = finderTotals(rows);
+  const pool = rows.filter(p => (p.GP || 0) >= gp && (tot ? p._MPG : (p.MIN || 0)) >= mpg &&
     crit.every(c => typeof p[c.stat] === "number" && isFinite(p[c.stat])));
   let hits = pool.filter(p => crit.every(c => finderPass(p[c.stat], c)));
   let closest = false;
@@ -5304,7 +5315,7 @@ async function runFinder() {
       const cr = crit.filter(x => x.stat === c);
       let cls = [c === key ? "sorted" : "", isCustom(c) ? "custom" : ""].join(" ");
       if (cr.length) cls += cr.every(x => finderPass(p[c], x)) ? " ok" : " miss";
-      r += `<td class="${cls}">${fmt(c, p[c])}</td>`;
+      r += `<td class="${cls}">${tot && FINDER_TOT.has(c) && typeof p[c] === "number" ? (Number.isInteger(p[c]) || Math.abs(p[c]) >= 100 ? Math.round(p[c]).toLocaleString() : p[c].toFixed(1)) : fmt(c, p[c])}</td>`;
     }
     return r + "</tr>";
   }).join("") + "</tbody>";
@@ -5413,7 +5424,8 @@ async function runFinderGames(token, crit) {
 
 function applyFinderScopeUI() {
   const g = finderScope() === "games";
-  $("xGPField").hidden = g; $("xMPGField").hidden = g; $("xTypeField").hidden = !g;
+  $("xGPField").hidden = g; $("xMPGField").hidden = g; $("xTypeField").hidden = !g; $("xTotF").hidden = g; $("xTotHint").hidden = !(finder.tot && !g);
+  $("xTot").querySelectorAll("button").forEach(b => b.classList.toggle("on", (b.dataset.t === "1") === !!finder.tot));
   if (g) finder.rows.forEach(r => { if (!GAME_STATS.includes(r.stat)) r.stat = "PTS"; });
   renderFinderRows();
 }
@@ -5511,6 +5523,7 @@ $("xScope").addEventListener("change", () => {
   queueFinder();
 });
 $("xType").addEventListener("change", queueFinder);
+$("xTot").addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) return; finder.tot = b.dataset.t === "1"; try { localStorage.setItem("finderTot", finder.tot ? "1" : "0"); } catch (x) {} finder.sortKey = null; applyFinderScopeUI(); queueFinder(); });
 $("xGP").addEventListener("input", () => { finder.gpTouched = true; queueFinder(); });
 $("xMPG").addEventListener("input", queueFinder);
 $("xTbl").addEventListener("click", e => {
