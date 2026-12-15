@@ -601,7 +601,52 @@ def ch_pies():
     return ("Where the points<br>come from", "Share of points: threes, twos, free throws · top 4 scorers", "".join(o), take, f"Stats: ESPN · 2026-27 regular season, through {upd}", "pies")
 
 
-CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies, ch_pies]
+def ch_hustle():
+    CALLS.clear()
+    A = json.load(open("data/adv/2027.json")); ci = {c: i for i, c in enumerate(A["cols"])}
+    cats = [("Steals", "STL", None), ("Blocks", "BLK", None), ("Deflections", "DEFLECTIONS", "adv"), ("Loose balls recovered", "LOOSE_BALLS", "adv"),
+            ("Box outs", "BOX_OUTS", "adv"), ("Charges drawn", "CHARGES", "adv"), ("Contested shots", "CONTESTED", "adv"), ("Screen assists", "SCREEN_AST", "adv")]
+    rows = []
+    for lab, k, src in cats:
+        vals = []
+        for q in qual:
+            if src:
+                v = A["p"].get(str(q["ID"]))
+                v = v[ci[k]] if v else None
+            else:
+                v = q.get(k)
+            if v is not None:
+                vals.append((v, q))
+        avg = sum(v for v, _ in vals) / len(vals)
+        v, q = max(vals, key=lambda x: x[0])
+        rows.append((lab, q, v, avg, v / avg if avg else 0))
+    mx = max(r[4] for r in rows)
+    W, H, rh = 960, 790, 98
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="Inter,Helvetica,Arial,sans-serif">']
+    for i, (lab, q, v, avg, m) in enumerate(rows):
+        y = i * rh
+        o.append(f'<text x="0" y="{y+30}" fill="#e9eef7" font-size="30" font-weight="800">{html.escape(lab)}</text>')
+        o.append(f'<text x="{W}" y="{y+30}" fill="#8995ad" font-size="24" font-weight="600" text-anchor="end">{html.escape(q["PLAYER"])} · {html.escape(q["TEAM"])}</text>')
+        bw = max(30, (W - 150) * m / mx)
+        o.append(f'<rect x="0" y="{y+44}" width="{W-150}" height="30" rx="15" fill="rgba(255,255,255,.07)"/>')
+        o.append(f'<rect x="0" y="{y+44}" width="{bw:.0f}" height="30" rx="15" fill="#ff7a2f"/>')
+        ax = (W - 150) * (avg / v) * (bw / (W - 150)) if v else 0
+        o.append(f'<rect x="{ax:.0f}" y="{y+38}" width="4" height="42" rx="2" fill="#e9eef7"/>')
+        o.append(f'<text x="{W}" y="{y+72}" fill="#34d399" font-size="38" font-weight="900" text-anchor="end">{v:.1f}</text>')
+        o.append(f'<text x="{bw+14:.0f}" y="{y+66}" fill="#e9eef7" font-size="22" font-weight="800">{m:.1f}x avg</text>' if bw < W - 400 else f'<text x="{bw-16:.0f}" y="{y+66}" fill="#1a0d03" font-size="22" font-weight="800" text-anchor="end">{m:.1f}x avg</text>')
+    o.append("</svg>")
+    top = max(rows, key=lambda r: r[4])
+    names = {}
+    for r in rows:
+        names[r[1]["PLAYER"]] = names.get(r[1]["PLAYER"], 0) + 1
+    multi = max(names, key=names.get)
+    take = (f'The league leader in each hustle stat, per game. White tick = league average. Biggest gap: {top[1]["PLAYER"]} with {top[2]:.1f} {top[0].lower()} a game, {top[4]:.1f}x the average.')
+    if names[multi] > 1:
+        take += f' {multi} leads {names[multi]} categories.'
+    return ("Who does the<br>dirty work?", "Per-game leaders in 8 hustle stats · bar = how far above average", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
+
+
+CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies, ch_pies, ch_hustle]
 
 
 # ---------------- fun / in-depth posts ----------------
@@ -914,7 +959,7 @@ def main():
     day = datetime.now(timezone.utc).date()
     ordn = day.toordinal()
     forced = sys.argv[1] if len(sys.argv) > 1 else None
-    forced = forced or {"2026-12-05": "f4"}.get(day.isoformat())      # one-off topics picked by the editor
+    forced = forced or {"2026-12-05": "f4", "2026-12-15": "c9"}.get(day.isoformat())      # one-off topics picked by the editor
     res = None
     if forced is not None and forced.startswith("c"):
         res = CHARTS[int(forced[1:])]()
@@ -954,7 +999,7 @@ def main():
     if not res:
         sys.exit("no theme worked")
     title, sub, third, fourth, fifth, key = res
-    is_chart = key in ("team ratings", "usage vs TS", "ast vs tov", "luck", "minutes vs per", "age vs pts", "def luck", "def style")
+    is_chart = key in ("team ratings", "usage vs TS", "ast vs tov", "luck", "minutes vs per", "age vs pts", "def luck", "def style", "hustle")
     is_fun = key in FUN_KEYS
     answer = ""
     if is_chart or is_fun:
