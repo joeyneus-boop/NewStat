@@ -606,7 +606,7 @@ def ch_hustle():
     A = json.load(open("data/adv/2027.json")); ci = {c: i for i, c in enumerate(A["cols"])}
     comps = [("Steals", "STL", None, "#ff7a2f"), ("Blocks", "BLK", None, "#facc15"), ("Deflections", "DEFLECTIONS", "adv", "#38bdf8"),
              ("Loose balls", "LOOSE_BALLS", "adv", "#34d399"), ("Charges", "CHARGES", "adv", "#f472b6"),
-             ("Box outs", "BOX_OUTS", "adv", "#a3e635"), ("Contested shots", "CONTESTED", "adv", "#fb7185"), ("Screen assists", "SCREEN_AST", "adv", "#e5e7eb")]
+             ("Box outs", "BOX_OUTS", "adv", "#a3e635"), ("Screen assists", "SCREEN_AST", "adv", "#e5e7eb")]
     rows = []
     for q in qual:
         a = A["p"].get(str(q["ID"]))
@@ -641,9 +641,9 @@ def ch_hustle():
     o.append("</svg>")
     w1, w2 = top[0], top[1]
     big = max(zip([c[0] for c in comps], w1[1]), key=lambda z: z[1])
-    take = (f'{last(w1[2])} makes {w1[0]:.1f} hustle plays a game (steals, blocks, deflections, loose balls, charges, box outs, contested shots and screen assists), {w1[0]/avg:.1f}x the average qualified player. '
+    take = (f'{last(w1[2])} makes {w1[0]:.1f} hustle plays a game (steals, blocks, deflections, loose balls, charges, box outs, and screen assists), {w1[0]/avg:.1f}x the average qualified player. '
             f'Most of it is {big[0].lower()}: {big[1]:.1f} a game. {last(w2[2])} is next at {w2[0]:.1f}.')
-    return ("Who makes the most<br>hustle plays?", "All 8 hustle stats added together, per game", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
+    return ("Who makes the most<br>hustle plays?", "All 7 hustle stats added together, per game", "".join(o), take, f"Stats: NBA.com tracking, ESPN · 2026-27, through {upd}", "hustle")
 
 
 CHARTS = [ch_teams, ch_usage, ch_playmakers, ch_luck, ch_bench, ch_age, ch_defstyle, ch_rookies, ch_pies, ch_hustle]
