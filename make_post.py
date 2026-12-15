@@ -626,6 +626,7 @@ def ch_hustle():
     rh = 70
     for i, (tot, parts, q) in enumerate(top):
         y = 48 + i * rh
+        o.append(f'<text x="0" y="{y+40}" fill="#8995ad" font-size="30" font-weight="900">{i+1}</text>')
         o.append(f'<text x="{lx-14}" y="{y+26}" fill="#e9eef7" font-size="26" font-weight="800" text-anchor="end">{html.escape(last(q))}</text><text x="{lx-14}" y="{y+50}" fill="#8995ad" font-size="19" font-weight="600" text-anchor="end">{html.escape(q["TEAM"])}</text>')
         x = lx
         for (lab, k, src, col), v in zip(comps, parts):
