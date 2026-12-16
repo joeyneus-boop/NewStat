@@ -809,15 +809,10 @@
     <h1 id="teamsTitle">Team stats</h1>
     <p class="lead">Pace, offensive and defensive rating, and more for every team. Click any column to sort. Ratings are points per 100 possessions, so fast and slow teams compare fairly. Plot teams against each other on the <a href="#graph">Graph</a> tab, and see what each stat means in the <a href="#guide">Stat Guide</a>.</p>
     <details class="panel" id="tcPanel" style="padding:16px;margin-bottom:14px">
-      <summary style="font-weight:700;cursor:pointer">Compare teams <span class="dim" style="font-weight:400">· any team from any season (tap to open)</span></summary>
+      <summary style="font-weight:700;cursor:pointer">Compare teams <span class="dim" style="font-weight:400">· any teams from any seasons (tap to open)</span></summary>
       <div style="height:10px"></div>
-      <div class="filters" style="padding:0;border:0;background:none;box-shadow:none;margin:0">
-        <div class="field"><label>Team 1 season</label><select class="control" id="tcYa"></select></div>
-        <div class="field grow"><label>Team 1</label><select class="control" id="tcTa"></select></div>
-        <div class="field"><label>Team 2 season</label><select class="control" id="tcYb"></select></div>
-        <div class="field grow"><label>Team 2</label><select class="control" id="tcTb"></select></div>
-      </div>
-      <div style="margin-top:8px"><button class="btn sm" id="tcPre" type="button">Try 2015-16 Warriors vs 1995-96 Bulls</button></div>
+      <div id="tcRows"></div>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm primary" id="tcAdd" type="button">+ Add a team</button><button class="btn sm" id="tcPre" type="button">Try 2015-16 Warriors vs 1995-96 Bulls</button></div>
       <div id="tcOut" style="margin-top:12px"></div>
     </details>
     <div class="cards" id="tCards"></div>
@@ -2397,53 +2392,59 @@ async function renderTeams() {
   $("tCount").innerHTML = `<b>${shown.length}</b> of ${d.teams.length} teams`;
 }
 
-/* ---- compare any two team seasons ---- */
-const TC = { a: { file: null, id: null }, b: { file: null, id: null }, init: false };
-async function tcFill(s) {
-  const y = $("tcY" + s), tsel = $("tcT" + s), d = await ensureTeam(y.value);
-  const prev = TC[s].id;
-  tsel.innerHTML = d.teams.slice().sort((p, q) => p.NAME.localeCompare(q.NAME)).map(t => `<option value="${esc(t.ID)}">${esc(t.NAME)}</option>`).join("");
-  if (prev && d.teams.some(t => t.ID === prev)) tsel.value = prev; else if (prev) { const m = d.teams.find(t => t.TEAM === TC[s].abbr); if (m) tsel.value = m.ID; }
-  TC[s].id = tsel.value; TC[s].abbr = (d.teams.find(t => t.ID === tsel.value) || {}).TEAM;
+/* ---- compare any number of team seasons ---- */
+const TC = { list: [], init: false };   // each: { file, id, abbr }
+const tcFile = y => (teamIdx.seasons.find(x => x.year === y) || teamIdx.seasons[0]).file;
+async function tcPick(i, file, abbr) {
+  const it = TC.list[i], d = await ensureTeam(file); it.file = file;
+  const m = (abbr && d.teams.find(t => t.TEAM === abbr)) || (it.id && d.teams.find(t => t.ID === it.id)) || (it.abbr && d.teams.find(t => t.TEAM === it.abbr)) || d.teams[0];
+  it.id = m.ID; it.abbr = m.TEAM;
+}
+function tcDrawRows() {
+  const opts = teamIdx.seasons.map(x => `<option value="${esc(x.file)}">${esc(x.label)}</option>`).join("");
+  $("tcRows").innerHTML = TC.list.map((it, i) => {
+    const d = teamCache[it.file], ts = d ? d.teams.slice().sort((p, q) => p.NAME.localeCompare(q.NAME)).map(t => `<option value="${esc(t.ID)}"${t.ID === it.id ? " selected" : ""}>${esc(t.NAME)}</option>`).join("") : "";
+    return `<div class="tc-r" data-i="${i}" style="display:flex;gap:8px;margin-bottom:8px;align-items:center"><select class="control tcY" style="max-width:120px">${opts.replace(`value="${esc(it.file)}"`, `value="${esc(it.file)}" selected`)}</select><select class="control tcT" style="flex:1;min-width:0">${ts}</select><button class="btn sm tcX" type="button" title="Remove"${TC.list.length <= 2 ? " hidden" : ""}>✕</button></div>`;
+  }).join("");
 }
 async function tcRun() {
   const out = $("tcOut"); out.innerHTML = '<p class="rk-note">Loading…</p>';
   try {
-    const [da, db] = await Promise.all([ensureTeam($("tcYa").value), ensureTeam($("tcYb").value)]);
-    const A = da.teams.find(t => t.ID === $("tcTa").value), B = db.teams.find(t => t.ID === $("tcTb").value);
-    if (!A || !B) { out.innerHTML = ""; return; }
-    const nm = (t, d) => `${(d.season || "").replace(" season", "")} ${t.SHORT || t.NAME}`;
-    const na = nm(A, da), nb = nm(B, db);
-    const cols = da.columns.filter(c => c !== "GP" && db.columns.includes(c));
-    const key = T_KEY.filter(c => cols.includes(c)), rest = cols.filter(c => !key.includes(c));
-    let wa = 0, wb = 0;
+    const ds = await Promise.all(TC.list.map(it => ensureTeam(it.file)));
+    const T = TC.list.map((it, i) => ({ t: ds[i].teams.find(x => x.ID === it.id), d: ds[i] })).filter(x => x.t);
+    if (T.length < 2) { out.innerHTML = '<p class="rk-note">Add at least two teams.</p>'; return; }
+    const nm = x => `${(x.d.season || "").replace(" season", "")} ${x.t.SHORT || x.t.NAME}`;
+    const cols = ds[0].columns.filter(c => c !== "GP" && ds.every(d => d.columns.includes(c)));
+    const key = T_KEY.filter(c => cols.includes(c)), rest = cols.filter(c => !key.includes(c)), SKIP = ["PACE", "FG3_RATE", "FT_RATE", "FG3A", "FGA", "FTA", "OPP_FGA", "OPP_FG3A", "OPP_FTA"];
+    const wins = T.map(() => 0);
     const row = c => {
-      const x = A[c], y = B[c]; let ca = "", cb = "";
-      if (x != null && y != null && x !== y && !["PACE", "FG3_RATE", "FT_RATE", "FG3A", "FGA", "FTA", "OPP_FGA", "OPP_FG3A", "OPP_FTA"].includes(c)) { const aWins = lowerBetter(c) ? x < y : x > y; if (aWins) { ca = "tc-w"; wa++; } else { cb = "tc-w"; wb++; } }
-      return `<tr><td class="${ca}">${fmt(c, x)}</td><td class="tc-l" title="${esc(longLabel(c))}">${esc(label(c))}</td><td class="${cb}">${fmt(c, y)}</td></tr>`;
+      const v = T.map(x => x.t[c]), ok = v.every(x => x != null) && !SKIP.includes(c);
+      let best = null; if (ok) { best = lowerBetter(c) ? Math.min(...v) : Math.max(...v); if (v.every(x => x === best)) best = null; }
+      return `<tr><td class="tc-l" title="${esc(longLabel(c))}">${esc(label(c))}</td>` + v.map((x, i) => { const w = best !== null && x === best; if (w) wins[i]++; return `<td class="${w ? "tc-w" : ""}">${fmt(c, x)}</td>`; }).join("") + "</tr>";
     };
-    const body = key.map(row).join("") + `<tr><td colspan="3" class="tc-sep">More stats</td></tr>` + rest.map(row).join("");
-    out.innerHTML = `<style>.tc-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tc-t td,.tc-t th{padding:6px 10px;text-align:center;border-bottom:1px solid var(--line,#2a2f3a)}.tc-t .tc-l{color:var(--dim,#8a93a6);font-size:13px}.tc-w{font-weight:800;color:var(--accent)}.tc-sep{text-align:left!important;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim,#8a93a6);padding-top:14px!important}</style>
-      <p style="margin:0 0 8px"><b>${esc(na)}</b> (${A.W}-${A.L}) vs <b>${esc(nb)}</b> (${B.W}-${B.L}). ${esc(A.SHORT || A.NAME)} win ${wa} of ${wa + wb} stats, ${esc(B.SHORT || B.NAME)} win ${wb}.</p>
-      <p class="rk-note" style="margin:0 0 8px">Per-game numbers and ratings (points per 100 possessions), so different eras compare on equal terms. The better number in each row is highlighted. Pace and style changed over the years, so take old-vs-new with some care.</p>
-      <div class="scroller"><table class="tc-t"><thead><tr><th>${esc(na)}</th><th></th><th>${esc(nb)}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    const body = key.map(row).join("") + `<tr><td colspan="${T.length + 1}" class="tc-sep">More stats</td></tr>` + rest.map(row).join("");
+    out.innerHTML = `<style>.tc-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tc-t td,.tc-t th{padding:6px 10px;text-align:center;border-bottom:1px solid var(--line,#2a2f3a)}.tc-t .tc-l{text-align:left;color:var(--dim,#8a93a6);font-size:13px}.tc-w{font-weight:800;color:var(--accent)}.tc-sep{text-align:left!important;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim,#8a93a6);padding-top:14px!important}</style>
+      <p style="margin:0 0 8px">${T.map((x, i) => `<b>${esc(nm(x))}</b> (${x.t.W}-${x.t.L}): best in ${wins[i]} stat${wins[i] === 1 ? "" : "s"}`).join(" · ")}</p>
+      <p class="rk-note" style="margin:0 0 8px">Per-game numbers and ratings (points per 100 possessions), so different eras compare on equal terms. The best number in each row is highlighted. Pace and style changed over the years, so take old-vs-new with some care.</p>
+      <div class="scroller"><table class="tc-t"><thead><tr><th></th>${T.map(x => `<th>${esc(nm(x))}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
   } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load those seasons. Try again in a minute.</p>'; }
+}
+async function tcSet(list) {   // list of [year, abbr]
+  TC.list = list.map(([y, ab]) => ({ file: tcFile(y), id: null, abbr: ab }));
+  await Promise.all(TC.list.map((it, i) => tcPick(i, it.file, it.abbr)));
+  tcDrawRows(); tcRun();
 }
 async function tcInit() {
   if (!teamIdx || TC.init) return; TC.init = true;
-  const opts = teamIdx.seasons.map(x => `<option value="${esc(x.file)}">${esc(x.label)}</option>`).join("");
-  const f = y => (teamIdx.seasons.find(x => x.year === y) || teamIdx.seasons[0]).file;
-  $("tcYa").innerHTML = opts; $("tcYb").innerHTML = opts;
-  $("tcYa").value = f(2016); $("tcYb").value = f(1996);
-  await tcFill("a"); await tcFill("b");
-  const pick = async (s, abbr) => { const d = await ensureTeam($("tcY" + s).value); const t = d.teams.find(t => t.TEAM === abbr); if (t) { $("tcT" + s).value = t.ID; TC[s].id = t.ID; TC[s].abbr = abbr; } };
-  await pick("a", "GS"); await pick("b", "CHI");
-  for (const s of ["a", "b"]) {
-    $("tcY" + s).onchange = async () => { await tcFill(s); tcRun(); };
-    $("tcT" + s).onchange = () => { TC[s].id = $("tcT" + s).value; TC[s].abbr = ""; tcRun(); };
-  }
-  $("tcPre").onclick = async () => { $("tcYa").value = f(2016); $("tcYb").value = f(1996); await tcFill("a"); await tcFill("b"); await pick("a", "GS"); await pick("b", "CHI"); tcRun(); };
-  tcRun();
+  await tcSet([[2016, "GS"], [1996, "CHI"]]);
+  $("tcRows").addEventListener("change", async e => {
+    const r = e.target.closest(".tc-r"); if (!r) return; const i = +r.dataset.i, it = TC.list[i];
+    if (e.target.classList.contains("tcY")) { await tcPick(i, e.target.value); tcDrawRows(); } else { it.id = e.target.value; const d = teamCache[it.file]; it.abbr = (d.teams.find(t => t.ID === it.id) || {}).TEAM; }
+    tcRun();
+  });
+  $("tcRows").addEventListener("click", e => { const x = e.target.closest(".tcX"); if (!x) return; TC.list.splice(+x.closest(".tc-r").dataset.i, 1); tcDrawRows(); tcRun(); });
+  $("tcAdd").onclick = async () => { const last = TC.list[TC.list.length - 1] || {}; TC.list.push({ file: last.file || tcFile(teamIdx.current), id: null, abbr: "" }); const i = TC.list.length - 1; await tcPick(i, TC.list[i].file); const d = teamCache[TC.list[i].file], used = new Set(TC.list.slice(0, i).map(x => x.id + x.file)); const free = d.teams.find(t => !used.has(t.ID + TC.list[i].file)); if (free) { TC.list[i].id = free.ID; TC.list[i].abbr = free.TEAM; } tcDrawRows(); tcRun(); };
+  $("tcPre").onclick = () => tcSet([[2016, "GS"], [1996, "CHI"]]);
 }
 
 $("tcPanel").addEventListener("toggle", () => { if ($("tcPanel").open) tcInit(); });
