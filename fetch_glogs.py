@@ -64,6 +64,9 @@ def main():
     st = json.load(open("stats.json"))["players"]
     only = [x for x in os.environ.get("ONLY", "").split(",") if x]
     order = only + [p for p in FIRST if p not in only] + [p["ID"] for p in st]
+    # then everyone who has retired, biggest careers first (career points), so older stars appear in Streaks and Stretches
+    career = lambda pid: sum((r[2] or 0) * (r[4] or 0) for r in ps[pid][3])
+    order += sorted((pid for pid in ps if pid not in set(order)), key=lambda pid: -career(pid))
     seen, todo, refresh = set(), [], []
     os.makedirs(OUT, exist_ok=True)
     for pid in order:

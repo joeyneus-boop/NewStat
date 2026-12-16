@@ -3014,7 +3014,7 @@ function addPercentiles(arr) {
   setHid(arr, "_qn", q.length);
 }
 
-const RK_CLAUDE = ["Nikola Jokic","Shai Gilgeous-Alexander","Victor Wembanyama","Luka Doncic","Giannis Antetokounmpo","Anthony Edwards","Jayson Tatum","Cade Cunningham","Stephen Curry","Jalen Brunson","Kevin Durant","Donovan Mitchell","Tyrese Maxey","Devin Booker","Evan Mobley","Jalen Williams","Alperen Sengun","LeBron James","Kawhi Leonard","Tyrese Haliburton","Joel Embiid","Anthony Davis","Paolo Banchero","Chet Holmgren","Jalen Johnson","De'Aaron Fox","James Harden","Jaylen Brown","Cooper Flagg","Amen Thompson","Karl-Anthony Towns","Bam Adebayo","Scottie Barnes","Franz Wagner","Jamal Murray","Pascal Siakam","Kyrie Irving","Lauri Markkanen","Trae Young","Zion Williamson","Paul George","Deni Avdija","Domantas Sabonis","Derrick White","OG Anunoby","Desmond Bane","LaMelo Ball","Ja Morant","Austin Reaves","Jaren Jackson Jr."];
+const RK_CLAUDE = ["Nikola Jokic", "Victor Wembanyama", "Shai Gilgeous-Alexander", "Luka Doncic", "Giannis Antetokounmpo", "Jayson Tatum", "Alperen Sengun", "Cade Cunningham", "Stephen Curry", "Cooper Flagg", "Anthony Edwards", "Karl-Anthony Towns", "Donovan Mitchell", "Jamal Murray", "Deni Avdija", "Jalen Brunson", "Anthony Davis", "Tyrese Maxey", "Bam Adebayo", "Kevin Durant", "Devin Booker", "Franz Wagner", "Scottie Barnes", "Evan Mobley", "Jalen Williams", "Kawhi Leonard", "Joel Embiid", "Zion Williamson", "Jalen Johnson", "Paolo Banchero", "Tyrese Haliburton", "De'Aaron Fox", "LeBron James", "Pascal Siakam", "Jaylen Brown", "Amen Thompson", "Domantas Sabonis", "Kyrie Irving", "Austin Reaves", "James Harden", "Chet Holmgren", "Lauri Markkanen", "Trae Young", "Walker Kessler", "Derrick White", "Desmond Bane", "LaMelo Ball", "Ja Morant", "Jaren Jackson Jr.", "OG Anunoby"];
 const RK_COLS = ["PTS","REB","AST","TS_PCT","ORTG","DRTG","OFF_PCTL","DEF_PCTL"];
 const normName = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
 let nameMap = new Map(), idMap = new Map();
@@ -3055,7 +3055,7 @@ function renderRankings() {
   rows.forEach(({ e, rank }) => { const p = e.p; h += `<tr><td class="left rk-num">${rank}</td><td class="left"><b>${esc(e.name)}</b></td><td class="left">${esc(p.TEAM || "")}</td>${cols.map(k => `<td>${fmt(k, p[k])}</td>`).join("")}</tr>`; });
   $("rkTbl").innerHTML = h + "</tbody>";
   const miss = RK_CLAUDE.filter(n2 => !nameMap.has(normName(n2)));
-  $("rkFoot").textContent = `${all.length} players ranked. The New Stat ranking (top 50) is an opinion written November 2026. Players after that are ordered by an impact score: points, rebounds, assists, steals and blocks, minus turnovers, adjusted for shooting efficiency and playing time. Stats are ${curData && curData.season ? curData.season.replace(" season", "") : "this season"} per game. OFF/DEF percentiles compare players with 12+ minutes a game (see the Stat Guide).${miss.length ? " Not in the current data: " + miss.join(", ") + "." : ""}`;
+  $("rkFoot").textContent = `${all.length} players ranked. The New Stat ranking (top 50) is an opinion, last updated December 15, 2026 from this season's play plus track record. Players after that are ordered by an impact score: points, rebounds, assists, steals and blocks, minus turnovers, adjusted for shooting efficiency and playing time. Stats are ${curData && curData.season ? curData.season.replace(" season", "") : "this season"} per game. OFF/DEF percentiles compare players with 12+ minutes a game (see the Stat Guide).${miss.length ? " Not in the current data: " + miss.join(", ") + "." : ""}`;
 }
 function rkMsg(t) { $("rkMsg").textContent = t; clearTimeout(rkMsg.t); rkMsg.t = setTimeout(() => { $("rkMsg").textContent = ""; }, 3500); }
 function rkInit() {
@@ -4519,6 +4519,56 @@ document.addEventListener("click", e => {
 });
 const _plSecOrig = plSections;
 plSections = async function (pl) { const h = await _plSecOrig(pl); setTimeout(() => { const box = document.querySelector(".plAdvBox"); if (box && box.dataset.id === pl.id) plAdvDraw(pl, "Defense", box); }, 0); return h; };
+/* ---- player game log (any season, read live from ESPN; falls back to the saved log) ---- */
+const GL_COLS = ["MIN", "PTS", "REB", "AST", "STL", "BLK", "TO", "FG", "3PT", "FT", "PF"], GL_HEAD = { TO: "TOV", "3PT": "3PM-A", FG: "FGM-A", FT: "FTM-A" };
+const glCache = {};
+async function glLoad(id, y) {
+  const k = id + "|" + y; if (glCache[k]) return glCache[k];
+  let rows = null;
+  try {
+    const r = await fetch(`https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/${id}/gamelog?season=${y}`); if (!r.ok) throw 0;
+    const d = await r.json(), labels = (d.labels || []).map(x => String(x).toUpperCase()), ev = d.events || {}; rows = [];
+    for (const st of d.seasonTypes || []) {
+      const nmx = (st.displayName || "").toLowerCase(), typ = /post|playoff/.test(nmx) ? "P" : /regular/.test(nmx) ? "R" : null; if (!typ) continue;
+      const seen = new Set();
+      for (const cat of st.categories || []) for (const e of cat.events || []) {
+        const id2 = String(e.eventId); if (seen.has(id2) || !(e.stats || []).length) continue; seen.add(id2);
+        const m = ev[id2] || {}, g = k2 => { const i = labels.indexOf(k2); return i < 0 ? "" : e.stats[i]; };
+        if (g("PTS") === "" || g("PTS") === "-") continue;
+        const o = { date: (m.gameDate || "").slice(0, 10), opp: (m.atVs === "@" ? "@ " : "vs ") + ((m.opponent && (m.opponent.abbreviation || m.opponent.displayName)) || ""), res: (m.gameResult || "") + (m.score ? " " + m.score : ""), typ };
+        GL_COLS.forEach(c => { o[c] = g(c); }); rows.push(o);
+      }
+    }
+  } catch (e) { rows = null; }
+  if (!rows || !rows.length) {
+    try {
+      const r = await fetch("data/glog/" + id + ".json"); if (r.ok) { const d = await r.json(), K = d.keys; rows = d.g.filter(g => g[1] === y).map(g => { const q = {}; K.forEach((c, i) => { q[c] = g[i]; }); return { date: q.DATE, opp: q.HA + " " + q.OPP, res: q.RES, typ: q.TYPE, MIN: q.MIN, PTS: q.PTS, REB: q.REB, AST: q.AST, STL: q.STL, BLK: q.BLK, TO: q.TOV, FG: q.FGM + "-" + q.FGA, "3PT": q.FG3M + "-" + q.FG3A, FT: q.FTM + "-" + q.FTA, PF: q.PF }; }); }
+    } catch (e) {}
+  }
+  if (rows) rows.sort((a, b) => b.date.localeCompare(a.date));
+  return glCache[k] = rows;
+}
+function glHtml(rows) {
+  if (!rows) return '<p class="rk-note">Couldn\'t load the game log right now. Try again in a minute.</p>';
+  if (!rows.length) return '<p class="rk-note">No games found for that season.</p>';
+  const fd = s => { const d = new Date(s + "T12:00:00"); return isNaN(d) ? s : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" }); };
+  return `<div class="scroller" style="max-height:520px"><table><thead><tr><th class="left">DATE</th><th class="left">OPP</th><th class="left">RESULT</th>${GL_COLS.map(c => `<th>${GL_HEAD[c] || c}</th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr><td class="left">${esc(fd(r.date))}${r.typ === "P" ? ' <span class="dim">(playoffs)</span>' : ""}</td><td class="left">${esc(r.opp)}</td><td class="left">${esc(r.res)}</td>${GL_COLS.map(c => `<td>${esc(r[c] == null ? "–" : r[c])}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>";
+}
+async function glDraw(box) {
+  const id = box.dataset.id, y = Number(box.querySelector(".glSeason").value), out = box.querySelector(".glOut");
+  out.innerHTML = '<p class="rk-note">Loading game log…</p>'; const rows = await glLoad(id, y);
+  if (box.querySelector(".glSeason") && Number(box.querySelector(".glSeason").value) === y) out.innerHTML = glHtml(rows);
+}
+document.addEventListener("change", e => { const s = e.target.closest && e.target.closest(".glSeason"); if (s) glDraw(s.closest(".glBox")); });
+const _plSecOrig2 = plSections;
+plSections = async function (pl) {
+  const h = await _plSecOrig2(pl);
+  const ys = []; for (let y = pl.y2; y >= pl.y1; y--) ys.push(y);
+  const lab = y => `${y - 1}-${String(y).slice(2)}`;
+  setTimeout(() => { const b = document.querySelector('.glBox[data-id="' + pl.id + '"]'); if (b) glDraw(b); }, 0);
+  return h + `<div class="panel pl-card glBox" data-id="${esc(pl.id)}" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">Game log</h3><select class="control glSeason" style="max-width:170px">${ys.map(y => `<option value="${y}">${lab(y)}</option>`).join("")}</select></div><div class="glOut"></div></div>`;
+};
 const nsShare = (u, title, text, msg) => {
   const done = t => { if (msg) { msg.textContent = t; setTimeout(() => { msg.textContent = ""; }, 3000); } };
   if (navigator.share) { navigator.share({ title: title, text: text, url: u }).catch(() => {}); return; }
