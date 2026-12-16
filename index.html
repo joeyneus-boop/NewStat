@@ -808,8 +808,9 @@
   <section class="view" id="view-teams">
     <h1 id="teamsTitle">Team stats</h1>
     <p class="lead">Pace, offensive and defensive rating, and more for every team. Click any column to sort. Ratings are points per 100 possessions, so fast and slow teams compare fairly. Plot teams against each other on the <a href="#graph">Graph</a> tab, and see what each stat means in the <a href="#guide">Stat Guide</a>.</p>
-    <div class="panel" id="tcPanel" style="padding:16px;margin-bottom:14px">
-      <div style="font-weight:700;margin-bottom:10px">Compare teams <span class="dim" style="font-weight:400">· any team from any season</span></div>
+    <details class="panel" id="tcPanel" style="padding:16px;margin-bottom:14px">
+      <summary style="font-weight:700;cursor:pointer">Compare teams <span class="dim" style="font-weight:400">· any team from any season (tap to open)</span></summary>
+      <div style="height:10px"></div>
       <div class="filters" style="padding:0;border:0;background:none;box-shadow:none;margin:0">
         <div class="field"><label>Team 1 season</label><select class="control" id="tcYa"></select></div>
         <div class="field grow"><label>Team 1</label><select class="control" id="tcTa"></select></div>
@@ -818,7 +819,7 @@
       </div>
       <div style="margin-top:8px"><button class="btn sm" id="tcPre" type="button">Try 2015-16 Warriors vs 1995-96 Bulls</button></div>
       <div id="tcOut" style="margin-top:12px"></div>
-    </div>
+    </details>
     <div class="cards" id="tCards"></div>
     <div class="panel filters">
       <div class="field"><label for="tSeason">Season</label><select class="control" id="tSeason"></select></div>
@@ -2356,7 +2357,6 @@ function pickTeamSeason() {
 
 async function renderTeams() {
   if (view !== "teams" || !teamIdx) return;
-  tcInit();
   pickTeamSeason();
   const sel = $("tSeason"), sig = teamIdx.seasons.map(x => x.file).join();
   if (sel.dataset.sig !== sig) {
@@ -2446,6 +2446,7 @@ async function tcInit() {
   tcRun();
 }
 
+$("tcPanel").addEventListener("toggle", () => { if ($("tcPanel").open) tcInit(); });
 $("tSeason").addEventListener("change", () => { teamFile = $("tSeason").value; renderTeams(); });
 $("tSearch").addEventListener("input", renderTeams);
 $("tCols").addEventListener("change", renderTeams);
