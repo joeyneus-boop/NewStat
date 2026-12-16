@@ -676,9 +676,8 @@
       <button class="tab" data-view="streaks">Streaks</button>
       <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
-      <button class="tab" data-view="archive">Archive</button>
       </div>
-<button type="button" class="dgrp" aria-expanded="false" data-g="Make a picture"><span>Make a picture</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Make a picture" hidden>
+<button type="button" class="dgrp" aria-expanded="false" data-g="Create"><span>Create</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Create" hidden>
       <button class="tab" data-view="create">Create</button>
       <button class="tab" data-view="creator">Stat Creator</button>
       <button class="tab" data-view="finder">Stat Finder</button>
@@ -718,12 +717,11 @@
         <button class="hm-tile" data-go="teams" type="button"><b>Teams</b><span>Pace, offense and defense for every team.</span></button>
         <button class="hm-tile" data-go="lineups" type="button"><b>Lineups</b><span>Pick a team and see how groups of players do together.</span></button>
         <button class="hm-tile" data-go="rankings" type="button"><b>Rankings</b><span>Compare a top 50 list to your own on the numbers.</span></button>
-        <button class="hm-tile" data-go="archive" type="button"><b>Archive</b><span>Search every past New-Stat post.</span></button>
         <a class="hm-tile" href="/players/" style="text-decoration:none"><b>All players</b><span>A simple page for every NBA player.</span></a>
         <a class="hm-tile" href="/teams/" style="text-decoration:none"><b>All teams</b><span>A simple page for every team.</span></a>
         </div>
 
-      <h2 class="hm-h">Make a picture</h2>
+      <h2 class="hm-h">Create</h2>
       <div class="hm-grid">
         <button class="hm-tile" data-go="create" type="button"><b>Create a picture</b><span>Scatter plots, tables, player comparisons and matchups. Download and post.</span></button>
         <button class="hm-tile" data-go="finder" type="button"><b>Stat Finder</b><span>Type what you want, like 25 points and 8 rebounds, and see who has done it.</span></button>
@@ -810,6 +808,17 @@
   <section class="view" id="view-teams">
     <h1 id="teamsTitle">Team stats</h1>
     <p class="lead">Pace, offensive and defensive rating, and more for every team. Click any column to sort. Ratings are points per 100 possessions, so fast and slow teams compare fairly. Plot teams against each other on the <a href="#graph">Graph</a> tab, and see what each stat means in the <a href="#guide">Stat Guide</a>.</p>
+    <div class="panel" id="tcPanel" style="padding:16px;margin-bottom:14px">
+      <div style="font-weight:700;margin-bottom:10px">Compare teams <span class="dim" style="font-weight:400">· any team from any season</span></div>
+      <div class="filters" style="padding:0;border:0;background:none;box-shadow:none;margin:0">
+        <div class="field"><label>Team 1 season</label><select class="control" id="tcYa"></select></div>
+        <div class="field grow"><label>Team 1</label><select class="control" id="tcTa"></select></div>
+        <div class="field"><label>Team 2 season</label><select class="control" id="tcYb"></select></div>
+        <div class="field grow"><label>Team 2</label><select class="control" id="tcTb"></select></div>
+      </div>
+      <div style="margin-top:8px"><button class="btn sm" id="tcPre" type="button">Try 2015-16 Warriors vs 1995-96 Bulls</button></div>
+      <div id="tcOut" style="margin-top:12px"></div>
+    </div>
     <div class="cards" id="tCards"></div>
     <div class="panel filters">
       <div class="field"><label for="tSeason">Season</label><select class="control" id="tSeason"></select></div>
@@ -2347,6 +2356,7 @@ function pickTeamSeason() {
 
 async function renderTeams() {
   if (view !== "teams" || !teamIdx) return;
+  tcInit();
   pickTeamSeason();
   const sel = $("tSeason"), sig = teamIdx.seasons.map(x => x.file).join();
   if (sel.dataset.sig !== sig) {
@@ -2385,6 +2395,55 @@ async function renderTeams() {
   }).join("") + "</tbody>";
   $("tTbl").innerHTML = html;
   $("tCount").innerHTML = `<b>${shown.length}</b> of ${d.teams.length} teams`;
+}
+
+/* ---- compare any two team seasons ---- */
+const TC = { a: { file: null, id: null }, b: { file: null, id: null }, init: false };
+async function tcFill(s) {
+  const y = $("tcY" + s), tsel = $("tcT" + s), d = await ensureTeam(y.value);
+  const prev = TC[s].id;
+  tsel.innerHTML = d.teams.slice().sort((p, q) => p.NAME.localeCompare(q.NAME)).map(t => `<option value="${esc(t.ID)}">${esc(t.NAME)}</option>`).join("");
+  if (prev && d.teams.some(t => t.ID === prev)) tsel.value = prev; else if (prev) { const m = d.teams.find(t => t.TEAM === TC[s].abbr); if (m) tsel.value = m.ID; }
+  TC[s].id = tsel.value; TC[s].abbr = (d.teams.find(t => t.ID === tsel.value) || {}).TEAM;
+}
+async function tcRun() {
+  const out = $("tcOut"); out.innerHTML = '<p class="rk-note">Loading…</p>';
+  try {
+    const [da, db] = await Promise.all([ensureTeam($("tcYa").value), ensureTeam($("tcYb").value)]);
+    const A = da.teams.find(t => t.ID === $("tcTa").value), B = db.teams.find(t => t.ID === $("tcTb").value);
+    if (!A || !B) { out.innerHTML = ""; return; }
+    const nm = (t, d) => `${(d.season || "").replace(" season", "")} ${t.SHORT || t.NAME}`;
+    const na = nm(A, da), nb = nm(B, db);
+    const cols = da.columns.filter(c => c !== "GP" && db.columns.includes(c));
+    const key = T_KEY.filter(c => cols.includes(c)), rest = cols.filter(c => !key.includes(c));
+    let wa = 0, wb = 0;
+    const row = c => {
+      const x = A[c], y = B[c]; let ca = "", cb = "";
+      if (x != null && y != null && x !== y && !["PACE", "FG3_RATE", "FT_RATE", "FG3A", "FGA", "FTA", "OPP_FGA", "OPP_FG3A", "OPP_FTA"].includes(c)) { const aWins = lowerBetter(c) ? x < y : x > y; if (aWins) { ca = "tc-w"; wa++; } else { cb = "tc-w"; wb++; } }
+      return `<tr><td class="${ca}">${fmt(c, x)}</td><td class="tc-l" title="${esc(longLabel(c))}">${esc(label(c))}</td><td class="${cb}">${fmt(c, y)}</td></tr>`;
+    };
+    const body = key.map(row).join("") + `<tr><td colspan="3" class="tc-sep">More stats</td></tr>` + rest.map(row).join("");
+    out.innerHTML = `<style>.tc-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tc-t td,.tc-t th{padding:6px 10px;text-align:center;border-bottom:1px solid var(--line,#2a2f3a)}.tc-t .tc-l{color:var(--dim,#8a93a6);font-size:13px}.tc-w{font-weight:800;color:var(--accent)}.tc-sep{text-align:left!important;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim,#8a93a6);padding-top:14px!important}</style>
+      <p style="margin:0 0 8px"><b>${esc(na)}</b> (${A.W}-${A.L}) vs <b>${esc(nb)}</b> (${B.W}-${B.L}). ${esc(A.SHORT || A.NAME)} win ${wa} of ${wa + wb} stats, ${esc(B.SHORT || B.NAME)} win ${wb}.</p>
+      <p class="rk-note" style="margin:0 0 8px">Per-game numbers and ratings (points per 100 possessions), so different eras compare on equal terms. The better number in each row is highlighted. Pace and style changed over the years, so take old-vs-new with some care.</p>
+      <div class="scroller"><table class="tc-t"><thead><tr><th>${esc(na)}</th><th></th><th>${esc(nb)}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  } catch (e) { out.innerHTML = '<p class="rk-note">Couldn\'t load those seasons. Try again in a minute.</p>'; }
+}
+async function tcInit() {
+  if (!teamIdx || TC.init) return; TC.init = true;
+  const opts = teamIdx.seasons.map(x => `<option value="${esc(x.file)}">${esc(x.label)}</option>`).join("");
+  const f = y => (teamIdx.seasons.find(x => x.year === y) || teamIdx.seasons[0]).file;
+  $("tcYa").innerHTML = opts; $("tcYb").innerHTML = opts;
+  $("tcYa").value = f(2016); $("tcYb").value = f(1996);
+  await tcFill("a"); await tcFill("b");
+  const pick = async (s, abbr) => { const d = await ensureTeam($("tcY" + s).value); const t = d.teams.find(t => t.TEAM === abbr); if (t) { $("tcT" + s).value = t.ID; TC[s].id = t.ID; TC[s].abbr = abbr; } };
+  await pick("a", "GS"); await pick("b", "CHI");
+  for (const s of ["a", "b"]) {
+    $("tcY" + s).onchange = async () => { await tcFill(s); tcRun(); };
+    $("tcT" + s).onchange = () => { TC[s].id = $("tcT" + s).value; TC[s].abbr = ""; tcRun(); };
+  }
+  $("tcPre").onclick = async () => { $("tcYa").value = f(2016); $("tcYb").value = f(1996); await tcFill("a"); await tcFill("b"); await pick("a", "GS"); await pick("b", "CHI"); tcRun(); };
+  tcRun();
 }
 
 $("tSeason").addEventListener("change", () => { teamFile = $("tSeason").value; renderTeams(); });
@@ -2792,7 +2851,12 @@ async function fmView(v) {
     try { const r = await fetch("data/form/current.json?_=" + Date.now()); if (!r.ok) throw new Error(); FM.data = await r.json(); }
     catch (e) { $("fmHot").innerHTML = '<p class="rk-note">Trends aren\'t ready yet. They appear after the next nightly update.</p>'; $("fmCold").innerHTML = ""; return; }
   }
-  const k = FM.k, pct = k === "TS", rows = Object.entries(FM.data.players).map(([id, p]) => {
+  // skip injured / inactive players: nothing in the last week (newest game in the file is the reference)
+  const ents = Object.entries(FM.data.players), newest = ents.reduce((m, [, p]) => p.last && p.last > m ? p.last : m, "");
+  const cut = newest ? new Date(Date.parse(newest) - 7 * 864e5).toISOString().slice(0, 10) : "";
+  const tmax = {}; ents.forEach(([, p]) => { tmax[p.team] = Math.max(tmax[p.team] || 0, p.n); });
+  const k = FM.k, pct = k === "TS", rows = ents.map(([id, p]) => {
+    if (p.last ? p.last < cut : p.n < (tmax[p.team] || 0) - 6) return null;
     const a = p.last10[k], b = p.season[k]; if (a == null || b == null) return null;
     return { id, p, a, b, d: pct ? a - b : (b ? 100 * (a - b) / b : 0), abs: a - b };
   }).filter(x => x && (pct || x.b >= (k === "PTS" ? 8 : 2.5)));
@@ -2800,7 +2864,7 @@ async function fmView(v) {
   const spark = p => { const v = p.pts || []; if (v.length < 3) return ""; const mx = Math.max(...v), mn = Math.min(...v), W = 70, H = 24; const pts = v.map((y, i) => (i * W / (v.length - 1)).toFixed(1) + "," + (H - 2 - (mx === mn ? 0.5 : (y - mn) / (mx - mn)) * (H - 4)).toFixed(1)).join(" "); return `<svg viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/></svg>`; };
   const f1 = x => x.toFixed(1), row = x => `<a class="fm-r" href="#player=${encodeURIComponent(x.p.name)}"><div class="fm-n"><b>${esc(x.p.name)}</b><small>${esc(x.p.team)} · last 10: ${f1(x.a)}${pct ? "%" : ""} · season: ${f1(x.b)}${pct ? "%" : ""}</small></div>${spark(x.p)}<span class="fm-d ${x.abs >= 0 ? "up" : "dn"}">${x.abs >= 0 ? "+" : ""}${f1(x.abs)}</span></a>`;
   $("fmHot").innerHTML = rows.slice(0, 12).map(row).join(""); $("fmCold").innerHTML = rows.slice(-12).reverse().map(row).join("");
-  $("fmNote").textContent = "Points, rebounds and assists per game, last 10 games vs the whole season. The little line shows points in each of the last 10 games. Needs 8+ games played. Updated " + new Date(FM.data.updated).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ".";
+  $("fmNote").textContent = "Points, rebounds and assists per game, last 10 games vs the whole season. The little line shows points in each of the last 10 games. Needs 8+ games played. Players who have not played in the last week (injured or out) are left off. Updated " + new Date(FM.data.updated).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + ".";
 }
 document.querySelectorAll("#fmSeg [data-fm]").forEach(b => b.onclick = () => { FM.k = b.dataset.fm; document.querySelectorAll("#fmSeg [data-fm]").forEach(x => x.classList.toggle("primary", x === b)); fmView("form"); });
 
@@ -2882,7 +2946,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "archive", "lineups", "scores", "form", "alltime", "stretch", "streaks"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "lineups", "scores", "form", "alltime", "stretch", "streaks"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -5814,7 +5878,7 @@ loadDataset("stats.json", "current", true)
     fetch("data/games/index.json?_=" + Date.now()).then(r => r.ok ? r.json() : null).then(gi => { if (gi && (gi.seasons || []).length) { gamesIndex = gi; buildFinderScopes(); } }).catch(() => {});
     fetch("data/teams/index.json?_=" + Date.now()).then(r => r.ok ? r.json() : null).then(ti => {
       if (ti && (ti.seasons || []).length) {
-        teamIdx = ti; pickTeamSeason(); $("tabTeams").hidden = false;
+        teamIdx = ti; pickTeamSeason(); { const tt = $("tabTeams"); if (tt) tt.hidden = false; }
         if (pendingView === "teams") { pendingView = null; setView("teams"); } else if (view === "graph") renderGraph();
       }
     }).catch(() => {});
@@ -5833,7 +5897,7 @@ window.addEventListener("load",function(){setTimeout(chk,3000)});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-last>60000)chk()});})();</script>
 <script>
 /* NBA | NFL switch keeps you on the same tab */
-(function(){var SH=["scores","home","leaders","form","teams","alltime","stretch","streaks","rankings","archive","create","creator","finder","graph","guide"];
+(function(){var SH=["scores","home","leaders","form","teams","alltime","stretch","streaks","rankings","create","creator","finder","graph","guide"];
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".lg a");if(!a)return;var v=(location.hash||"").replace("#","").split("=")[0];var base=a.getAttribute("href").split("#")[0];e.preventDefault();location.href=SH.indexOf(v)>=0?base+"#"+v:base;},true);})();
 </script>
 </body>

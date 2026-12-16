@@ -22,6 +22,7 @@ def summarize(games):
     out = {"n": len(games), "season": {k: avg(games, k) for k in KEYS}, "last10": {k: avg(last, k) for k in KEYS}}
     out["season"]["TS"], out["last10"]["TS"] = ts(games), ts(last)
     out["pts"] = [g["PTS"] for g in last]
+    out["last"] = games[-1]["DATE"]
     out["rec"] = "".join("W" if g["RES"] == "W" else "L" for g in last).count("W")
     return out
 
