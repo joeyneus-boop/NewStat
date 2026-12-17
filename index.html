@@ -4706,11 +4706,24 @@ async function glLoad(id, y) {
   if (rows) rows.sort((a, b) => b.date.localeCompare(a.date));
   return glCache[k] = rows;
 }
+const glNum = v => { const n = parseFloat(v); return isFinite(n) ? n : null; }, glMA = v => { const m = /^(\d+)-(\d+)$/.exec(String(v == null ? "" : v).trim()); return m ? [+m[1], +m[2]] : null; };
+function glAvg(rows, typ) {
+  const rs = rows.filter(r => r.typ === typ && glNum(r.PTS) != null); if (!rs.length) return null;
+  const n = rs.length, avg = k => { const v = rs.map(r => glNum(r[k])).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const sm = k => rs.reduce((a, r) => { const m = glMA(r[k]); return m ? [a[0] + m[0], a[1] + m[1]] : a; }, [0, 0]), fg = sm("FG"), t3 = sm("3PT"), ft = sm("FT"), pts = rs.reduce((a, r) => a + (glNum(r.PTS) || 0), 0);
+  return { n, MIN: avg("MIN"), PTS: avg("PTS"), REB: avg("REB"), AST: avg("AST"), STL: avg("STL"), BLK: avg("BLK"), TOV: avg("TO"), FG: fg[1] ? fg[0] / fg[1] * 100 : null, TP: t3[1] ? t3[0] / t3[1] * 100 : null, FT: ft[1] ? ft[0] / ft[1] * 100 : null, TS: fg[1] ? pts / (2 * (fg[1] + .44 * ft[1])) * 100 : null };
+}
+const glRowH = (lab, a) => { const f = (v, d) => v == null ? "–" : v.toFixed(d == null ? 1 : d); return `<tr><td class="left">${esc(lab)}</td><td>${a.n}</td><td>${f(a.MIN)}</td><td>${f(a.PTS)}</td><td>${f(a.REB)}</td><td>${f(a.AST)}</td><td>${f(a.STL)}</td><td>${f(a.BLK)}</td><td>${f(a.TOV)}</td><td>${f(a.FG)}</td><td>${f(a.TP)}</td><td>${f(a.FT)}</td><td>${f(a.TS)}</td></tr>`; };
+const GL_AVH = "<th class=\"left\"></th><th>GP</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th><th>TOV</th><th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th>";
+function glSummary(rows) {
+  const r = glAvg(rows, "R"), p = glAvg(rows, "P"); if (!r && !p) return "";
+  return `<div class="scroller" style="margin-bottom:10px"><table><thead><tr>${GL_AVH}</tr></thead><tbody>${r ? glRowH("Regular season averages", r) : ""}${p ? glRowH("Playoff averages", p) : ""}</tbody></table></div>`;
+}
 function glHtml(rows) {
   if (!rows) return '<p class="rk-note">Couldn\'t load the game log right now. Try again in a minute.</p>';
   if (!rows.length) return '<p class="rk-note">No games found for that season.</p>';
   const fd = s => { const d = new Date(s + "T12:00:00"); return isNaN(d) ? s : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "2-digit" }); };
-  return `<div class="scroller" style="max-height:520px"><table><thead><tr><th class="left">DATE</th><th class="left">OPP</th><th class="left">RESULT</th>${GL_COLS.map(c => `<th>${GL_HEAD[c] || c}</th>`).join("")}</tr></thead><tbody>` +
+  return glSummary(rows) + `<div class="scroller" style="max-height:520px"><table><thead><tr><th class="left">DATE</th><th class="left">OPP</th><th class="left">RESULT</th>${GL_COLS.map(c => `<th>${GL_HEAD[c] || c}</th>`).join("")}</tr></thead><tbody>` +
     rows.map(r => `<tr><td class="left">${esc(fd(r.date))}${r.typ === "P" ? ' <span class="dim">(playoffs)</span>' : ""}</td><td class="left">${esc(r.opp)}</td><td class="left">${esc(r.res)}</td>${GL_COLS.map(c => `<td>${esc(r[c] == null ? "–" : r[c])}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>";
 }
 async function glDraw(box) {
@@ -4726,6 +4739,25 @@ plSections = async function (pl) {
   const lab = y => `${y - 1}-${String(y).slice(2)}`;
   setTimeout(() => { const b = document.querySelector('.glBox[data-id="' + pl.id + '"]'); if (b) glDraw(b); }, 0);
   return h + `<div class="panel pl-card glBox" data-id="${esc(pl.id)}" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">Game log</h3><select class="control glSeason" style="max-width:170px">${ys.map(y => `<option value="${y}">${lab(y)}</option>`).join("")}</select></div><div class="glOut"></div></div>`;
+};
+/* ---- playoff averages, year by year (reads every season's game log when asked) ---- */
+document.addEventListener("click", async e => {
+  const btn = e.target.closest && e.target.closest(".poBtn"); if (!btn) return;
+  const box = btn.closest(".poBox"), id = box.dataset.id, out = box.querySelector(".poOut"), y1 = +box.dataset.y1, y2 = +box.dataset.y2, ys = []; for (let y = y2; y >= y1; y--) ys.push(y);
+  btn.disabled = true; const res = {}; let done = 0, all = [];
+  for (let i = 0; i < ys.length; i += 4) {
+    await Promise.all(ys.slice(i, i + 4).map(async y => { const rows = await glLoad(id, y); done++; if (rows) { res[y] = glAvg(rows, "P"); all = all.concat(rows.filter(r => r.typ === "P")); } }));
+    out.innerHTML = `<p class="rk-note">Loading ${done} of ${ys.length} seasons…</p>`;
+  }
+  const have = ys.filter(y => res[y]); if (!have.length) { out.innerHTML = '<p class="rk-note">No playoff games found.</p>'; btn.remove(); return; }
+  const car = glAvg(all, "P"), lab = y => `${y - 1}-${String(y).slice(2)}`;
+  out.innerHTML = `<div class="scroller"><table><thead><tr><th class="left">Season</th>${GL_AVH.replace('<th class="left"></th>', "")}</tr></thead><tbody>${glRowH("Playoff career", car)}${have.map(y => glRowH(lab(y), res[y])).join("")}</tbody></table></div><p class="rk-note" style="margin-top:8px">Averages per game, from every playoff game in his game log. Career row weights every game equally.</p>`;
+  btn.remove();
+});
+const _plSecOrig3 = plSections;
+plSections = async function (pl) {
+  const h = await _plSecOrig3(pl);
+  return h + `<div class="panel pl-card poBox" data-id="${esc(pl.id)}" data-y1="${pl.y1}" data-y2="${pl.y2}" style="margin-top:12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Playoff averages by year</h3><button class="btn sm poBtn" type="button">Show every playoff run</button></div><div class="poOut" style="margin-top:8px"></div></div>`;
 };
 const nsShare = (u, title, text, msg) => {
   const done = t => { if (msg) { msg.textContent = t; setTimeout(() => { msg.textContent = ""; }, 3000); } };
