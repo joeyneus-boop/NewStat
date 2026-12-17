@@ -687,6 +687,7 @@
 <button type="button" class="dgrp" aria-expanded="false" data-g="Money"><span>Money</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Money" hidden>
       <button class="tab" data-view="salaries">Salaries</button>
       <button class="tab" data-view="trade">Trades</button>
+      <button class="tab" data-view="transactions">Transactions</button>
       </div>
 <button type="button" class="dgrp" aria-expanded="false" data-g="Fun and learn"><span>Fun and learn</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Fun and learn" hidden>
       <button class="tab" data-view="guide">Stat Guide</button>
@@ -732,6 +733,7 @@
       <h2 class="hm-h">Money</h2>
       <div class="hm-grid">
         <button class="hm-tile" data-go="salaries" type="button"><b>Salaries</b><span>Every team's payroll against the cap and aprons.</span></button>
+        <button class="hm-tile" data-go="transactions" type="button"><b>Transactions</b><span>Every trade, signing and waiver, with filters by team.</span></button>
         <button class="hm-tile" data-go="trade" type="button"><b>Trade machine</b><span>Check a trade against the cap rules, or let us find ideas.</span></button>
         </div>
 
@@ -1121,6 +1123,18 @@
       <p class="rk-note" id="scMsg"></p><div id="scList" class="sc-list"></div><div id="scBox" hidden></div><div id="scWatch"></div></div>
     <div id="scStand" hidden></div><div id="scInj" hidden></div><div id="scSched" hidden></div>
     <p class="rk-note" style="margin-top:14px">Scores, standings and injuries come from ESPN and update automatically. Live games refresh every 30 seconds.</p>
+  </section>
+  <section class="view" id="view-transactions">
+    <h1>Transactions</h1>
+    <p class="lead">Every trade, signing, waiver and coaching change, newest first. Pick a team or a type to narrow it down.</p>
+    <div class="rk-top">
+      <div class="field"><label>Team</label><select class="control" id="txTeam"></select></div>
+      <div class="field grow"><label>Search</label><input class="control" id="txQ" placeholder="Player or coach name…"></div>
+    </div>
+    <div class="sl-seg" id="txTypes" style="flex-wrap:wrap"></div>
+    <p class="rk-note" id="txMsg"></p>
+    <div id="txList"></div>
+    <p class="rk-note" id="txFoot"></p>
   </section>
   <section class="view" id="view-salaries">
     <h1>Salaries</h1>
@@ -2948,7 +2962,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "lineups", "scores", "form", "alltime", "stretch", "streaks"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "transactions", "lineups", "scores", "form", "alltime", "stretch", "streaks"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -4144,6 +4158,35 @@ async function slView() {
 }
 document.querySelectorAll("[data-sl]").forEach(b => b.addEventListener("click", () => { slMode = b.dataset.sl; $("slBody").innerHTML = ""; slView(); }));
 
+/* ---- Transactions view ---- */
+const TX = { rows: null, type: "All", team: "", q: "", n: 60 };
+const TX_TYPES = [["All", "All"], ["Trade", "Trades"], ["Signing", "Free agent signings"], ["Contract", "Re-signs and contracts"], ["Waived", "Waived"], ["G League", "G League"], ["Front office", "Coaches and front office"]];
+const TX_COLOR = { Trade: "#f59e0b", Signing: "#34d399", Contract: "#60a5fa", Waived: "#f87171", "G League": "#a78bfa", "Front office": "#94a3b8", Other: "#94a3b8" };
+async function txView() {
+  if (!TX.rows) {
+    $("txMsg").textContent = "Loading…";
+    try { TX.rows = await (await fetch("data/transactions.json", { cache: "no-cache" })).json(); } catch (e) { TX.rows = null; $("txMsg").textContent = "Couldn't load the transactions. Refresh and try again."; return; }
+    const teams = [...new Set(TX.rows.flatMap(r => r.tm))].sort();
+    $("txTeam").innerHTML = '<option value="">All teams</option>' + teams.map(c => `<option value="${esc(c)}">${esc(txTeamName(c))}</option>`).join("");
+    $("txTeam").onchange = () => { TX.team = $("txTeam").value; TX.n = 60; txDraw(); };
+    $("txQ").oninput = () => { TX.q = $("txQ").value.trim().toLowerCase(); TX.n = 60; txDraw(); };
+    $("txTypes").innerHTML = TX_TYPES.map(([k, n]) => `<button class="btn" data-k="${esc(k)}" type="button">${esc(n)}</button>`).join("");
+    $("txTypes").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; TX.type = b.dataset.k; TX.n = 60; txDraw(); };
+    $("txList").onclick = e => { if (e.target.closest("#txMore")) { TX.n += 60; txDraw(); } };
+  }
+  txDraw();
+}
+function txTeamName(c) { const d = (typeof TEAM_NAMES !== "undefined" && TEAM_NAMES[c]) || null; return d ? (d.name || d) : c; }
+function txDraw() {
+  $("txTypes").querySelectorAll("[data-k]").forEach(b => b.classList.toggle("primary", b.dataset.k === TX.type));
+  const rows = TX.rows.filter(r => (TX.type === "All" || r.k === TX.type) && (!TX.team || r.tm.includes(TX.team)) && (!TX.q || r.t.toLowerCase().includes(TX.q)));
+  $("txMsg").textContent = rows.length ? `${rows.length.toLocaleString()} transaction${rows.length === 1 ? "" : "s"}` : "Nothing matches those filters.";
+  const fd = s => { const d = new Date(s + "T12:00:00"); return isNaN(d) ? s : d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
+  const shown = rows.slice(0, TX.n);
+  $("txList").innerHTML = shown.map(r => `<div class="tr-res" style="padding:10px 12px;margin-bottom:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px"><span class="dim" style="font-size:12px">${esc(fd(r.d))}</span><span class="tr-chip" style="background:${TX_COLOR[r.k] || TX_COLOR.Other}22;color:${TX_COLOR[r.k] || TX_COLOR.Other}">${esc(r.k)}</span>${r.tm.map(c => `<b style="font-size:12px">${esc(c)}</b>`).join(" · ")}${r.m ? '<span class="dim" style="font-size:11px">our record, ESPN not listed yet</span>' : ""}</div><div>${esc(r.t)}</div></div>`).join("") + (rows.length > TX.n ? `<button class="btn" id="txMore" type="button">Show more</button>` : "");
+  $("txFoot").textContent = "From ESPN's transactions feed, updated every night, plus trades we have recorded ourselves. Contract amounts aren't in the feed.";
+}
+
 /* ---- Trade view ---- */
 const trS = { mode: "check", A: "", B: "", outA: new Set(), outB: new Set(), goal: "ideas", my: "", mine: new Set(), tgtTeam: "", tgt: "" };
 function trTeamOpts(sel) { return Object.values(SAL.teams).sort((a, b) => a.name.localeCompare(b.name)).map(t => `<option value="${t.code}"${t.code === sel ? " selected" : ""}>${slEsc(t.name)}</option>`).join(""); }
@@ -4239,7 +4282,7 @@ async function trView() {
     trMode(); trFill();
   }
 }
-function salView(v) { if (v === "salaries") slView(); else if (v === "trade") trView(); }
+function salView(v) { if (v === "salaries") slView(); else if (v === "trade") trView(); else if (v === "transactions") txView(); }
 
 /* ---- Export a trade as a picture ---- */
 function trPng(d) {

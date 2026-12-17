@@ -47,6 +47,90 @@ def parse(desc, date, names):
     return out
 
 
+def sentence_kind(sent):
+    w = sent.split(" ")[0]
+    if w in ("Acquired", "Traded", "Received"):
+        return "Trade"
+    if w in ("Signed", "Claimed"):
+        return "Signing"
+    if w in ("Re-signed", "Resigned", "Exercised", "Guaranteed", "Converted", "Extended"):
+        return "Contract"
+    if w in ("Waived", "Placed"):
+        return "Waived"
+    if w == "Assigned" or "G-League" in sent or "G League" in sent:
+        return "G League"
+    if w in ("Fired", "Hired", "Announced", "Named", "Promoted"):
+        return "Front office"
+    return "Other"
+
+
+def build_log(feed):
+    """data/transactions.json: every move ESPN lists, one row per sentence, newest first.
+    Trades are merged into one row (tm = both teams). Rows are {d, k, tm, t}. Manual trades from data/overrides.json
+    are included until ESPN lists them."""
+    loc = {}
+    for tx in feed:
+        t = tx.get("team") or {}
+        if t.get("abbreviation"):
+            for key in (t.get("location"), t.get("name"), t.get("displayName"), t.get("shortDisplayName")):
+                if key:
+                    loc[key.lower()] = t["abbreviation"]
+            loc.update({"la clippers": "LAC", "clippers": "LAC", "la lakers": "LAL", "lakers": "LAL"} if t["abbreviation"] in ("LAC", "LAL") else {})
+
+    def partner(sent):
+        m = re.search(r"\bfrom ([A-Z][A-Za-z.\' ]+?)(?: in exchange| for|[.,]|$)", sent)
+        if m:
+            name = m.group(1).strip().lower()
+            for key, ab in loc.items():
+                if key == name or name.endswith(key) or key.endswith(name):
+                    return ab
+        m = re.search(r"\bto (?:the )?([A-Z][A-Za-z.\' ]+?)(?:[.,]|$)", sent)
+        if m and sent.startswith("Traded"):
+            return loc.get(m.group(1).strip().lower())
+        return None
+
+    rows = {}
+    for tx in feed:
+        ab = (tx.get("team") or {}).get("abbreviation")
+        d = tx["date"][:10]
+        for sent in [x.strip() for x in re.split(r"(?<=\.)\s+(?=[A-Z])", tx["description"]) if x.strip()]:
+            k = sentence_kind(sent)
+            tm = [ab] if ab else []
+            if k == "Trade":
+                p = partner(sent)
+                if p and p not in tm:
+                    tm.append(p)
+            key = (d, k, tuple(sorted(tm)) if k == "Trade" else tuple(tm), sent if k != "Trade" else "")
+            if k == "Trade" and key in rows:
+                continue
+            rows[key] = {"d": d, "k": k, "tm": tm, "t": sent}
+    out = list(rows.values())
+    # our own record of trades ESPN hasn't listed yet
+    try:
+        for tr in json.load(open("data/overrides.json")).get("trades", []):
+            tm = sorted({p["from"] for p in tr["players"]} | {p["to"] for p in tr["players"]})
+            if not any(r["k"] == "Trade" and sorted(r["tm"]) == tm and abs((datetime.strptime(r["d"], "%Y-%m-%d") - datetime.strptime(tr["date"], "%Y-%m-%d")).days) <= 1 for r in out):
+                out.append({"d": tr["date"], "k": "Trade", "tm": tm, "t": tr["note"], "m": 1})
+    except Exception:
+        pass
+    # keep what we saved before (ESPN's feed only goes back about a year)
+    try:
+        old = json.load(open("data/transactions.json"))
+        seen = {(r["d"], r["k"], tuple(sorted(r["tm"])), r["t"]) for r in out}
+        for r in old:
+            key = (r["d"], r["k"], tuple(sorted(r["tm"])), r["t"])
+            if key in seen or r.get("m"):
+                continue
+            if r["k"] == "Trade" and any(x["k"] == "Trade" and x["d"] == r["d"] and sorted(x["tm"]) == sorted(r["tm"]) for x in out):
+                continue
+            out.append(r)
+    except Exception:
+        pass
+    out.sort(key=lambda r: (r["d"], r["t"]), reverse=True)
+    json.dump(out, open("data/transactions.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    print("transactions logged:", len(out))
+
+
 def main():
     ps = json.load(open("data/player_seasons.json"))["players"]
     names = {}
@@ -64,6 +148,7 @@ def main():
                 added += 1
     for lst in moves.values():
         lst.sort(key=lambda x: x["d"])
+    build_log(feed)
     json.dump(moves, open(OUT, "w"), separators=(",", ":"))
     print("moves: added", added, "players", len(moves))
 

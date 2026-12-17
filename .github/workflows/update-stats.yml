@@ -59,6 +59,10 @@ jobs:
         run: python fetch_moves.py
         continue-on-error: true
 
+      - name: Move traded players the day ESPN lists the trade
+        run: python apply_trades.py
+        continue-on-error: true
+
       - name: Apply trades again (moves and form files)
         run: python apply_overrides.py
         continue-on-error: true
