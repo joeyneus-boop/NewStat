@@ -9,7 +9,13 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from urllib.request import Request, urlopen
 
-from fetch_moves import norm
+import unicodedata
+
+from fetch_moves import norm as _norm
+
+
+def norm(s):  # same as fetch_moves.norm but accents don't matter (Jokic = Jokić)
+    return _norm("".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)))
 
 BASE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/%s/contracts/%d"
 SAL = {"GS": "GSW", "NO": "NOP", "NY": "NYK", "PHX": "PHO", "SA": "SAS", "UTAH": "UTA", "WSH": "WAS", "BKN": "BRK", "CHA": "CHO"}
