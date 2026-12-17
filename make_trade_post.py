@@ -106,4 +106,5 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{TMP}/all.mp4", "-loop", "1", "-i", f"{TMP}/ticker.png", "-filter_complex", f"[0][1]overlay=x='-mod(t*160\\,{tw:.0f})':y=1850:shortest=1,format=yuv420p", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-pix_fmt", "yuv420p", f"{OUT}/nuggets-clippers-trade.mp4.tmp.mp4"], check=True)
     os.replace(f"{OUT}/nuggets-clippers-trade.mp4.tmp.mp4", f"{OUT}/nuggets-clippers-trade.mp4")
     print("done", sum(d for _, d, _ in sc), "seconds")
-main()
+if __name__ == "__main__":
+    main()
