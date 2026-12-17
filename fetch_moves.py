@@ -78,9 +78,9 @@ def build_log(feed):
             loc.update({"la clippers": "LAC", "clippers": "LAC", "la lakers": "LAL", "lakers": "LAL"} if t["abbreviation"] in ("LAC", "LAL") else {})
 
     def partner(sent):
-        m = re.search(r"\bfrom ([A-Z][A-Za-z.\' ]+?)(?: in exchange| for|[.,]|$)", sent)
+        m = re.search(r"\bfrom (?:the )?([A-Z][A-Za-z.\' ]+?)(?: in exchange| for|[.,]|$)", sent)
         if m:
-            name = m.group(1).strip().lower()
+            name = re.sub(r"^the ", "", m.group(1).strip().lower()).replace(".", "")
             for key, ab in loc.items():
                 if key == name or name.endswith(key) or key.endswith(name):
                     return ab
@@ -93,7 +93,8 @@ def build_log(feed):
     for tx in feed:
         ab = (tx.get("team") or {}).get("abbreviation")
         d = tx["date"][:10]
-        for sent in [x.strip() for x in re.split(r"(?<=\.)\s+(?=[A-Z])", tx["description"]) if x.strip()]:
+        desc = re.sub(r"\b([A-Z])\.([A-Z])\.", lambda m: m.group(1) + "\u2024" + m.group(2) + "\u2024", tx["description"])
+        for sent in [x.strip().replace("\u2024", ".") for x in re.split(r"(?<=\.)\s+(?=[A-Z])", desc) if x.strip()]:
             k = sentence_kind(sent)
             tm = [ab] if ab else []
             if k == "Trade":
@@ -117,7 +118,10 @@ def build_log(feed):
     try:
         old = json.load(open("data/transactions.json"))
         seen = {(r["d"], r["k"], tuple(sorted(r["tm"])), r["t"]) for r in out}
+        first = min(r["d"] for r in out if not r.get("m")) if out else "0"
         for r in old:
+            if r["d"] >= first:
+                continue
             key = (r["d"], r["k"], tuple(sorted(r["tm"])), r["t"])
             if key in seen or r.get("m"):
                 continue
