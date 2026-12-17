@@ -1,7 +1,72 @@
-{"trades":[
- {"date":"2026-12-02","note":"Suns trade Jalen Green to the Pelicans for Dejounte Murray, a future second-round pick and a second-round swap",
-  "players":[
-   {"id":"4437244","name":"Jalen Green","from":"PHX","to":"NO","salFrom":"PHO","salTo":"NOP"},
-   {"id":"3907497","name":"Dejounte Murray","from":"NO","to":"PHX","salFrom":"NOP","salTo":"PHO"}
-  ]}
-]}
+{
+ "trades": [
+  {
+   "date": "2026-12-02",
+   "note": "Suns trade Jalen Green to the Pelicans for Dejounte Murray, a future second-round pick and a second-round swap",
+   "players": [
+    {
+     "id": "4437244",
+     "name": "Jalen Green",
+     "from": "PHX",
+     "to": "NO",
+     "salFrom": "PHO",
+     "salTo": "NOP"
+    },
+    {
+     "id": "3907497",
+     "name": "Dejounte Murray",
+     "from": "NO",
+     "to": "PHX",
+     "salFrom": "NOP",
+     "salTo": "PHO"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "note": "Nuggets trade Aaron Gordon, Zeke Nnaji, a 2031 first-round pick (via Cleveland) and a second-round pick to the Clippers for Rui Hachimura, Derrick Jones Jr. and Kris Dunn",
+   "players": [
+    {
+     "id": "3064290",
+     "name": "Aaron Gordon",
+     "from": "DEN",
+     "to": "LAC",
+     "salFrom": "DEN",
+     "salTo": "LAC"
+    },
+    {
+     "id": "4431690",
+     "name": "Zeke Nnaji",
+     "from": "DEN",
+     "to": "LAC",
+     "salFrom": "DEN",
+     "salTo": "LAC"
+    },
+    {
+     "id": "4066648",
+     "name": "Rui Hachimura",
+     "from": "LAC",
+     "to": "DEN",
+     "salFrom": "LAC",
+     "salTo": "DEN"
+    },
+    {
+     "id": "3936099",
+     "name": "Derrick Jones Jr.",
+     "from": "LAC",
+     "to": "DEN",
+     "salFrom": "LAC",
+     "salTo": "DEN"
+    },
+    {
+     "id": "2991139",
+     "name": "Kris Dunn",
+     "from": "LAC",
+     "to": "DEN",
+     "salFrom": "LAC",
+     "salTo": "DEN"
+    }
+   ]
+  }
+ ]
+}
