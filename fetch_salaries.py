@@ -33,14 +33,17 @@ def get(url):
 
 
 def contract(pid, y0):
-    out = []
+    out, tid = [], None
     for y in range(y0, y0 + 6):
         d = get(BASE % (pid, y))
         s = d.get("salary") if d else None
         if not s or s <= 0:
             break
         out.append(int(s))
-    return pid, out
+        if tid is None:
+            m = re.search(r"/teams/(\d+)", json.dumps(d.get("team") or {}))
+            tid = m.group(1) if m else None
+    return pid, (out, tid)
 
 
 def main():
@@ -55,6 +58,17 @@ def main():
     ids = {k: p["ID"] for k, p in players.items()}
     with ThreadPoolExecutor(8) as ex:
         got = dict(ex.map(lambda pid: contract(pid, y0), set(ids.values())))
+    # ESPN's record can belong to an old team (bought-out or traded players), so only trust a contract whose team
+    # is the team the player is on now. Work out which ESPN team id goes with which code from the players themselves.
+    from collections import Counter
+    votes = {}
+    for p in stats["players"]:
+        c = got.get(p["ID"])
+        if c and c[0] and c[1]:
+            votes.setdefault(p["TEAM"], Counter())[c[1]] += 1
+    tid_of = {t: v.most_common(1)[0][0] for t, v in votes.items()}
+    team_of = {p["ID"]: p["TEAM"] for p in stats["players"]}
+    got = {pid: (c[0] if c[0] and c[1] == tid_of.get(team_of.get(pid)) else []) for pid, c in got.items()}
     have = [r for r in sal["p"]]
     n_match = n_change = 0
     diffs = []
