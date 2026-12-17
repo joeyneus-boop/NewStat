@@ -81,6 +81,15 @@ def main():
             continue
         seen[k] = len(rows)
         rows.append(r)
+    # a player's team is whatever the stats say now; drop tiny contracts for people who aren't on any roster (cuts)
+    rows = [r for r in rows if not (norm(r[0]) not in cur and r[3] and r[3][0] < 1_000_000)]
+    moved = 0
+    for r in rows:
+        c = cur.get(norm(r[0]))
+        if c and c != r[2]:
+            r[2] = c
+            moved += 1
+    print("team fixed from stats:", moved)
     print("duplicate rows removed:", len(sal["p"]) - len(rows))
     sal["p"] = rows
     have = [r for r in sal["p"]]
