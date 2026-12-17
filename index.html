@@ -901,7 +901,7 @@
             <option value="scatter">Graph (scatter plot)</option><option value="line">Line chart: a stat over the years</option><option value="bars">Ranked bar chart</option>
             <option value="card">Player / team card</option><option value="matchup">Matchup of the day (team vs. team)</option><option value="lines">Tonight's lines and projections (all games)</option><option value="mvp">MVPs of the night (best games)</option><option value="compare">Compare side by side</option>
             <option value="big">Big-number callouts</option><option value="table">Stat table</option>
-            <option value="list">Ranked list (Rankings tab)</option><option value="text">Text only</option></select></div>
+            <option value="list">Ranked list (Rankings tab)</option><option value="trade">Trade breakdown (cards for a trade)</option><option value="text">Text only</option></select></div>
           <div class="field"><label for="cFmt">Size</label><select class="control" id="cFmt">
             <option value="ig">Instagram 4:5</option><option value="sq">Square</option><option value="st">Story 9:16</option><option value="tw">Twitter / X wide</option></select></div>
         </div>
@@ -949,6 +949,13 @@
             <div class="rk-note">Type "avg" to use the league average.</div></div>
         </div>
 
+        <div class="field" data-t="trade"><label>Trade</label>
+          <div class="cr-row"><div class="field"><label for="cTrA">Team A</label><select class="control" id="cTrA"></select></div><div class="field"><label for="cTrB">Team B</label><select class="control" id="cTrB"></select></div></div>
+          <div class="cr-row"><div class="field"><label for="cTrGA">Players Team A gets</label><select class="control" id="cTrGA" multiple size="7"></select></div><div class="field"><label for="cTrGB">Players Team B gets</label><select class="control" id="cTrGB" multiple size="7"></select></div></div>
+          <div class="cr-row"><div class="field"><label for="cTrPA">Picks Team A gets (optional)</label><input class="control" id="cTrPA" placeholder="2031 1st (via CLE), a 2nd" autocomplete="off"></div><div class="field"><label for="cTrPB">Picks Team B gets (optional)</label><input class="control" id="cTrPB" autocomplete="off"></div></div>
+          <div class="field"><label for="cTrS">Which picture</label><select class="control" id="cTrS"></select></div>
+          <button class="btn" id="cTrLoad" type="button" style="margin-top:6px">Fill in the Nuggets-Clippers trade (Dec. 16)</button>
+          <p class="rk-note">Hold Ctrl or Cmd to pick several players. Pick a different picture each time to get the cover, a card for every player, the contracts, and the payroll before and after. Save each one.</p></div>
         <div class="field" data-t="mvp"><label>Which night</label><div class="rk-top" style="margin:0 0 6px"><select class="control" id="cMDay" style="max-width:160px"><option value="-1">Last night</option><option value="0">Today (finished games)</option><option value="-2">Two nights ago</option></select><button class="btn sm primary" id="cMLoad" type="button">Load box scores</button></div>
           <div class="cr-row"><div class="field"><label for="cMBy">Rank by</label><select class="control" id="cMBy"><option value="gs">Best overall game (Game Score)</option><option value="pts">Most points</option><option value="reb">Most rebounds</option><option value="ast">Most assists</option></select></div><div class="field"><label for="cMN">How many</label><select class="control" id="cMN"><option>3</option><option>5</option><option selected>8</option><option>10</option></select></div></div>
           <p class="rk-note" id="cMStat">Loads every finished game from ESPN's box scores.</p></div>
@@ -3102,7 +3109,7 @@ const ord = n => { const s = ["th","st","nd","rd"], v = n % 100; return n + (s[(
 const lowK = k => lowerBetter(k);
 const C_NEUTRAL = ["PACE", "GP", "AGE", "MIN"];
 
-function cMode() { const t = cVal("cTpl"); if (t === "matchup" || t === "lines") return "teams"; if (t === "list" || t === "mvp" || t === "line") return "players"; return (cVal("cData") === "teams") ? "teams" : "players"; }
+function cMode() { const t = cVal("cTpl"); if (t === "matchup" || t === "lines") return "teams"; if (t === "list" || t === "mvp" || t === "trade" || t === "line") return "players"; return (cVal("cData") === "teams") ? "teams" : "players"; }
 function cSeasonOpts() {
   const mode = cMode(); let h = "";
   if (mode === "players") {
@@ -3600,16 +3607,109 @@ function drawText(ctx, W, H, D, title) {
   lines.forEach((l, i) => cT(ctx, l, f.x + 30, f.y + sz + i * sz * 1.35, sz, 700, CC.text));
 }
 let drawTok = 0;
+/* ---- Trade breakdown pictures ---- */
+let trcInit = false;
+const trcSel = id => [...$(id).selectedOptions].map(o => o.value);
+function trcRows(code) { return (SAL && SAL.teams[code] ? SAL.teams[code].rows : []); }
+function trcFindP(name) { for (const t of Object.values(SAL.teams)) { const r = t.rows.find(x => x.name === name); if (r) return { r, cur: t.code }; } return null; }
+function trcPool(keepA, keepB) {
+  const A = cVal("cTrA"), B = cVal("cTrB"), keep = { cTrGA: keepA || trcSel("cTrGA"), cTrGB: keepB || trcSel("cTrGB") };
+  const opts = [...trcRows(A), ...trcRows(B)].map(r => r.name).filter((n, i, a) => a.indexOf(n) === i);
+  ["cTrGA", "cTrGB"].forEach(id => { $(id).innerHTML = opts.map(n => { const f = trcFindP(n); return `<option value="${slEsc(n)}"${keep[id].includes(n) ? " selected" : ""}>${slEsc(n)} (${slEsc(SAL.teams[f.cur].short)})</option>`; }).join(""); });
+}
+function trcSlides() {
+  const cur = cVal("cTrS"), names = [...trcSel("cTrGA"), ...trcSel("cTrGB")];
+  const o = [["cover", "Cover: who gets what"], ...names.map(n => ["p:" + n, "Card: " + n]), ["contracts", "Contracts"], ["payroll", "Payroll before and after"]];
+  $("cTrS").innerHTML = o.map(([v, t]) => `<option value="${slEsc(v)}"${v === cur ? " selected" : ""}>${slEsc(t)}</option>`).join("");
+}
+function trcLoadExample() {
+  const find = c => Object.values(SAL.teams).find(t => t.code === c || t.short === c);
+  const A = SAL.teams.DEN || find("DEN"), B = SAL.teams.LAC || find("LAC"); if (!A || !B) return;
+  $("cTrA").value = A.code; $("cTrB").value = B.code; trcPool(["Rui Hachimura", "Derrick Jones Jr.", "Kris Dunn"], ["Aaron Gordon", "Zeke Nnaji"]);
+  $("cTrPB").value = "2031 first-round pick (via Cleveland), a second-round pick"; $("cTrPA").value = ""; trcSlides();
+}
+async function trcEnsure() {
+  if (trcInit) return true; await salEnsure();
+  const ts = Object.values(SAL.teams).sort((a, b) => a.name.localeCompare(b.name)), op = ts.map(t => `<option value="${t.code}">${slEsc(t.name)}</option>`).join("");
+  $("cTrA").innerHTML = op; $("cTrB").innerHTML = op; $("cTrA").value = (SAL.teams.DEN || ts[0]).code; $("cTrB").value = (SAL.teams.LAC || ts[1]).code; trcPool([], []); trcSlides();
+  const rd = () => drawCreate();
+  ["cTrA", "cTrB"].forEach(id => $(id).addEventListener("change", () => { trcPool([], []); trcSlides(); rd(); }));
+  ["cTrGA", "cTrGB"].forEach(id => $(id).addEventListener("change", () => { trcSlides(); rd(); }));
+  ["cTrS"].forEach(id => $(id).addEventListener("change", rd)); ["cTrPA", "cTrPB"].forEach(id => $(id).addEventListener("input", rd));
+  $("cTrLoad").addEventListener("click", () => { trcLoadExample(); rd(); });
+  trcInit = true; return true;
+}
+function trcData() {
+  const A = cVal("cTrA"), B = cVal("cTrB"), ta = SAL.teams[A], tb = SAL.teams[B];
+  const mk = (n, to, from) => { const f = trcFindP(n); return f ? { name: n, r: f.r, cur: f.cur, to, from } : null; };
+  const gA = trcSel("cTrGA").map(n => mk(n, A, B)).filter(Boolean), gB = trcSel("cTrGB").map(n => mk(n, B, A)).filter(Boolean);
+  const all = [...gA, ...gB], sv = x => x.r.sal[0] || 0;
+  // a player counts for the team he is on in the data now; before the trade he was on "from", after it he is on "to"
+  const pay = code => { const base = SAL.teams[code].pay - all.filter(x => x.cur === code).reduce((a, x) => a + sv(x), 0); return { before: base + all.filter(x => x.from === code).reduce((a, x) => a + sv(x), 0), after: base + all.filter(x => x.to === code).reduce((a, x) => a + sv(x), 0) }; };
+  return { A, B, ta, tb, gA, gB, pA: cVal("cTrPA").trim(), pB: cVal("cTrPB").trim(), payA: pay(A), payB: pay(B) };
+}
+const trcStat = (r, e) => r.sal[0] && r.yrs <= 1 ? "Expiring contract" : `Signed through ${slYears[Math.max(r.yrs - 1, 0)]}`;
+function trcNote(r) { const gy = salGuarYears(r); return gy != null && gy < r.yrs ? "Not guaranteed after " + slYears[Math.max(gy - 1, 0)] : ""; }
+function drawTrade(ctx, W, H, D, title) {
+  const tok = cVal("cTpl"), f0 = cFrame(ctx, W, H, null, title || "Trade breakdown", cVal("cSub").trim() || "Pick two teams and the players on the left");
+  if (!SAL || !trcInit) { cT(ctx, "Loading contracts…", f0.x, f0.y + 40, 26, 700, CC.mute); trcEnsure().then(() => drawCreate()); return; }
+  const d = trcData(), sl = cVal("cTrS") || "cover", SC = f0.SC;
+  if (!d.gA.length && !d.gB.length && !d.pA && !d.pB) { cT(ctx, "Pick the players each team gets, or press the button to fill in the Nuggets-Clippers trade.", f0.x, f0.y + 40, 26, 700, CC.mute, "left", f0.w); return; }
+  const date = cVal("cSub").trim();
+  if (sl === "cover") {
+    const f = cFrame(ctx, W, H, null, title || `${d.ta.short} and ${d.tb.short} agree to a trade`, date || "Who gets what");
+    const blocks = [[d.ta, d.gA, d.pA], [d.tb, d.gB, d.pB]], bh = (f.bottom - f.y - 24) / 2;
+    blocks.forEach(([t, g, pk], i) => {
+      const nI = g.length + (pk ? 1 : 0), hh = Math.min(bh, (130 + nI * 64) * SC), y = f.y + i * (hh + 24); cRR(ctx, f.x, y, f.w, hh, 22, CC.card, CC.line); ctx.fillStyle = CC.acc; ctx.fillRect(f.x, y + 18, 8, hh - 36);
+      cT(ctx, t.short.toUpperCase() + " GET", f.x + 36, y + 52 * SC, 28 * Math.min(1.2, SC), 900, CC.acc);
+      const items = [...g.map(x => [x.name, $M(x.r.sal[0])]), ...(pk ? [[pk, ""]] : [])], rh = Math.min(64 * SC, (hh - 90 * SC) / Math.max(items.length, 1));
+      items.forEach((it, j) => { const yy = y + 100 * SC + j * rh; cT(ctx, it[0], f.x + 36, yy, Math.min(40 * SC, rh * .7), 800, CC.text, "left", f.w - 260); if (it[1]) cT(ctx, it[1], f.x + f.w - 30, yy, Math.min(36 * SC, rh * .62), 800, CC.mute, "right"); });
+    });
+    return;
+  }
+  if (sl.startsWith("p:")) {
+    const x = [...d.gA, ...d.gB].find(z => z.name === sl.slice(2)); if (!x) { cT(ctx, "Pick a player from the lists on the left.", f0.x, f0.y + 40, 26, 700, CC.mute); return; }
+    const p = x.r.p || {}, toT = SAL.teams[x.to], frT = SAL.teams[x.from];
+    const f = cFrame(ctx, W, H, null, title || x.name, `${p.POS || ""}${p.AGE ? " · age " + p.AGE : ""} · to the ${toT.short} from the ${frT.short}`);
+    const R = 120 * Math.min(1.2, SC), cy = f.y + R + 6; ctx.fillStyle = CC.acc; ctx.beginPath(); ctx.arc(f.x + R, cy, R, 0, 7); ctx.fill();
+    cT(ctx, x.name.replace(" Jr.", "").split(" ").slice(0, 2).map(w => w[0]).join(""), f.x + R, cy + R * .3, R * .85, 900, CC.ink, "center");
+    cT(ctx, `THIS SEASON · ${p.GP ? Math.round(p.GP) : "-"} GAMES · ${p.MIN ? p.MIN.toFixed(1) : "-"} MIN`, f.x + R * 2 + 36, cy - 6, 24, 800, CC.acc, "left", f.w - R * 2 - 36);
+    cT(ctx, toT.short.toUpperCase(), f.x + R * 2 + 36, cy + 46 * Math.min(1.2, SC), 46 * Math.min(1.2, SC), 900, CC.text, "left", f.w - R * 2 - 36);
+    const st = [["PTS", p.PTS], ["REB", p.REB], ["AST", p.AST], ["FG%", p.FG_PCT], ["3P%", p.FG3_PCT], ["TS%", p.TS_PCT]], gap = 16, bw = (f.w - gap * 2) / 3, bh = 118 * Math.min(1.25, SC), y0 = cy + R + 34;
+    st.forEach((s, i) => { const xx = f.x + (i % 3) * (bw + gap), yy = y0 + Math.floor(i / 3) * (bh + gap); cRR(ctx, xx, yy, bw, bh, 18, CC.card, CC.line); cT(ctx, isNum(s[1]) ? s[1].toFixed(1) : "-", xx + bw / 2, yy + bh * .62, bh * .46, 900, CC.text, "center", bw - 16); cT(ctx, s[0], xx + bw / 2, yy + bh * .88, bh * .2, 800, CC.mute, "center"); });
+    const y1 = y0 + 2 * (bh + gap) + 14; cRR(ctx, f.x, y1, f.w, 120 * Math.min(1.2, SC), 18, CC.card, CC.line); ctx.fillStyle = CC.acc; ctx.fillRect(f.x, y1 + 14, 8, 120 * Math.min(1.2, SC) - 28);
+    cT(ctx, $M(x.r.sal[0]) + " this season", f.x + 32, y1 + 50 * Math.min(1.2, SC), 44 * Math.min(1.2, SC), 900, CC.text, "left", f.w - 60);
+    cT(ctx, trcStat(x.r) + (trcNote(x.r) ? " · " + trcNote(x.r) : ""), f.x + 32, y1 + 96 * Math.min(1.2, SC), 28 * Math.min(1.2, SC), 700, CC.mute, "left", f.w - 60);
+    return;
+  }
+  if (sl === "contracts") {
+    const f = cFrame(ctx, W, H, null, title || "The contracts", date || "This season, and what is left"), all = [...d.gA, ...d.gB], mx = Math.max(...all.map(x => x.r.sal[0] || 0), 1), rh = Math.min(150 * Math.min(1.2, SC), (f.bottom - f.y) / Math.max(all.length, 1));
+    all.forEach((x, i) => { const y = f.y + i * rh, bw = (f.w) * (x.r.sal[0] || 0) / mx; cT(ctx, x.name, f.x, y + rh * .28, rh * .24, 800, CC.text, "left", f.w - 220); cT(ctx, $M(x.r.sal[0]), f.x + f.w, y + rh * .28, rh * .24, 900, CC.text, "right"); cRR(ctx, f.x, y + rh * .38, Math.max(bw, 20), rh * .2, 8, SAL.teams[x.to] && x.to === d.A ? CC.acc : "#4aa3ff"); cT(ctx, `${SAL.teams[x.to].short} · ${trcStat(x.r)}${trcNote(x.r) ? " · " + trcNote(x.r) : ""}`, f.x, y + rh * .8, rh * .17, 600, CC.mute, "left", f.w); });
+    return;
+  }
+  if (sl === "payroll") {
+    const f = cFrame(ctx, W, H, null, title || "Payroll before and after", date || "Against the tax line and the aprons");
+    const rows = [[d.ta, d.payA], [d.tb, d.payB]], lo = 140e6, hi = Math.max(250e6, ...rows.flatMap(r => [r[1].before, r[1].after]) .map(v => v + 12e6)), X = v => f.x + (v - lo) / (hi - lo) * f.w;
+    const lines = [[CAPS.tax, "Tax", "#e0a030"], [CAPS.a1, "1st apron", "#e2733a"], [CAPS.a2, "2nd apron", "#d94b4b"]], top = f.y + 56 * SC, bot = f.bottom - 40;
+    lines.forEach(([v, n, c], i) => { ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(X(v), top); ctx.lineTo(X(v), bot); ctx.stroke(); ctx.setLineDash([]); cT(ctx, n + " " + $M(v), X(v), f.y + (i % 2 ? 40 : 14) * SC, 18 * Math.min(1.2, SC), 800, c, "center"); });
+    const rh = (bot - top) / 2;
+    rows.forEach(([t, p], i) => { const y = top + i * rh; cT(ctx, t.short.toUpperCase(), f.x, y + 40 * SC, 30 * Math.min(1.2, SC), 900, CC.acc); const bh = rh * .17;
+      [["Before", p.before, "#7f8aa6"], ["After", p.after, CC.acc]].forEach(([n, v, c], j) => { const yy = y + 70 * SC + j * (bh + 22); cRR(ctx, f.x, yy, Math.max(X(v) - f.x, 10), bh, 10, c); cT(ctx, n + "  " + $M(v), Math.min(X(v) + 14, f.x + f.w - 10), yy + bh * .68, bh * .6, 800, CC.text, X(v) + 14 + 300 > f.x + f.w ? "right" : "left"); });
+      const dd = p.after - p.before; cT(ctx, (dd >= 0 ? "+" : "-") + $M(Math.abs(dd)) + " for the " + t.short, f.x, y + 70 * SC + 2 * (bh + 22) + 26, 26 * Math.min(1.2, SC), 700, CC.mute); });
+    cT(ctx, "Our estimate from the contract list. Cap holds and two-way deals are not counted.", f.x, f.bottom + 2, 18, 500, CC.mute, "left", f.w);
+    return;
+  }
+}
 async function drawCreate() {
   if (!curPlayers || !$("cCv")) return;
   const tok = ++drawTok, tpl = cVal("cTpl"), cv = $("cCv"), [W, H] = C_SIZE[cVal("cFmt")] || C_SIZE.ig;
   let D = null; cHits = []; cHitD = null; cDots = [];
-  if (tpl !== "text" && tpl !== "mvp") { try { D = await getCD(); } catch (e) { if (tok !== drawTok) return; cv.width = W; cv.height = H; cApplyLook(); const c = cv.getContext("2d"); e.message === "year" ? cPlaceMsg(c, W, H, null, "Pick a start year", "Type a four-digit year (like 2015) in the box on the left.") : cPlaceMsg(c, W, H, null, "Couldn't load that season", "Try another season or check your connection."); return; } }
+  if (tpl !== "text" && tpl !== "mvp" && tpl !== "trade") { try { D = await getCD(); } catch (e) { if (tok !== drawTok) return; cv.width = W; cv.height = H; cApplyLook(); const c = cv.getContext("2d"); e.message === "year" ? cPlaceMsg(c, W, H, null, "Pick a start year", "Type a four-digit year (like 2015) in the box on the left.") : cPlaceMsg(c, W, H, null, "Couldn't load that season", "Try another season or check your connection."); return; } }
   if (tok !== drawTok) return;
   cFillData(D); cHitD = D;
   cv.width = W; cv.height = H; const ctx = cv.getContext("2d"); cApplyLook();
   const title = cVal("cTitle").trim();
-  ({ scatter: drawScatter, line: drawLine, bars: drawBars, card: drawCard, compare: drawCompare, matchup: drawMatchup, lines: drawLines, mvp: drawMvp, big: drawBig, table: drawTableTpl, list: drawList, text: drawText })[tpl](ctx, W, H, D, title);
+  ({ scatter: drawScatter, line: drawLine, bars: drawBars, card: drawCard, compare: drawCompare, matchup: drawMatchup, lines: drawLines, mvp: drawMvp, trade: drawTrade, big: drawBig, table: drawTableTpl, list: drawList, text: drawText })[tpl](ctx, W, H, D, title);
   cSave();
 }
 
