@@ -114,6 +114,15 @@ def build_log(feed):
                 out.append({"d": tr["date"], "k": "Trade", "tm": tm, "t": tr["note"], "m": 1})
     except Exception:
         pass
+    # moves ESPN's feed leaves out (typed in data/manual_transactions.json); dropped once the feed lists the same person
+    try:
+        for r in json.load(open("data/manual_transactions.json")):
+            names = re.findall(r"[A-Z][a-z]+ [A-Z][a-z]+", r["t"])
+            if any(x["k"] == r["k"] and set(x["tm"]) & set(r["tm"]) and abs((datetime.strptime(x["d"], "%Y-%m-%d") - datetime.strptime(r["d"], "%Y-%m-%d")).days) <= 3 and any(n in x["t"] for n in names) for x in out if not x.get("m")):
+                continue
+            out.append(dict(r, m=1))
+    except Exception:
+        pass
     # keep what we saved before (ESPN's feed only goes back about a year)
     try:
         old = json.load(open("data/transactions.json"))
