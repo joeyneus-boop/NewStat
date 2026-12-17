@@ -4151,7 +4151,7 @@ function slFillPlayers() {
 async function slView() {
   $("slMsg").textContent = "Loading…";
   try { await salEnsure(); } catch (e) { $("slMsg").textContent = "Couldn't load player data. Refresh and try again."; return; }
-  $("slMsg").textContent = `Contracts: Basketball-Reference.com, as of ${SAL_RAW.asof}. Payroll counts only the contracts in that list (no cap holds, dead money or two-way deals), so it can be a little off.`;
+  $("slMsg").textContent = `Contracts: ${SAL_RAW.src || "Basketball-Reference.com"}, as of ${SAL_RAW.asof}. Payroll counts only the contracts in that list (no cap holds, dead money or two-way deals), so it can be a little off.`;
   slRenderCaps();
   document.querySelectorAll("[data-sl]").forEach(b => b.classList.toggle("primary", b.dataset.sl === slMode));
   slMode === "teams" ? slRenderTeams() : slRenderPlayers();

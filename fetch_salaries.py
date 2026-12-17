@@ -1,0 +1,97 @@
+"""Updates the salary list inside index.html from ESPN's contract data (runs in the nightly job).
+Only changes players ESPN has a current-season contract for; everyone else keeps the saved numbers.
+Skips the whole update if ESPN looks broken (too few players or numbers far from what we had)."""
+import json
+import re
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from urllib.request import Request, urlopen
+
+from fetch_moves import norm
+
+BASE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/athletes/%s/contracts/%d"
+SAL = {"GS": "GSW", "NO": "NOP", "NY": "NYK", "PHX": "PHO", "SA": "SAS", "UTAH": "UTA", "WSH": "WAS", "BKN": "BRK", "CHA": "CHO"}
+
+
+def get(url):
+    for i in range(3):
+        try:
+            return json.load(urlopen(Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=20))
+        except Exception as e:
+            if getattr(e, "code", 0) == 404:
+                return None
+            time.sleep(1 + i)
+    return None
+
+
+def contract(pid, y0):
+    out = []
+    for y in range(y0, y0 + 6):
+        d = get(BASE % (pid, y))
+        s = d.get("salary") if d else None
+        if not s or s <= 0:
+            break
+        out.append(int(s))
+    return pid, out
+
+
+def main():
+    stats = json.load(open("stats.json"))
+    y0 = int(str(stats["season"])[:4]) if re.match(r"\d{4}", str(stats["season"])) else date.today().year
+    html = open("index.html").read()
+    m = re.search(r'(<script type="application/json" id="salData">)(.*?)(</script>)', html, re.S)
+    sal = json.loads(m.group(2))
+    # season key: ESPN calls the 2026-27 season "2027"
+    y0 = 2027
+    players = {norm(p["PLAYER"]): p for p in stats["players"]}
+    ids = {k: p["ID"] for k, p in players.items()}
+    with ThreadPoolExecutor(8) as ex:
+        got = dict(ex.map(lambda pid: contract(pid, y0), set(ids.values())))
+    have = [r for r in sal["p"]]
+    n_match = n_change = 0
+    diffs = []
+    for r in have:
+        pid = ids.get(norm(r[0]))
+        c = got.get(pid) if pid else None
+        if not c:
+            continue
+        n_match += 1
+        if r[3] and r[3][0]:
+            diffs.append(abs(c[0] - r[3][0]) / max(r[3][0], 1))
+    print("ESPN contracts found:", sum(1 for v in got.values() if v), "of", len(got), "| matched to our list:", n_match, "of", len(have))
+    if n_match < 0.5 * len(have) or not diffs:
+        print("Too few matches, leaving salaries alone.")
+        return
+    diffs.sort()
+    if diffs[len(diffs) // 2] > 0.25:
+        print("ESPN numbers look very different from ours (median %.0f%%), leaving salaries alone." % (100 * diffs[len(diffs) // 2]))
+        return
+    known = {norm(r[0]) for r in sal["p"]}
+    for r in have:
+        pid = ids.get(norm(r[0]))
+        c = got.get(pid) if pid else None
+        if c and c != r[3]:
+            r[3] = c
+            n_change += 1
+        p = players.get(norm(r[0]))
+        if p and c:
+            code = SAL.get(p["TEAM"], p["TEAM"])
+            if code != r[2]:
+                r[2] = code
+    added = 0
+    for k, p in players.items():
+        c = got.get(p["ID"])
+        if k not in known and c and (p.get("GP") or 0) > 0:
+            sal["p"].append([p["PLAYER"], "espn" + p["ID"], SAL.get(p["TEAM"], p["TEAM"]), c, sum(c)])
+            added += 1
+    sal["asof"] = date.today().isoformat()
+    sal["src"] = "Basketball-Reference.com and ESPN"
+    html = html[:m.start(2)] + json.dumps(sal, separators=(",", ":"), ensure_ascii=False) + html[m.end(2):]
+    open("index.html", "w").write(html)
+    print("salaries updated:", n_change, "changed,", added, "added")
+
+
+if __name__ == "__main__":
+    main()

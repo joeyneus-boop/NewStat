@@ -65,6 +65,10 @@ jobs:
 
       - name: Apply trades again (moves and form files)
         run: python apply_overrides.py
+
+      - name: Update salaries from ESPN contracts
+        run: python fetch_salaries.py
+        continue-on-error: true
         continue-on-error: true
 
       - name: Build search pages and sitemap
