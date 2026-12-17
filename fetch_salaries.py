@@ -69,6 +69,20 @@ def main():
     tid_of = {t: v.most_common(1)[0][0] for t, v in votes.items()}
     team_of = {p["ID"]: p["TEAM"] for p in stats["players"]}
     got = {pid: (c[0] if c[0] and c[1] == tid_of.get(team_of.get(pid)) else []) for pid, c in got.items()}
+    # the source lists a traded player once per team with his full salary each time; keep only the row for his current team
+    cur = {norm(p["PLAYER"]): SAL.get(p["TEAM"], p["TEAM"]) for p in stats["players"]}
+    seen, rows = {}, []
+    for r in sal["p"]:
+        k = norm(r[0])
+        if k in seen:
+            prev = rows[seen[k]]
+            if prev[2] != cur.get(k) and r[2] == cur.get(k):
+                rows[seen[k]] = r
+            continue
+        seen[k] = len(rows)
+        rows.append(r)
+    print("duplicate rows removed:", len(sal["p"]) - len(rows))
+    sal["p"] = rows
     have = [r for r in sal["p"]]
     n_match = n_change = 0
     diffs = []
