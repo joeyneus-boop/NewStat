@@ -72,8 +72,9 @@ def main():
     for r in have:
         pid = ids.get(norm(r[0]))
         c = got.get(pid) if pid else None
-        if c and c != r[3]:
-            r[3] = c
+        if c and c[0] != (r[3][0] if r[3] else None):
+            # ESPN only has the current season, so replace year one and keep the later years we already have
+            r[3] = [c[0]] + list(r[3][1:])
             n_change += 1
         p = players.get(norm(r[0]))
         if p and c:
