@@ -4046,6 +4046,12 @@ function combos(arr, maxK) {
 /* realism: teams keep their franchise players and don't hand over two rotation players for one non-star */
 const coreCache = new Map();
 function coreOf(t) { if (!coreCache.has(t.code) || coreCache.get(t.code).n !== t.rows.length) coreCache.set(t.code, { n: t.rows.length, s: new Set(t.rows.slice().sort((a, b) => (b.T0 + b.Tf) - (a.T0 + a.Tf)).slice(0, 3).map(p => p.name)) }); return coreCache.get(t.code).s; }
+// players a team would never offer up in a suggested trade: its top 3, any star, and young starters it drafted high
+function untouchable(t, p) {
+  if (p.isPick) return false;
+  const s = p.p || {}, age = p.age || 27;
+  return coreOf(t).has(p.name) || p.V >= 10 || (age <= 22 && ((s.MIN || 0) >= 22 || p.V >= 4)) || (age <= 24 && (s.DRAFT || 0) >= 2025 && (s.MIN || 0) >= 28);
+}
 function realistic(sent, got) {
   const pl = x => x.filter(p => !p.isPick), rot = x => pl(x).filter(p => p.V >= 2).length, star = pl(got).some(p => p.V >= 10);
   const top = x => Math.max(0, ...pl(x).map(p => p.V));
@@ -4056,7 +4062,7 @@ function tradeSearch(goal, A, B0, fixed, avoidHard) {
   const res = []; const teamsToTry = goal === "get" ? [B0] : Object.values(SAL.teams).filter(t => t !== A);
   teamsToTry.forEach(B => {
     let aOpts, bOpts;
-    const cAok = A.rows.filter(p => !coreOf(A).has(p.name)), cBok = B.rows.filter(p => !coreOf(B).has(p.name));
+    const cAok = A.rows.filter(p => !untouchable(A, p)), cBok = B.rows.filter(p => !untouchable(B, p));
     if (goal === "shop") { aOpts = [fixed]; bOpts = combos(cBok.slice(0, 13), 3); }
     else if (goal === "get") { aOpts = combos(cAok.slice(0, 12), 3); bOpts = [fixed]; }
     else { aOpts = combos(cAok.slice(0, 10), 2); bOpts = combos(cBok.slice(0, 12), 2); }
