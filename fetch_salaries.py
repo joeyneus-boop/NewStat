@@ -93,6 +93,13 @@ def main():
     print("duplicate rows removed:", len(sal["p"]) - len(rows))
     sal["p"] = rows
     have = [r for r in sal["p"]]
+    if sal.get("src") == "Capsheets.com":
+        # Capsheets (scraped by merge_capsheets.py) is the source of truth; ESPN only has year one and goes stale on re-signings
+        sal["asof"] = date.today().isoformat()
+        html = html[:m.start(2)] + json.dumps(sal, separators=(",", ":"), ensure_ascii=False) + html[m.end(2):]
+        open("index.html", "w").write(html)
+        print("Capsheets salaries kept; only team changes applied.")
+        return
     n_match = n_change = 0
     diffs = []
     for r in have:
