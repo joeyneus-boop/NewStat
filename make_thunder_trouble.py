@@ -1,3 +1,4 @@
+import json, os
 """'Thunder in trouble' post: standings history, payroll, the summer cuts, depth and injuries, as a tiles-on-the-table video + script.
 Money and trade facts are from Spotrac/Capsheets/ESPN/Yahoo/SI (see source lines on each slide). Usage: python make_thunder_trouble.py"""
 import base64, html, json, os, shutil
@@ -89,4 +90,4 @@ if __name__ == "__main__":
         br.close()
     open("posts/thunder/trouble-script.md", "w").write("# Thunder in trouble: talking points (one per slide)\n\n" + "\n".join(f"{i+1}. {s}" for i, s in enumerate(SAY)) + "\n")
     if len(sys.argv) > 1 and sys.argv[1] == "video":
-        t = TV.make_table_video(SL, [6, 8, 8, 8, 8, 8, 8, 8, 8, 7], "posts/thunder/thunder-trouble-video.mp4", CSS, ORG, work="/tmp/trtv"); print("video", t)
+        t = TV.make_table_video(SL, json.loads(os.environ.get("TV_DUR", "[6,8,8,8,8,8,8,8,8,7]")), os.environ.get("TV_OUT", "posts/thunder/thunder-trouble-video.mp4"), CSS, ORG, work="/tmp/trtv"); print("video", t)
