@@ -60,7 +60,7 @@ slide("SPOTLIGHT", f'''<div class=row style="gap:30px"><div style="width:180px;h
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px">{tiles}</div>
 <div class=lab style="margin:22px 0 8px">POINTS IN HIS LAST {len(gl)} GAMES · ORANGE = WIN</div><div style="display:flex;gap:5px;align-items:flex-end;height:310px;border-bottom:3px solid #2a3550">{bars}</div>''',
   html.escape(f"{sp['PLAYER']}: {f1(sp['PTS'])} points a night"), html.escape((rks + ". " if rks else "") + f"His team is {wl}-{len(gl)-wl} in his last {len(gl)} games."),
-  f"{sp['PLAYER']} is averaging {f1(sp['PTS'])} points, {f1(sp['REB'])} rebounds and {f1(sp['AST'])} assists in {f1(sp['MIN'])} minutes, shooting {f1(sp['FG_PCT'])} percent from the field. {rks + '. ' if rks else ''}His team is {wl}-{len(gl)-wl} in his last {len(gl)} games.")
+  f"{sp['PLAYER']} is averaging {f1(sp['PTS'])} points, {f1(sp['REB'])} rebounds and {f1(sp['AST'])} assists in {f1(sp['MIN'])} minutes, shooting {f1(sp['FG_PCT'])} percent from the field. {rks.replace('#','No. ') + '. ' if rks else ''}His team is {wl}-{len(gl)-wl} in his last {len(gl)} games.")
 # 3. latest top performances
 def prow(r):
     p = by.get(r["PLAYER"]); fg = f'{int(r["FGM"])}-{int(r["FGA"])} FG'
@@ -79,7 +79,7 @@ if tm:
     slide("TEAM", f'''<div class=row style="gap:26px"><img src="{logo(tc)}" style="width:150px;height:150px"><div><div class=lab>{html.escape(tm["NAME"].upper())}</div><div style="font-size:120px;font-weight:900;line-height:1">{tm["W"]}-{tm["L"]}</div></div></div>
 <div style="margin-top:14px">{bar("Offensive rating","ORTG")}{bar("Defensive rating (lower is better)","DRTG",True)}{bar("Net rating","NRTG",False,"{:+.1f}")}</div><div class=lab style="margin:18px 0 6px">TOP SCORERS</div>{rb}''',
           f"{html.escape(tm['SHORT'])}: net rating {tm['NRTG']:+.1f}", f"#{rank('NRTG', False, tc)} in the NBA in net rating, #{rank('ORTG', False, tc)} on offense and #{rank('DRTG', True, tc)} on defense.",
-          f"{tm['NAME']} are {tm['W']}-{tm['L']} with a net rating of {tm['NRTG']:+.1f}, which ranks {rank('NRTG', False, tc)} in the league. Offense ranks {rank('ORTG', False, tc)} and defense ranks {rank('DRTG', True, tc)}.")
+          f"{tm['NAME']} are {tm['W']}-{tm['L']} with a net rating of {tm['NRTG']:+.1f}, which ranks No. {rank('NRTG', False, tc)} in the league. Offense ranks No. {rank('ORTG', False, tc)} and defense ranks No. {rank('DRTG', True, tc)}.")
 # 5. league leaders at a glance
 def lead(key, lbl, n=5):
     top = sorted(qual, key=lambda p: -p[key])[:n]
