@@ -8,5 +8,5 @@
 6. To get under the second apron, the Thunder traded Aaron Wiggins to Atlanta in June for two second-round picks, traded Isaiah Joe, and sent Lu Dort to the Hawks on July 19. They saved about 224 million dollars in payroll and tax and added seven second-round picks.
 7. Dort was the defensive starter, Wiggins averaged 9.4 points last season, and Joe was the shooter off the bench. ESPN said in the preview that the Thunder would be a bit worse with considerably less depth, and then the injuries came.
 8. Since the injuries began, Oklahoma City is 12-13. Shai Gilgeous-Alexander is averaging 30.9 points, third in the league, with 17 games of 30 or more.
-9. The Thunder have about three and a half million dollars of room under the second apron, so any trade for help has to send salary out. They have the extra second-round picks to trade, Holmgren's return window is late December to early January, and the deadline is February 11.
+9. The Thunder have about four million dollars of room under the second apron, so any trade for help has to send salary out. They have the extra second-round picks to trade, Holmgren's return window is late December to early January, and the deadline is February 11.
 10. The depth was cut, then the injuries hit. Follow New-Stat for more breakdowns at newstat.app.
