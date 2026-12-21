@@ -47,7 +47,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install numpy
-          python make_video.py
+          python make_daily.py || python make_video.py
         continue-on-error: true
       - name: Save the post
         if: steps.chk.outputs.done != 'true'
