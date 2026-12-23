@@ -676,6 +676,7 @@
       <button class="tab" data-view="streaks">Streaks</button>
       <button class="tab" data-view="lineups">Lineups</button>
       <button class="tab" data-view="rankings">Rankings</button>
+      <button class="tab" data-view="compare">Player Comparison</button>
       </div>
 <button type="button" class="dgrp" aria-expanded="false" data-g="Create"><span>Create</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="dsub" data-g="Create" hidden>
       <button class="tab" data-view="create">Create</button>
@@ -985,6 +986,20 @@
       <div class="field grow"><label for="plIn">Find a player</label><input class="control" id="plIn" list="plDl" placeholder="Type a name, press Enter…" autocomplete="off"><datalist id="plDl"></datalist></div>
     </div>
     <div id="plBody"></div>
+  </section>
+
+  <section class="view" id="view-compare">
+    <h1>Player Comparison</h1>
+    <p class="lead">Put up to four players side by side across every season they played, as far back as our data goes (1984-85) up to now. Pick a stat, then line them up by calendar year, by age, or by year of career.</p>
+    <div class="panel pad" style="padding:14px 16px">
+      <div class="field"><label>Players</label><div class="chips" id="cmpChips"></div>
+        <div style="position:relative"><input class="control" id="cmpIn" placeholder="Search any player, past or present…" autocomplete="off" style="width:100%"><div id="cmpRes" style="display:none;position:absolute;left:0;right:0;top:42px;z-index:60;max-height:280px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:4px"></div></div></div>
+      <div class="cr-row" style="margin-top:10px"><div class="field"><label for="cmpStat">Stat</label><select class="control" id="cmpStat"></select></div>
+        <div class="field"><label for="cmpX">Line them up by</label><select class="control" id="cmpX"><option value="year">Season (calendar year)</option><option value="age">Age</option><option value="yoc">Year of career</option></select></div></div>
+      <div class="rk-note" id="cmpMsg"></div>
+    </div>
+    <div class="panel" style="padding:12px 14px;margin-top:12px"><div id="cmpChart"></div></div>
+    <div id="cmpTbl" style="margin-top:12px"></div>
   </section>
 
   <section class="view" id="view-creator">
@@ -2969,7 +2984,7 @@ document.getElementById('hmShare').onclick = () => nsShare('https://newstat.app/
 })();
 function setView(v) {
   if (v === "teams" && !teamIdx) pendingView = "teams";
-  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "transactions", "lineups", "scores", "form", "alltime", "stretch", "streaks"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
+  view = v === "" ? "scores" : v === "home" ? "home" : (["graph", "creator", "finder", "guide", "rankings", "create", "player", "salaries", "trade", "transactions", "lineups", "scores", "form", "alltime", "stretch", "streaks", "compare"].includes(v) || (v === "teams" && teamIdx)) ? v : "leaders";
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("active", s.id === "view-" + view));
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
   try { drawerSync(); } catch (e) {}
@@ -2979,6 +2994,7 @@ function setView(v) {
   if (view !== "scores" && SC.openId) bxShut();
   if (view === "player") renderPlayer();
   if (view === "alltime") renderAllTime();
+  if (view === "compare") cmpRender();
   if (view === "stretch") renderStretch();
   if (view === "streaks") renderStreaks();
   window.scrollTo(0, 0);
@@ -5968,6 +5984,92 @@ async function buildAll(onProgress) {
   const d = { rows, cols, label: `${ents[0].label} to ${curLabel} · every season` };
   allBuilt = { d, stamp }; return d;
 }
+/* ================= Player Comparison (every season) ================= */
+const CMP = { rows: null, by: null, names: [], sel: [], busy: false };
+const CMP_COL = ["#ff7a2f", "#3b9cff", "#3ddc97", "#ffd23f"];
+const CMP_KEY = ["PTS", "REB", "AST", "STL", "BLK", "FG_PCT", "FG3_PCT", "FT_PCT", "TS_PCT", "PER", "MIN"];
+async function cmpLoad() {
+  if (CMP.rows) return;
+  if (CMP.busy) return; CMP.busy = true;
+  try {
+    const d = await buildAll((a, b) => { $("cmpMsg").textContent = `Loading every season… ${a} of ${b}`; });
+    const by = new Map();
+    d.rows.forEach(r => {
+      const id = String(r.ID).slice(0, String(r.ID).lastIndexOf("_")), lab = r.SEASON, nm = r.PLAYER.slice(0, -(lab.length + 1));
+      let p = by.get(id); if (!p) { p = { id, name: nm, rows: [], gp: 0 }; by.set(id, p); }
+      p.name = nm; p.rows.push({ r, year: parseInt(lab, 10), lab }); p.gp += Number(r.GP) || 0;
+    });
+    by.forEach(p => { p.rows.sort((a, b) => a.year - b.year); p.rows.forEach((x, i) => { x.yoc = i + 1; }); });
+    CMP.by = by; CMP.rows = d.rows; CMP.cols = d.cols; CMP.names = [...by.values()].sort((a, b) => b.gp - a.gp);
+    const cols = d.cols.filter(k => d.rows.some(r => isNum(r[k])) && !["SEASON", "AGE"].includes(k));
+    const keep = $("cmpStat").value || "PTS";
+    $("cmpStat").innerHTML = cols.map(k => `<option value="${k}">${esc(label(k))}${LABELS[k] ? " – " + esc(LABELS[k][1].split(":")[0]) : ""}</option>`).join("");
+    $("cmpStat").value = cols.includes(keep) ? keep : cols[0];
+    if (!CMP.sel.length) ["Michael Jordan", "LeBron James"].forEach(n => { const p = CMP.names.find(x => x.name === n); if (p) CMP.sel.push(p.id); });
+    $("cmpMsg").textContent = "";
+  } catch (e) { $("cmpMsg").textContent = "Couldn't load the seasons. Try again in a moment."; CMP.rows = null; }
+  CMP.busy = false;
+}
+function cmpChips() {
+  $("cmpChips").innerHTML = CMP.sel.map((id, i) => { const p = CMP.by.get(id); return `<span class="chip" style="border-color:${CMP_COL[i]}"><span style="color:${CMP_COL[i]}">●</span> ${esc(p.name)} <button type="button" data-rm="${id}" style="background:none;border:0;color:inherit;cursor:pointer" aria-label="Remove">×</button></span>`; }).join("");
+}
+function cmpLine(k, xk) {
+  const P = CMP.sel.map(id => CMP.by.get(id)), xs = x => xk === "age" ? x.r.AGE : xk === "yoc" ? x.yoc : x.year;
+  const sets = P.map((p, i) => ({ p, c: CMP_COL[i], pts: p.rows.filter(x => isNum(x.r[k]) && isNum(xs(x))).map(x => ({ x: xs(x), y: x.r[k], lab: x.lab, team: x.r.TEAM })) }));
+  const all = sets.flatMap(s => s.pts); if (!all.length) return '<p class="rk-note">No data for that stat. Try another.</p>';
+  const W = 900, H = 420, L = 62, R = 24, T = 16, B = 46, xl = Math.min(...all.map(p => p.x)), xh = Math.max(...all.map(p => p.x)), yt = niceTicks(Math.min(0, ...all.map(p => p.y)), Math.max(...all.map(p => p.y)) * 1.06, 6), yl = yt.ticks[0], yh = yt.ticks[yt.ticks.length - 1];
+  const X = v => L + (xh === xl ? .5 : (v - xl) / (xh - xl)) * (W - L - R), Y = v => T + (1 - (v - yl) / ((yh - yl) || 1)) * (H - T - B);
+  let g = yt.ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" fill="var(--mute)" font-size="12">${fmt(k, v)}</text>`).join("");
+  const step = xk === "year" ? (xh - xl > 25 ? 5 : xh - xl > 12 ? 2 : 1) : (xh - xl > 12 ? 2 : 1);
+  for (let v = Math.ceil(xl / step) * step; v <= xh; v += step) g += `<text x="${X(v)}" y="${H - 22}" text-anchor="middle" fill="var(--mute)" font-size="12">${xk === "year" ? v + "-" + String((v + 1) % 100).padStart(2, "0") : v}</text>`;
+  g += `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" fill="var(--mute)" font-size="12">${xk === "age" ? "Age" : xk === "yoc" ? "Year of career" : "Season"}</text>`;
+  sets.forEach(s => {
+    if (s.pts.length > 1) g += `<polyline fill="none" stroke="${s.c}" stroke-width="3" stroke-linejoin="round" points="${s.pts.map(q => X(q.x).toFixed(1) + "," + Y(q.y).toFixed(1)).join(" ")}"/>`;
+    s.pts.forEach(q => { g += `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.y).toFixed(1)}" r="4.5" fill="${s.c}"><title>${esc(s.p.name)} · ${esc(q.lab)} ${esc(q.team || "")}: ${fmt(k, q.y)} ${esc(label(k))}</title></circle>`; });
+  });
+  return `<div style="font-weight:700;margin:2px 4px 6px">${esc(label(k))}${LABELS[k] ? " <span style='font-weight:400;color:var(--mute)'>– " + esc(LABELS[k][1]) + "</span>" : ""}</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img">${g}</svg>`;
+}
+function cmpTable(k) {
+  const P = CMP.sel.map(id => CMP.by.get(id)); if (!P.length) return "";
+  const ks = [...new Set([k, ...CMP_KEY])].filter(x => P.some(p => p.rows.some(y => isNum(y.r[x]))));
+  const avg = (p, x) => { let s = 0, w = 0; p.rows.forEach(y => { const v = y.r[x], g = Number(y.r.GP) || 0; if (isNum(v) && g > 0) { s += v * g; w += g; } }); return w ? s / w : null; };
+  const best = (p, x) => p.rows.filter(y => isNum(y.r[x])).sort((a, b) => lowerBetter(x) ? a.r[x] - b.r[x] : b.r[x] - a.r[x])[0];
+  const head = P.map((p, i) => `<th style="text-align:right;color:${CMP_COL[i]}">${esc(p.name)}</th>`).join("");
+  const row = (t, f) => `<tr><td style="padding:7px 8px;text-align:left">${t}</td>${P.map(f).map(v => `<td style="text-align:right;padding:7px 8px">${v}</td>`).join("")}</tr>`;
+  let h = `<div class="panel" style="padding:12px 14px;overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:14px;color:var(--text)"><thead><tr><th style="text-align:left;padding:7px 8px"></th>${head}</tr></thead><tbody>`;
+  h += row("Seasons", p => p.rows.length + " (" + p.rows[0].lab + " to " + p.rows[p.rows.length - 1].lab + ")");
+  h += row("Games played", p => p.gp.toLocaleString());
+  h += row(`Best season (${esc(label(k))})`, p => { const b = best(p, k); return b ? `${fmt(k, b.r[k])} <span style="color:var(--mute)">(${esc(b.lab)})</span>` : "–"; });
+  ks.forEach(x => { h += row(`Career ${esc(label(x))} <span style="color:var(--mute)">(avg)</span>`, p => { const v = avg(p, x); return v == null ? "–" : fmt(x, v); }); });
+  return h + `</tbody></table><p class="rk-note" style="margin:8px 2px 0">Career averages are weighted by games played. Seasons before 1984-85 aren't in the data.</p></div>`;
+}
+async function cmpRender() {
+  if (!CMP.rows) { $("cmpChart").innerHTML = '<p class="rk-note">Loading every season…</p>'; await cmpLoad(); if (!CMP.rows) return; cmpWire(); }
+  cmpChips();
+  const k = $("cmpStat").value, xk = $("cmpX").value;
+  $("cmpChart").innerHTML = CMP.sel.length ? cmpLine(k, xk) : '<p class="rk-note">Search for a player above to start.</p>';
+  $("cmpTbl").innerHTML = cmpTable(k);
+}
+function cmpWire() {
+  if (CMP.wired) return; CMP.wired = true;
+  cSearchify(["cmpStat"]);
+  $("cmpStat").addEventListener("change", cmpRender); $("cmpX").addEventListener("change", cmpRender);
+  const inp = $("cmpIn"), box = $("cmpRes");
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, "");
+  const show = () => {
+    const q = norm(inp.value).trim().split(/\s+/).filter(Boolean); if (!q.length) { box.style.display = "none"; return; }
+    const hit = CMP.names.filter(p => !CMP.sel.includes(p.id)).filter(p => { const n = norm(p.name); return q.every(w => n.includes(w)); }).slice(0, 12);
+    box.innerHTML = hit.length ? hit.map(p => `<div data-id="${p.id}" style="padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px">${esc(p.name)} <span style="color:var(--mute)">${esc(p.rows[0].lab)} to ${esc(p.rows[p.rows.length - 1].lab)}</span></div>`).join("") : '<div style="padding:8px 9px;font-size:13px;color:var(--mute)">No player found.</div>';
+    box.style.display = "block";
+  };
+  const add = id => { if (!id) return; if (CMP.sel.length >= 4) { $("cmpMsg").textContent = "Four players is the most. Remove one first."; return; } $("cmpMsg").textContent = ""; CMP.sel.push(id); inp.value = ""; box.style.display = "none"; cmpRender(); };
+  inp.addEventListener("input", show); inp.addEventListener("focus", show);
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { const d = box.querySelector("[data-id]"); if (d) add(d.dataset.id); e.preventDefault(); } });
+  box.addEventListener("mousedown", e => { const d = e.target.closest("[data-id]"); if (d) { e.preventDefault(); add(d.dataset.id); } });
+  inp.addEventListener("blur", () => setTimeout(() => { box.style.display = "none"; }, 160));
+  $("cmpChips").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return; CMP.sel = CMP.sel.filter(x => x !== b.dataset.rm); cmpRender(); });
+}
+
 async function fetchSeasonRaw(file) {
   if (!sinceRaw[file]) sinceRaw[file] = fetch(file + "?_=" + Date.now()).then(r => { if (!r.ok) throw new Error(file); return r.json(); }).catch(e => { delete sinceRaw[file]; throw e; });
   return sinceRaw[file];
