@@ -3146,25 +3146,40 @@ async function cDunks() {
   dunkData.players = dunkData.players || {}; dunkData.heights = dunkData.heights || {};
   return dunkData;
 }
-/* a search box above each single-stat dropdown: type "dunk", the list shrinks and the first match is picked */
+/* stat picker: the dropdown is replaced by a box you can type in; matching stats appear in a list, click one (or Enter) to pick it */
 function cSearchify(ids) {
+  const ALIAS = { "3pt": "3p", "3s": "3p", "threes": "3p", "three": "3p", ppg: "pts", rpg: "reb", apg: "ast", spg: "stl", bpg: "blk", boards: "reb", points: "pts", assists: "ast", rebounds: "reb", steals: "stl", blocks: "blk", turnovers: "tov", fouls: "pf" };
+  const tok = q => q.toLowerCase().replace(/[^a-z0-9% ]/g, " ").split(/\s+/).filter(Boolean).map(t => { t = ALIAS[t] || t; return t.length > 3 && t.endsWith("s") ? t.slice(0, -1) : t; });
   ids.forEach(id => {
     const sel = $(id); if (!sel || sel._sx) return; sel._sx = true;
-    const inp = document.createElement("input"); inp.className = "control"; inp.type = "search"; inp.autocomplete = "off"; inp.placeholder = "🔍 Search stats… (dunks, height, steals)"; inp.style.cssText = "width:100%;margin-bottom:6px";
-    sel.parentNode.insertBefore(inp, sel);
-    let all = null, busy = false, tm = 0;
-    new MutationObserver(() => { if (busy) return; all = null; inp.value = ""; }).observe(sel, { childList: true });
-    inp.addEventListener("input", () => {
-      clearTimeout(tm); tm = setTimeout(() => {
-        if (!all) all = [...sel.options].map(o => ({ v: o.value, t: o.textContent }));
-        const q = inp.value.trim().toLowerCase(), cur = sel.value;
-        const hit = all.filter(o => o.v === "" || !q || o.t.toLowerCase().includes(q) || o.v.toLowerCase().includes(q));
-        busy = true; sel.innerHTML = ""; hit.forEach(o => { const e = document.createElement("option"); e.value = o.v; e.textContent = o.t; sel.appendChild(e); }); busy = false;
-        const real = hit.filter(o => o.v !== "");
-        if (hit.some(o => o.v === cur)) sel.value = cur;
-        else if (real.length && q) { sel.value = real[0].v; sel.dispatchEvent(new Event("change", { bubbles: true })); }
-      }, 200);
+    const wrap = document.createElement("div"); wrap.style.cssText = "position:relative;width:100%";
+    const inp = document.createElement("input"); inp.className = "control"; inp.type = "text"; inp.autocomplete = "off"; inp.spellcheck = false; inp.style.cssText = "width:100%;cursor:text"; inp.placeholder = "Search stats… (dunks, height, steals)";
+    const box = document.createElement("div"); box.style.cssText = "display:none;position:absolute;left:0;right:0;top:42px;z-index:60;max-height:280px;overflow:auto;background:var(--panel2);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:4px";
+    sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(inp); wrap.appendChild(box); sel.style.display = "none";
+    let hit = [], act = 0;
+    const cur = () => { const o = sel.options[sel.selectedIndex]; return o ? o.textContent : ""; };
+    const sync = () => { if (document.activeElement !== inp) inp.value = cur(); };
+    const render = () => {
+      const q = tok(inp._typed ? inp.value : ""), opts = [...sel.options];
+      hit = opts.filter(o => { const t = (o.textContent + " " + o.value).toLowerCase(); return q.every(w => t.includes(w)); });
+      if (q.length) hit.sort((x, y) => (y.value.toLowerCase().startsWith(q[0]) | 0) - (x.value.toLowerCase().startsWith(q[0]) | 0));
+      act = 0;
+      box.innerHTML = hit.length ? hit.slice(0, 80).map((o, i) => `<div data-i="${i}" style="padding:7px 9px;border-radius:7px;cursor:pointer;font-size:13px;${i === act ? "background:var(--accent-line)" : ""}">${esc(o.textContent)}</div>`).join("") : '<div style="padding:8px 9px;font-size:13px;color:var(--mute)">No stat matches that.</div>';
+      box.style.display = "block";
+    };
+    const mark = () => [...box.children].forEach((c, i) => { c.style.background = i === act ? "var(--accent-line)" : ""; if (i === act) c.scrollIntoView({ block: "nearest" }); });
+    const pick = o => { if (!o) return; box.style.display = "none"; sel.value = o.value; inp._typed = false; inp.value = cur(); inp.blur(); sel.dispatchEvent(new Event("change", { bubbles: true })); };
+    inp.addEventListener("focus", () => { inp._typed = false; inp.select(); render(); });
+    inp.addEventListener("input", () => { inp._typed = true; render(); });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown") { act = Math.min(hit.length - 1, act + 1); mark(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { act = Math.max(0, act - 1); mark(); e.preventDefault(); }
+      else if (e.key === "Enter") { pick(hit[act]); e.preventDefault(); }
+      else if (e.key === "Escape") { box.style.display = "none"; inp.blur(); }
     });
+    inp.addEventListener("blur", () => setTimeout(() => { box.style.display = "none"; inp._typed = false; inp.value = cur(); }, 160));
+    box.addEventListener("mousedown", e => { const d = e.target.closest("[data-i]"); if (d) { e.preventDefault(); pick(hit[Number(d.dataset.i)]); } });
+    new MutationObserver(sync).observe(sel, { childList: true }); sel.addEventListener("change", sync); setInterval(sync, 800); sync();
   });
 }
 async function getCD0() {
