@@ -1243,7 +1243,7 @@ const LABELS = {
   POS:["POS","Position"], DRAFT:["DRAFT","Draft year"],
   PER:["PER","Player efficiency rating (ESPN)"], USG_PCT:["USG%","Usage rate"], TS_PCT:["TS%","True shooting %"],
   EFG_PCT:["eFG%","Effective field goal %"], PLUS_MINUS:["+/-","Plus/minus per game"], AST_TO:["AST/TO","Assist-to-turnover ratio"],
-  PRA:["PRA","Points + rebounds + assists per game"], PTS40:["PTS/40","Points per 40 minutes"], STK:["STK","Stocks: steals + blocks per game"], STL40:["STL/40","Steals per 40 minutes"], BLK40:["BLK/40","Blocks per 40 minutes"], DREB40:["DREB/40","Defensive rebounds per 40 minutes"], PF40:["PF/40","Fouls per 40 minutes"], STK_PF:["STK/PF","Stocks per foul (disruption without fouling)"], REB40:["REB/40","Rebounds per 40 minutes"], AST40:["AST/40","Assists per 40 minutes"],
+  PRA:["PRA","Points + rebounds + assists per game"], DUNKS:["DUNKS","Dunks made this season (counted from play-by-play)"], DUNKS_PG:["DUNKS/G","Dunks made per game this season"], HT:["HEIGHT","Height in inches (e.g. 80 = 6'8\")"], PTS40:["PTS/40","Points per 40 minutes"], STK:["STK","Stocks: steals + blocks per game"], STL40:["STL/40","Steals per 40 minutes"], BLK40:["BLK/40","Blocks per 40 minutes"], DREB40:["DREB/40","Defensive rebounds per 40 minutes"], PF40:["PF/40","Fouls per 40 minutes"], STK_PF:["STK/PF","Stocks per foul (disruption without fouling)"], REB40:["REB/40","Rebounds per 40 minutes"], AST40:["AST/40","Assists per 40 minutes"],
   POSS:["POSS","Estimated possessions per game"], GS:["GS","Games started"], DD2:["DD","Double-doubles"],
   TD3:["TD","Triple-doubles"], SEASONS:["SEAS","Seasons played"], VORP:["VORP","Value over replacement player"],
   OFF_PCTL:["OFF pctl","Offense percentile: 0 to 99, how this player's offense ranks among qualified players"], DEF_PCTL:["DEF pctl","Defense percentile: 0 to 99, how this player's defense ranks among qualified players"],
@@ -1259,8 +1259,8 @@ const LABELS = {
   OPP_AST:["OPP AST","Opponent assists"], OPP_TOV:["OPP TOV","Opponent turnovers (forced by this team)"], OPP_EFG_PCT:["OPP eFG%","Opponent effective FG %"],
   OPP_TOV_PCT:["OPP TOV%","Opponent turnover rate (forced by this team)"], OPP_STL:["OPP STL","Opponent steals"], OPP_BLK:["OPP BLK","Opponent blocks"], OPP_PF:["OPP PF","Opponent fouls"]
 };
-const INT_COLS = ["OFF_PCTL","DEF_PCTL","GP","AGE","GS","DD2","TD3","SEASONS","W","L"];
-const TWO_DECIMALS = ["AST_TO"];
+const INT_COLS = ["DUNKS","HT","OFF_PCTL","DEF_PCTL","GP","AGE","GS","DD2","TD3","SEASONS","W","L"];
+const TWO_DECIMALS = ["AST_TO","DUNKS_PG"];
 const DEFAULT_HIDDEN = ["NRTG","PF","FGM","FGA","FG3A","FTM","FTA","PTS40","REB40","AST40","GS","TD3","STL40","BLK40","DREB40","PF40"];
 const CARD_STATS = ["PTS","REB","AST","STL","BLK"];
 const FUNCTIONS = [
@@ -1644,7 +1644,7 @@ function niceTicks(lo, hi, n) {
   return { ticks: out, step };
 }
 const tickText = (v, step) => (step >= 1 ? String(Math.round(v)) : v.toFixed(step >= .1 ? 1 : 2));
-const fmtN = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2));
+const fmtN = v => (Math.abs(v) >= 100 || (Math.abs(v) >= 10 && Number.isInteger(v)) ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2));
 
 function buildGraphFilters() {
   const teams = [...new Set(players.map(p => p.TEAM).filter(Boolean))].sort();
@@ -3129,7 +3129,42 @@ async function getCD() {
       D.cols = D.cols.slice(); const i = D.cols.indexOf("AST"); D.cols.splice(i < 0 ? D.cols.length : i + 1, 0, "PRA");
     }
   } catch (e) {}
+  try {  // dunks + height (current season only; counted from play-by-play by fetch_dunks.py)
+    if (D && D.mode === "players" && D.cur && !D.delta && D.rows.length && D.rows[0].ID && !D.cols.includes("DUNKS")) {
+      const K = await cDunks();
+      D.rows.forEach(r => { const id = String(r.ID), n = (K.players[id] || {}).n || 0; setHid(r, "DUNKS", n); if (isNum(r.GP) && r.GP > 0) setHid(r, "DUNKS_PG", n / r.GP); if (K.heights[id] != null) setHid(r, "HT", K.heights[id]); });
+      D.cols = D.cols.concat(["DUNKS", "DUNKS_PG", "HT"]);
+    }
+  } catch (e) {}
   return D;
+}
+let dunkData = null;
+async function cDunks() {
+  if (dunkData) return dunkData;
+  try { dunkData = await fetch("data/dunks.json?_=" + Date.now()).then(r => r.json()); } catch (e) { dunkData = {}; }
+  dunkData.players = dunkData.players || {}; dunkData.heights = dunkData.heights || {};
+  return dunkData;
+}
+/* a search box above each single-stat dropdown: type "dunk", the list shrinks and the first match is picked */
+function cSearchify(ids) {
+  ids.forEach(id => {
+    const sel = $(id); if (!sel || sel._sx) return; sel._sx = true;
+    const inp = document.createElement("input"); inp.className = "control"; inp.type = "search"; inp.autocomplete = "off"; inp.placeholder = "🔍 Search stats… (dunks, height, steals)"; inp.style.cssText = "width:100%;margin-bottom:6px";
+    sel.parentNode.insertBefore(inp, sel);
+    let all = null, busy = false, tm = 0;
+    new MutationObserver(() => { if (busy) return; all = null; inp.value = ""; }).observe(sel, { childList: true });
+    inp.addEventListener("input", () => {
+      clearTimeout(tm); tm = setTimeout(() => {
+        if (!all) all = [...sel.options].map(o => ({ v: o.value, t: o.textContent }));
+        const q = inp.value.trim().toLowerCase(), cur = sel.value;
+        const hit = all.filter(o => o.v === "" || !q || o.t.toLowerCase().includes(q) || o.v.toLowerCase().includes(q));
+        busy = true; sel.innerHTML = ""; hit.forEach(o => { const e = document.createElement("option"); e.value = o.v; e.textContent = o.t; sel.appendChild(e); }); busy = false;
+        const real = hit.filter(o => o.v !== "");
+        if (hit.some(o => o.v === cur)) sel.value = cur;
+        else if (real.length && q) { sel.value = real[0].v; sel.dispatchEvent(new Event("change", { bubbles: true })); }
+      }, 200);
+    });
+  });
 }
 async function getCD0() {
   const mode = cMode(), season = cVal("cTpl") === "lines" ? "cur" : (cVal("cTpl") === "line" || (cVal("cTpl") === "scatter" && cVal("cX") === "__YEAR" && mode === "players")) ? "all" : (cVal("cSeason") || "cur");
@@ -3863,7 +3898,7 @@ function createInit() {
     if (saved.st && saved.st.ents) cState = Object.assign(cState, saved.st);
     C_IDS.forEach(id => { if (!(saved.ids && id in saved.ids) || DYN.includes(id) || id === "cSeason") return; const e = $(id); if (e.type === "checkbox") e.checked = !!saved.ids[id]; else e.value = saved.ids[id]; });
   }
-  $("cSeason").innerHTML = cSeasonOpts();
+  $("cSeason").innerHTML = cSeasonOpts(); cSearchify(["cX", "cY", "cStat", "cLStat", "cF1S", "cF2S"]);
   if (saved && saved.ids) { DYN.forEach(id => { pendingVals[id] = saved.ids[id]; }); cWantSeason = saved.ids.cSeason && saved.ids.cSeason !== "cur" ? saved.ids.cSeason : null; if (cWantSeason && [...$("cSeason").options].some(o => o.value === cWantSeason)) { $("cSeason").value = cWantSeason; cWantSeason = null; } }
   if (!seasonIndex) fetch("data/index.json?_=" + Date.now()).then(r => r.ok ? r.json() : null).then(idx => { if (idx) { seasonIndex = idx; cOnModeChange(); } }).catch(() => {});
   const redraw = () => { cSyncFields(); drawCreate(); };
