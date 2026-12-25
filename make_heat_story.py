@@ -35,7 +35,7 @@ HTML = f'''<!doctype html><meta charset=utf-8><style>
 <script>
 const E=(a,b,t)=>Math.min(1,Math.max(0,(t-a)/(b-a))), ez=x=>1-Math.pow(1-x,3), $=i=>document.getElementById(i);
 function pop(id,a,t,dy=40){{const p=ez(E(a,a+.5,t));$(id).style.opacity=p;$(id).style.transform=`translateY(${{(1-p)*dy}}px)`}}
-function setT(t){{
+function setT(t){{t=t/1.65;
   const o=(a,b)=>E(a,a+.4,t)*(1-E(b-.4,b,t));
   $("s1").style.opacity=o(0,5.2);$("s2").style.opacity=o(5.0,10.4);$("s3").style.opacity=E(10.2,10.6,t);
   $("n").textContent=Math.round(46*ez(E(.3,2.2,t)));
@@ -44,7 +44,7 @@ function setT(t){{
   pop("d1",11.0,t);pop("d2",12.2,t,20);pop("d3",13.4,t,20);
 }}
 setT(0);</script>'''
-def render(out, dur=16.0, fps=30, work="/tmp/heatstory"):
+def render(out, dur=26.0, fps=30, work="/tmp/heatstory"):
     from playwright.sync_api import sync_playwright
     import make_video as mv
     shutil.rmtree(work, ignore_errors=True); os.makedirs(work)
@@ -62,6 +62,6 @@ if __name__ == "__main__":
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             b = pw.chromium.launch(); pg = b.new_page(viewport={"width": 1080, "height": 1920}); pg.set_content(HTML); pg.wait_for_timeout(1500)
-            for k, t in enumerate((3.5, 9.0, 15.0), 1): pg.evaluate(f"setT({t})"); pg.screenshot(path=f"posts/heat/story-{k}.png")
+            for k, t in enumerate((5.5, 15.0, 25.0), 1): pg.evaluate(f"setT({t})"); pg.screenshot(path=f"posts/heat/story-{k}.png")
             b.close()
     else: render("posts/heat/heat-story.mp4")
