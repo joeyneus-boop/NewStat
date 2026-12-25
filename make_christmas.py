@@ -10,8 +10,13 @@ LG = {"SA": "sas", "NY": "nyk", "GS": "gsw", "MIA": "mia", "BOS": "bos", "PHI": 
 def logo(c):
     f = f"assets/logos/{LG[c]}.svg"; return "data:image/svg+xml;base64," + base64.b64encode(open(f, "rb").read()).decode()
 CSS = open("make_daily.py").read().split("CSS = '''")[1].split("'''")[0].replace("ACC", RED)
-CSS = CSS.replace("#e11d2e", GRN) + ".brk{background:%s!important;color:#06210f!important}.lt{border-top-color:%s!important}" % (GRN, RED)
-BG = "radial-gradient(1100px 700px at 80% 0%,#2a1520 0%,#08130f 60%,#070b14 100%)"
+CAN = "repeating-linear-gradient(45deg,#fff 0 14px,#d4202f 14px 28px)"
+CSS = CSS.replace("#e11d2e", GRN) + (".brk{background:%s!important;color:#06210f!important}.top{background:linear-gradient(#b3202e,#86121f)!important;height:100px!important}"
+    ".top::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10px;background:%s}.top .br{color:#ffd9dc!important}"
+    ".lt{background:linear-gradient(#8a1422,#560c17)!important;border-top:0!important}.lt::before{content:'';position:absolute;left:0;right:0;top:0;height:10px;background:%s}"
+    ".lt p{color:#ffd9dc!important}.foot{color:#8fc9a8!important}.card{background:rgba(255,255,255,.09)!important}.tile{background:rgba(255,255,255,.11)!important;border:2px solid rgba(255,255,255,.12)}") % (GRN, CAN, CAN)
+SNOW = ",".join(f"radial-gradient(circle at {x}% {y}%,rgba(255,255,255,{o}) 0 {r}px,transparent {r+1}px)" for x, y, r, o in [(8,14,3,.7),(22,30,2,.5),(35,9,4,.6),(47,24,2,.5),(61,12,3,.7),(74,28,2,.6),(88,10,4,.6),(95,36,2,.5),(14,48,2,.5),(29,58,3,.6),(52,46,2,.4),(68,56,3,.6),(83,50,2,.5),(6,72,3,.6),(40,76,2,.5),(57,82,3,.5),(78,74,2,.6),(92,84,3,.6),(18,90,2,.5),(33,38,2,.4)])
+BG = SNOW + ",radial-gradient(1100px 760px at 78% 0%,#14583c 0%,#0a2e20 55%,#06170f 100%)"
 SL = []; SAY = []
 def slide(tag, body, head, sub, say, src):
     SL.append((BG, f'<div class=top><span class=brk>CHRISTMAS DAY</span><span class=tg>{tag}</span><span class=br>NEW-STAT</span></div><div class=body>{body}</div><div class=foot>Source: {src} · @@/##</div><div class=lt><h2>{head}</h2><p>{sub}</p></div>')); SAY.append(say)
@@ -22,7 +27,7 @@ for a, h, _ in G: assert a in T and h in T, (a, h)
 nr = lambda c: f'{T[c]["NRTG"]:+.1f}'
 # 1 cover
 slide("THE SLATE", f'''<div style="text-align:center;padding-top:30px"><div style="font-size:120px;line-height:1">🎄</div><div style="font-size:112px;font-weight:900;line-height:1.02;margin-top:20px">Christmas Day<br><span style="color:{RED}">by the numbers</span></div>
-<div style="font-size:42px;font-weight:700;color:#cfd8ea;margin-top:28px">Five games. Ten teams. nearly 80 years of holiday basketball.</div></div>
+<div style="font-size:42px;font-weight:700;color:#cfd8ea;margin-top:28px">Five games. Ten teams. Nearly 80 years of holiday basketball.</div></div>
 <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px"><div class=tile><b>5</b><span>GAMES TODAY</span></div><div class=tile><b>1947</b><span>FIRST CHRISTMAS GAMES</span></div><div class=tile><b>19th</b><span>STRAIGHT 5-GAME SLATE</span></div></div>''',
       "Merry Christmas from New-Stat", "A look at today's games and the stats behind NBA Christmas.",
       "Merry Christmas. Five games, ten teams, and a lot of Christmas history. Here is Christmas Day by the numbers.", "NBA.com, Fox Sports")
