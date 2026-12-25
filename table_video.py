@@ -67,7 +67,7 @@ def make_table_video(slides, dur, out, css, accent="#ff7a2f", work="/tmp/tv"):
     n = int(total * FPS); h = n // 2
     ps = [Process(target=_render, args=(0, h, hp, work)), Process(target=_render, args=(h, n, hp, work))]; [p.start() for p in ps]; [p.join() for p in ps]
     sp = importlib.util.spec_from_file_location("mv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make_video.py")); mv = importlib.util.module_from_spec(sp); sp.loader.exec_module(mv)
-    mv.make_music(total, [], work + "/bed.wav")
+    mv.make_music(total, [], work + "/bed.wav", xmas=os.environ.get("TV_XMAS") == "1")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", f"{work}/%05d.jpg", "-i", work + "/bed.wav", "-af", f"afade=t=out:st={total-2}:d=2", "-map", "0:v", "-map", "1:a", "-t", str(total),
                     "-c:v", "libx264", "-crf", "21", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", out + ".tmp.mp4"], check=True)
     os.replace(out + ".tmp.mp4", out)

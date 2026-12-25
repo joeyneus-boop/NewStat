@@ -1,6 +1,7 @@
 """Christmas Day 2026 post: today's five games, Christmas records, and fun Christmas-themed stat lists, as a tiles-on-the-table video + script.
 History facts: NBA.com, ESPN, Stacker/SBD (entering Christmas 2026). Season numbers: New-Stat. Usage: python make_christmas.py [video]"""
 import base64, html, json, os, sys
+os.environ.setdefault("TV_XMAS", "1")
 ROOT = os.path.dirname(os.path.abspath(__file__)); os.chdir(ROOT); sys.path.insert(0, ROOT)
 import table_video as TV
 RED, GRN, GOLD = "#ff4d5a", "#3ddc97", "#ffd23f"

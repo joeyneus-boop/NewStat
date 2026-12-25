@@ -203,7 +203,7 @@ def add(buf, o, s, g=1.0):
     if o < 0 or o >= len(buf): return
     m = min(len(s), len(buf) - o); buf[o:o+m] += s[:m] * g
 
-def make_music(total, events, path):
+def make_music(total, events, path, xmas=False):
     n = int(SR * (total + 1)); L = np.zeros(n); R = np.zeros(n)
     bpm = 78; beat = 60 / bpm
     chords = [[60,64,67,71],[57,60,64,67],[62,65,69,72],[55,59,62,65]]  # Cmaj7 Am7 Dm7 G7
@@ -231,6 +231,20 @@ def make_music(total, events, path):
     d = int(beat*.75*SR)
     for rep, g in ((1, .28), (2, .12)):
         L[d*rep:] += R[:-d*rep]*g; R[d*rep:] += L[:-d*rep]*g
+    if xmas:  # sleigh bells, bell sparkles over the chords, and a soft celesta hint of Jingle Bells (public domain)
+        for b in range(nb):
+            i0 = int(b * beat * SR); ch = chords[(b // 4) % 4]
+            for h in (0, 1):
+                o = i0 + int(h * .5 * beat * SR); ln = int(SR * .13); x = rng.standard_normal(ln); x = np.diff(x, prepend=0); x = np.diff(x, prepend=0)
+                j = x * np.exp(-np.arange(ln) / SR * 32) * (.085 if (b % 2 == 0 and h == 0) else .05); add(L, o, j); add(R, o, j, .85)
+                nn = ch[[0, 2, 1, 3, 2, 1, 3, 2][(b * 2 + h) % 8]] + 24; tb = np.arange(int(SR * 1.1)) / SR
+                sp = (np.sin(2*np.pi*midi(nn)*tb) + .35*np.sin(2*np.pi*midi(nn)*2.76*tb)*np.exp(-tb*9)) * np.exp(-tb*5.5) * .07; add(L, o, sp, 1.0 if h else .6); add(R, o, sp, .6 if h else 1.0)
+        jb = [(64,1),(64,1),(64,2),(64,1),(64,1),(64,2),(64,1),(67,1),(60,1.5),(62,.5),(64,4)]
+        for rep in range(0, int(total / beat / 32) + 1):
+            t = (rep * 32 + 16) * beat
+            for nn, d in jb:
+                tb = np.arange(int(SR * 1.3)) / SR; c = (np.sin(2*np.pi*midi(nn+12)*tb) + .3*np.sin(2*np.pi*midi(nn+12)*3*tb)) * np.exp(-tb*3.6) * .10
+                add(L, int(t * SR), c, .9); add(R, int(t * SR), c); t += d * beat
     # sfx
     for e in events:
         i0 = int(e["t"] * SR)
