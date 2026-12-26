@@ -104,6 +104,16 @@
   "video": "posts/2026-12-13.mp4"
  },
  {
+  "date": "2026-12-26",
+  "title": "Which QBs score big without turning it over?",
+  "key": "nfl-qb",
+  "league": "NFL",
+  "image": "posts/nfl-2026-12-26.png",
+  "long": "Which QBs score big without turning it over? 🏈📊\n\nTop 5 by TD-minus-INT rate:\n1. Brock Purdy (SF) 32 TD, 6 INT\n2. Joe Burrow (CIN) 32 TD, 8 INT\n3. Bryce Young (CAR) 30 TD, 7 INT\n4. Jared Goff (DET) 24 TD, 5 INT\n5. Dak Prescott (DAL) 28 TD, 9 INT\n\nBrock Purdy has 32 TD, 6 INT (8.3% TD vs 1.6% INT per attempt). At the other end, Justin Herbert has 13 TD, 14 INT. QB average: 4.9% TD, 2.1% INT.\n\nWho is higher or lower than you expected? Tell us in the comments.\n\nSource: ESPN, 2026 season. Every NFL stat since 2002 at newstat.app/nfl (link in bio).",
+  "short": "Which QBs score big without turning it over? 🏈📊\n\nPurdy: 32 TD, 6 INT.\n\nnewstat.app/nfl",
+  "video": "posts/nfl-2026-12-26.mp4"
+ },
+ {
   "date": "2026-12-25",
   "title": "Who wrecks plays in the backfield?",
   "key": "nfl-pass_rush",
