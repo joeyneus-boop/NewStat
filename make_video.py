@@ -263,7 +263,7 @@ def make_music(total, events, path, xmas=False):
         add(L, i0, s); add(R, i0, s)
     # fades and normalize
     fi = np.minimum(1, np.arange(n)/(SR*1.2)); fo = np.minimum(1, np.maximum(0, (n - np.arange(n))/(SR*1.5)))
-    st = np.stack([L*fi*fo, R*fi*fo], 1); st = st / (np.abs(st).max() + 1e-9) * .85
+    st = np.stack([L*fi*fo, R*fi*fo], 1); st = st / (np.abs(st).max() + 1e-9) * float(os.environ.get("MUSIC_GAIN", "0.4"))
     import wave
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype("<i2").tobytes())
