@@ -49,7 +49,7 @@ slide("ROOKIE USAGE", f'''<div class=lab>ROOKIES BY USAGE % · 20+ MPG, 10+ GAME
 slide("STARTERS VS BENCH", f'''<div class=lab>NET RATING PER 100 POSSESSIONS · WIZARDS LINEUPS</div>{table(["STARTERS ON THE FLOOR","MIN","NET"], [[N("All 5 starters"),N("240"),("+7.9","#5be38a")],[N("4 of 5"),N("327"),("-22.5",RED)],[N("3 of 5"),N("379"),N("-2.3")],[N("2 of 5"),N("300"),N("-4.3")],[N("0 or 1 of 5"),N("156"),("-12.8",RED)]])}
 {card("The five starters are good", "Young, George, Dybantsa, Davis and Sarr outscore teams by 7.9 per 100.", "#5be38a")}
 {card("Every other mix loses", "With 0 to 2 starters on the floor, the Wizards are -7.2 per 100 over 456 minutes, about a third of their court time.", RED)}
-{card("That starting five included AD", "Green, Moody or another starter has to fill his spot now.", GRAY)}''',
+{card("That starting five included AD", "Another starter has to fill his spot now, and Green isn't expected to be around long.", GRAY)}''',
       "The starters win, the bench loses", "The five starters are +7.9 per 100. Bench-heavy lineups are -7.2.",
       "The Wizards' starting five of Young, George, Dybantsa, Davis and Sarr is plus 7.9 per 100 possessions in 240 minutes. When only zero to two of them are on the floor, the team is minus 7.2 over 456 minutes. The worst mix is four starters and one reserve, minus 22.5.", "New-Stat lineup data")
 # 6 the bench
@@ -58,12 +58,12 @@ slide("THE BENCH", f'''<div class=lab>WHO PLAYS WHEN THE STARTERS SIT · PER GAM
       "Who is on the floor when the starters sit", "Tre Johnson and Khris Middleton have the weakest offensive ratings.",
       "The reserves are Bilal Coulibaly, Tre Johnson, Bub Carrington, Will Riley, Khris Middleton and Deandre Ayton. Johnson and Middleton have offensive ratings of 99 and 90. The team defense overall is ninth-worst in the league at 118 points per 100.", "New-Stat player stats and team data")
 # 7 incoming
-slide("WHAT COMES BACK", f'''<div class=row style="gap:16px;margin-top:6px"><div class=card style="flex:1;border-color:{BLUE}"><div style="font-size:40px;font-weight:900">Draymond Green</div><div style="font-size:50px;font-weight:900;color:{BLUE}">$27.7M</div><div style="font-size:26px;color:#9db0d4;font-weight:600">Expiring after this season. 4.2 PPG, 5.7 APG in 25.8 MPG.</div></div>
+slide("WHAT COMES BACK", f'''<div class=row style="gap:16px;margin-top:6px"><div class=card style="flex:1;border-color:{BLUE}"><div style="font-size:40px;font-weight:900">Draymond Green</div><div style="font-size:50px;font-weight:900;color:{BLUE}">$27.7M</div><div style="font-size:26px;color:#9db0d4;font-weight:600">Expiring. Expected to be traded again or bought out. 4.2 PPG in 25.8 MPG.</div></div>
 <div class=card style="flex:1;border-color:{BLUE}"><div style="font-size:40px;font-weight:900">Kristaps Porzingis</div><div style="font-size:50px;font-weight:900;color:{BLUE}">$20.0M</div><div style="font-size:26px;color:#9db0d4;font-weight:600">Stepped away from basketball on Nov. 6 and hasn't played this season.</div></div></div>
 <div class=card style="margin-top:14px;border-color:{RED}"><div class=row style="justify-content:space-between"><div style="font-size:40px;font-weight:900">Moses Moody</div><div style="font-size:50px;font-weight:900;color:{RED}">$12.5M</div></div><div style="font-size:26px;color:#9db0d4;font-weight:600">Cleared for contact after patellar tendon surgery. Return target: Jan. 15. $13.4M next season.</div></div>
-{card("Their money can come off the books", "Green's deal ends this summer. Porzingis has a $20M player option for 2027-28 and isn't playing, so he could be bought out or decline it.", BLUE)}''',
-      "Two vets who aren't helping and one who might", "Green is expiring money and Porzingis has an option. Moody is the useful one.",
-      "Draymond Green makes 27.7 million dollars on an expiring contract and is averaging 4.2 points. Kristaps Porzingis, at 20 million, stepped away from basketball on November 6 and has a player option for next year. Moses Moody makes 12.5 million, is cleared for contact, and is expected back around January 15.", "RealGM, SI, CBS Sports, Capsheets, New-Stat stats")
+{card("Washington is already looking to move Green", "He is widely expected to be traded again or bought out. Porzingis has a $20M player option for 2027-28 and isn't playing, so his money can come off too.", BLUE)}''',
+      "Two vets who aren't helping and one who might", "Green is expected to be moved on. Moody is the useful one.",
+      "Draymond Green makes 27.7 million dollars on an expiring contract and is averaging 4.2 points. He is widely expected to be traded again or bought out. Kristaps Porzingis, at 20 million, stepped away from basketball on November 6 and has a player option for next year. Moses Moody makes 12.5 million, is cleared for contact, and is expected back around January 15.", "ESPN, ClutchPoints, RealGM, CBS Sports, Capsheets, New-Stat stats")
 # 8 Moody
 slide("MOSES MOODY", f'''<div class=lab>MOSES MOODY · 2025-26 (BEFORE HIS KNEE INJURY)</div>{grid(tile("12.1","PPG"), tile("40.1%","3-POINT %"), tile("6.3","3-POINT ATTEMPTS"))}
 {card("The kind of player the bench needs", "A 6-foot-5 wing who made 2.5 threes a game in 25.7 minutes. The Wizards' bench wings, Johnson and Middleton, are at 98.7 and 90.1 offensive rating.", BLUE)}
@@ -91,4 +91,4 @@ if __name__ == "__main__":
         br.close()
     open("posts/wizards/ad-script.md", "w").write("# Wizards after the AD trade: talking points (one per slide)\n\n" + "\n".join(f"{i+1}. {s}" for i, s in enumerate(SAY)) + "\n")
     if sys.argv[1:] == ["video"]:
-        t = TV.make_table_video(SL, json.loads(os.environ.get("TV_DUR", "[7,9,10,9,10,9,10,10,10,7]")), os.environ.get("TV_OUT", "posts/wizards/wizards-ad-video.mp4"), CSS, RED, work="/tmp/wzad"); print("video", t)
+        t = TV.make_table_video(SL, json.loads(os.environ.get("TV_DUR", "[9,12,13,12,13,12,13,13,13,9]")), os.environ.get("TV_OUT", "posts/wizards/wizards-ad-video.mp4"), CSS, RED, work="/tmp/wzad"); print("video", t)
