@@ -79,7 +79,7 @@ slide("NEW-STAT", f'''<div style="text-align:center;padding-top:60px"><img src="
 <div style="font-size:36px;font-weight:700;color:#9db0d4;margin-top:30px">Follow New-Stat for more breakdowns</div></div>''',
       "Follow for more breakdowns", "Player pages, game logs and 40 years of stats.", "Ayo Dosunmu doubled his scoring, kept his efficiency, and had one of the best playoff games in 50 years. Follow New-Stat for more breakdowns at newstat.app.", "New-Stat")
 n = len(SL); SL[:] = [(bg, inner.replace("@@/##", f"{i+1}/{n}")) for i, (bg, inner) in enumerate(SL)]
-def durs(): return [round(max(9, len(re.findall(r"\S+", s)) / 2.4 + 3), 1) for s in SAY]
+def durs(): return [round(max(8, len(re.findall(r"\S+", s)) / 2.7 + 2.5), 1) for s in SAY]
 if __name__ == "__main__":
     os.makedirs("posts/ayo", exist_ok=True)
     from playwright.sync_api import sync_playwright
